@@ -305,3 +305,7 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 [data-join] .vf,[data-join] .acts{display:none!important}@media(min-width:900px){[data-join] main{grid-template-columns:372px}}
 @media(min-width:900px){[data-app] .phone#kunde .wal{scrollbar-width:none}}
 @media(max-width:899px){[data-alle] .wal{padding-top:8px}[data-alle] .wal h2{font-size:28px}[data-alle] .wal .pass .foot .qr{width:98px}}
+/* Termin beim Kunden */
+.apt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#e8f0ff;border-radius:16px;padding:10px 14px;margin:0 0 12px;color:var(--ink,#111114)}.apt .i{width:28px;height:28px;color:var(--blue);flex:none}
+.apt .g{flex:1;min-width:0;overflow-wrap:anywhere}.apt b{display:block;font-size:21px;line-height:1.2;letter-spacing:-.01em}.apt small{display:block;font-size:14px;color:#55565c}.apt .chg{color:#0a50d0;font-weight:600;font-size:15px}
+@media(max-width:350px){.apt{gap:9px;padding:9px 11px}.apt b{font-size:17px}.apt .i{width:24px;height:24px}}

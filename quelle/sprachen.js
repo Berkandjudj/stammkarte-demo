@@ -2,6 +2,7 @@
 // Was der Laden selbst schreibt (Name, Prämie, Leistungen, Nachrichten), bleibt so, wie er es geschrieben hat.
 globalThis.Sprachen = {
   en: {
+    'Dein nächster Termin': 'Your next appointment', 'Ändern': 'Change',
     'Karte voll! Ein Geschenk wartet auf dich.': 'Card full! A gift is waiting for you.',
     'Noch {0} bis gratis': 'Only {0} to go',
     'Noch {0} bis zur Prämie': 'Only {0} to go',
@@ -47,6 +48,7 @@ globalThis.Sprachen = {
     '{0}: gute Fahrt! {1} in diesem Monat.': '{0}: drive safely! {1} this month.', '{0}: viel Spaß! {1} in diesem Monat.': '{0}: enjoy! {1} this month.', '{0} ist beendet. Du sammelst wieder Stempel.': '{0} has ended. You are collecting stamps again.'
   },
   tr: {
+    'Dein nächster Termin': 'Sıradaki randevun', 'Ändern': 'Değiştir',
     'Karte voll! Ein Geschenk wartet auf dich.': 'Kartın doldu! Seni bir hediye bekliyor.',
     'Noch {0} bis gratis': 'Hediyeye {0} damga kaldı',
     'Noch {0} bis zur Prämie': 'Ödüle {0} damga kaldı',

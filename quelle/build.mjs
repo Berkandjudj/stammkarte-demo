@@ -8,5 +8,5 @@ for (const f of ['stamps.js', 'app.js']) h = h.replace(`<script src="${f}"></scr
 const now = new Date()
 h = h.replace('<title>', () => `<meta name="stand" content="${now.getTime()}">\n<title>`)
   .replace('</head>', () => `<script>\n${js('update.js')}</script>\n</head>`)
-  .replace('__STAND__', now.toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }))
+  .replaceAll('__STAND__', now.toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }))
 writeFileSync(new URL('../index.html', import.meta.url), h)

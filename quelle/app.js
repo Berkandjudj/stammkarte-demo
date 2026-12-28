@@ -287,7 +287,7 @@ const VIEWS = { heute: vHeute, kunden: vKunden, scan: vScan, nachricht: vNachric
 let lastTab
 function shop() {
   const v = $('#shop .view'), top = v && lastTab === S.tab ? v.scrollTop : 0, cs = $('#shop .chips')?.scrollLeft ?? 0
-  $('#shop').innerHTML = (APP ? `<div class="abar"><button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === 'scan' ? 'scan' : ''}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${l}</button>`).join('')}</nav>${sheet()}`
+  $('#shop').innerHTML = (APP ? `<div class="abar"><select id="kindsel" aria-label="Branche">${Object.entries(B).map(([k, b]) => `<option value="${k}" ${S.kind === k ? 'selected' : ''}>${b.label}</option>`).join('')}</select><button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === 'scan' ? 'scan' : ''}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${l}</button>`).join('')}</nav>${sheet()}`
   $('#shop .view').scrollTop = top
   if (lastTab === S.tab && $('#shop .chips')) $('#shop .chips').scrollLeft = cs
   lastTab = S.tab; clock()
@@ -345,7 +345,7 @@ function toast(t) {
   $(document.body.dataset.side === 'kunde' && sideOnly() ? '#kunde' : '#shop').append(d); toastTimer = setTimeout(() => d.remove(), 2800)
 }
 function all() {
-  if (!APP) $('#branche').innerHTML = kinds()
+  if ($('#branche')) $('#branche').innerHTML = kinds() + (APP ? '<small>Stand: __STAND__ Uhr</small>' : '')
   shop(); kunde(); save()
 }
 const kinds = () => Object.entries(B).map(([k, b]) => `<button data-a="kind" data-v="${k}" aria-pressed="${S.kind === k}">${b.label}</button>`).join('')
@@ -494,6 +494,7 @@ function start(old) {
   document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.id === 'bn') $('#bsave').click()
     if (e.key === 'Escape' && S.sheet) { S.sheet = null; all() } })
+  document.addEventListener('change', e => { if (e.target.id === 'kindsel') { A.kind({ v: e.target.value }); all() } })
   document.addEventListener('input', e => {
     const t = e.target
     if (t.id === 'q') { S.q = t.value; $('#lc').innerHTML = listC() }

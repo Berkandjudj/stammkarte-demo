@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="stand" content="1798487605574">
+<meta name="stand" content="1798488259243">
 <title>Stammkarte</title>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -176,7 +176,7 @@ textarea.in{min-height:104px;resize:none;display:block}
   .acts button{flex:none}
 }
 
-.abar{flex:none;display:flex;justify-content:flex-end;padding:calc(var(--sat) + 8px) 16px 0}
+.abar{flex:none;display:flex;justify-content:space-between;gap:10px;padding:calc(var(--sat) + 8px) 16px 0}
 .abar button{min-height:44px;padding:0 15px;border-radius:22px;background:#e0eaff;color:#0650cf;font-weight:600;font-size:15px}
 .abar i{display:inline-block;width:9px;height:9px;border-radius:9px;background:var(--red);margin-left:7px}
 
@@ -218,37 +218,61 @@ select{appearance:none;-webkit-appearance:none;border:0;background:#ececf1;borde
 [data-app] .wal,[data-app] .bk,[data-app] .lock{padding-top:26px}
 }
 #kunde .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px)}
+
+/* Branchen-Auswahl: am Computer über den Handys, auf dem Handy oben links */
+.top5{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-bottom:-18px}
+.top5 button{min-height:44px;padding:0 18px;border-radius:22px;background:#ececf1;font-weight:600;font-size:16px}
+.top5 button[aria-pressed=true]{background:var(--blue);color:#fff}
+.top5 small{color:#65656d;font-size:13px;margin-left:8px}
+.abar select{min-height:44px;border-radius:22px;padding:0 34px 0 16px;font-weight:600;color:#fff;text-align:left;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/16px}
+@media(max-width:899px){[data-app] .top5{display:none}}
+@media(min-width:900px){[data-app] .abar select{display:none}[data-app] .phone{height:clamp(540px,calc(100vh - 128px),790px)}}
+.neu{position:fixed;z-index:99;left:50%;transform:translateX(-50%);bottom:24px;min-height:50px;padding:0 22px;border-radius:25px;background:#111114;color:#fff;font-weight:600;font-size:16px;white-space:nowrap;box-shadow:0 8px 30px #0005}
 </style>
 <script>
 if (!window.stammkarteGeprueft) {
   window.stammkarteGeprueft = true;
   const repo = "Berkandjudj/stammkarte-demo", nr = (html) => Number((/<meta name="stand" content="(\d+)">/.exec(html) || [])[1] || 0);
-  const mine = nr(document.querySelector("meta[name=stand]").outerHTML);
   const get = async (url, type) => {
     const r = await fetch(url, { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
     return r[type]();
   };
-  const check = async () => {
+  const show = (html) => {
+    document.open();
+    document.write(html);
+    document.close();
+  };
+  const check = async (first) => {
     let ref = "main";
-    try {
+    if (first) try {
       ref = (await get(`https://api.github.com/repos/${repo}/commits/main`, "json")).sha;
     } catch (e) {
     }
     const html = await get(`https://raw.githubusercontent.com/${repo}/${ref}/index.html`, "text");
-    if (nr(html) > mine) {
-      document.open();
-      document.write(html);
-      document.close();
+    if (nr(html) <= nr(document.querySelector("meta[name=stand]").outerHTML)) return;
+    if (first) return show(html);
+    let b = document.querySelector(".neu");
+    if (!b) {
+      b = document.createElement("button");
+      b.className = "neu";
+      b.textContent = "Neue Version laden";
+      document.body.append(b);
     }
+    b.onclick = () => show(html);
   };
-  window.addEventListener("load", () => check().catch(() => {
+  window.addEventListener("load", () => check(true).catch(() => {
   }));
+  setInterval(() => {
+    if (!document.hidden) check(false).catch(() => {
+    });
+  }, 6e4);
 }
 </script>
 </head>
 <body data-app data-side="shop">
 <main>
+  <div id="branche" class="top5" role="group" aria-label="Branche"></div>
   <section class="phone" id="shop" aria-label="Laden-App"></section>
   <div class="right"><section class="phone" id="kunde" aria-label="Kundenhandy"></section><div class="acts" id="acts"></div></div>
 </main>
@@ -357,7 +381,7 @@ if (!window.stammkarteGeprueft) {
     };
   }, shop2 = function() {
     const v = $("#shop .view"), top = v && lastTab === S.tab ? v.scrollTop : 0, cs = $("#shop .chips")?.scrollLeft ?? 0;
-    $("#shop").innerHTML = (APP ? `<div class="abar"><button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? "<i></i>" : ""}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === "scan" ? "scan" : ""}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ""}>${ic(k)}${l}</button>`).join("")}</nav>${sheet()}`;
+    $("#shop").innerHTML = (APP ? `<div class="abar"><select id="kindsel" aria-label="Branche">${Object.entries(B).map(([k, b]) => `<option value="${k}" ${S.kind === k ? "selected" : ""}>${b.label}</option>`).join("")}</select><button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? "<i></i>" : ""}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === "scan" ? "scan" : ""}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ""}>${ic(k)}${l}</button>`).join("")}</nav>${sheet()}`;
     $("#shop .view").scrollTop = top;
     if (lastTab === S.tab && $("#shop .chips")) $("#shop .chips").scrollLeft = cs;
     lastTab = S.tab;
@@ -401,7 +425,7 @@ if (!window.stammkarteGeprueft) {
     $(document.body.dataset.side === "kunde" && sideOnly() ? "#kunde" : "#shop").append(d);
     toastTimer = setTimeout(() => d.remove(), 2800);
   }, all2 = function() {
-    if (!APP) $("#branche").innerHTML = kinds();
+    if ($("#branche")) $("#branche").innerHTML = kinds() + (APP ? "<small>Stand: 28.12., 21:04 Uhr</small>" : "");
     shop2();
     kunde2();
     save();
@@ -421,6 +445,12 @@ if (!window.stammkarteGeprueft) {
       if (e.key === "Enter" && e.target.id === "bn") $("#bsave").click();
       if (e.key === "Escape" && S.sheet) {
         S.sheet = null;
+        all2();
+      }
+    });
+    document.addEventListener("change", (e) => {
+      if (e.target.id === "kindsel") {
+        A.kind({ v: e.target.value });
         all2();
       }
     });
@@ -801,7 +831,7 @@ if (!window.stammkarteGeprueft) {
   const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}` : `<h2 style="margin-bottom:14px">Laden</h2><div class="list">${Object.entries(SUBS).map(([k, [t, v]]) => `<button class="row" data-a="sub" data-v="${k}"><span class="g"><b>${t}</b><small>${esc(v())}</small></span><span class="sub">${ic("vor")}</span></button>`).join("")}</div>${APP ? `
   <h3>Vorführen</h3><div class="chips wrap" role="group" aria-label="Branche">${kinds()}</div>
   <claude-share hidden><button class="btn soft">Link teilen</button></claude-share>
-  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 28.12., 20:53 Uhr</p>` : ""}`;
+  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 28.12., 21:04 Uhr</p>` : ""}`;
   const hits = () => {
     const q = S.sheet.name.trim().toLowerCase();
     if (!q) return "";

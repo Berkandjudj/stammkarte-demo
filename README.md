@@ -16,6 +16,7 @@ Dieser Link zeigt immer den Stand von `main`. Jede Änderung soll dort ankommen:
 
 - Link ohne Zusatz: Der Laden wählt einmal seine Branche und sieht danach nur noch diese.
 - `#chef` am Ende: Übersicht „Meine Läden“ für den Betreiber und alle Branchen zum Vorführen, mit eigenem Speicher. Zahlung, Erinnerung und Sperre sind nachgespielt.
+- `#alle` am Ende: direkt in die App, alle Branchen stehen immer oben zum Antippen, auch auf dem Handy. Nur zum Vorführen.
 - `#laden=Name` am Ende: wie oben, der Ladenname steht beim ersten Start schon drin.
 - `#neu` am Ende: löscht die Einträge auf diesem Gerät und zeigt die Auswahl noch einmal.
 

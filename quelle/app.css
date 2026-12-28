@@ -269,3 +269,15 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 @media(min-width:900px){[data-join] main{grid-template-columns:372px 172px}}
 [data-join] .acts:empty{display:none}
 @media(max-height:620px){.view .nx+.list>.row:nth-child(3):not(:last-child){display:none}}
+/* #alle: Branchen immer oben */
+[data-alle] .top5 svg{width:22px;height:22px;display:none}
+@media(max-width:899px){
+[data-alle] main{display:flex;flex-direction:column;align-items:stretch;gap:0}
+[data-alle] .top5{display:flex;flex:none;flex-wrap:nowrap;gap:4px;margin:0;padding:calc(var(--sat) + 8px) 8px 6px;background:#fff;border-bottom:1px solid var(--line)}
+[data-alle] .top5 button{flex:1 1 auto;display:grid;justify-items:center;align-content:center;gap:2px;min-height:52px;padding:0 4px;border-radius:13px;font-size:12px;letter-spacing:-.01em}
+[data-alle] .top5 svg{display:block}
+[data-alle] .phone,[data-alle][data-side=kunde] .phone,[data-alle] .right{flex:1;min-height:0;min-width:0;height:auto}
+[data-alle] .abar{padding-top:8px}
+[data-alle] .wal,[data-alle] .bk,[data-alle] .lock{padding-top:16px}
+}
+@media(max-width:350px){[data-alle] .top5{gap:2px;padding-left:4px;padding-right:4px}[data-alle] .top5 button{font-size:11px;padding:0 2px}}

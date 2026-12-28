@@ -28,3 +28,7 @@ Das ist noch kein Login. Alles liegt nur im Browser des jeweiligen Geräts.
 - Ohne Server kommen neue Kunden aus diesem Link noch nicht in der App vom Laden an.
 - Texte der Kundenkarte auf Englisch und Türkisch stehen in `quelle/sprachen.js`.
 - Der QR-Code kommt von `qrcode-generator` (MIT). Vor dem ersten Bauen einmal `npm install` ausführen.
+
+## Handy vom Kunden
+
+Termin, Besuche, Abo, Einladen und Sprache liegen auf dem Handy selbst. Unter bzw. neben dem Handy stehen nur Knöpfe zum Vorführen. Ist die Karte voll, liegt dort ein Geschenk; nach dem Öffnen bleibt die Karte golden, bis der Laden die Prämie einlöst.

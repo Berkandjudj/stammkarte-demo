@@ -1,0 +1,7 @@
+{
+  "name": "stammkarte-demo",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node quelle/build.mjs" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

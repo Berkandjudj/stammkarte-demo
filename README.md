@@ -2,4 +2,12 @@
 
 Klickbare Demo einer digitalen Stempelkarte mit App für den Laden. Alle Kunden, Termine und Zahlen sind erfunden, es wird nichts verschickt.
 
-Die ganze App steckt in `index.html` und läuft ohne Server.
+**App öffnen:** https://raw.githack.com/Berkandjudj/stammkarte-demo/main/index.html
+
+## Ändern
+
+Dieser Link zeigt immer den Stand von `main`. Jede Änderung soll dort ankommen:
+
+1. In `quelle/` ändern (nicht in `index.html`, die wird gebaut).
+2. `npm install` und `npm run build`
+3. `index.html` und `quelle/` zusammen auf `main` pushen. Nach etwa einer Minute ist die Änderung unter dem Link.

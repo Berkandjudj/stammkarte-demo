@@ -166,6 +166,12 @@ textarea.in{min-height:104px;resize:none;display:block}
 .abar button{min-height:44px;padding:0 15px;border-radius:22px;background:#e0eaff;color:#0650cf;font-weight:600;font-size:15px}
 .abar i{display:inline-block;width:9px;height:9px;border-radius:9px;background:var(--red);margin-left:7px}
 
+select{appearance:none;-webkit-appearance:none;border:0;background:#ececf1;border-radius:10px;min-height:40px;padding:0 10px;font-size:16px;font-variant-numeric:tabular-nums;text-align:center}
+.hrs{padding-right:12px;gap:8px}.hrs .l{width:92px}.hrs .r{gap:5px}.hrs select{padding:0 6px}.hrs .sw{margin-left:4px}
+.row>.sub svg{width:18px;height:18px;display:block}
+.duo{display:grid;grid-template-columns:1fr 1fr}.duo button{min-height:46px;color:var(--blue);font-weight:600;font-size:15px}.duo button+button{border-left:1px solid #ececf0}.duo .red{color:var(--red)}
+.pick i{width:22px;height:22px;border-radius:22px;border:2px solid #c3c3cb;flex:none}.pick[aria-pressed=true] i{border:7px solid var(--blue)}
+
 /* App-Ansicht: schmal = ganzer Bildschirm, kein Handyrahmen */
 [data-app]{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 @media(max-width:899px){
@@ -189,3 +195,4 @@ textarea.in{min-height:104px;resize:none;display:block}
 [data-app] .abar{min-height:26px}
 [data-app] .wal,[data-app] .bk,[data-app] .lock{padding-top:26px}
 }
+#kunde .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px)}

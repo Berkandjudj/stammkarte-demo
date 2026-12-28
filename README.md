@@ -15,7 +15,7 @@ Dieser Link zeigt immer den Stand von `main`. Jede Änderung soll dort ankommen:
 ## Aufrufe
 
 - Link ohne Zusatz: Der Laden wählt einmal seine Branche und sieht danach nur noch diese.
-- `#chef` am Ende: alle Branchen zum Vorführen, mit eigenem Speicher.
+- `#chef` am Ende: Übersicht „Meine Läden“ für den Betreiber und alle Branchen zum Vorführen, mit eigenem Speicher. Zahlung, Erinnerung und Sperre sind nachgespielt.
 - `#neu` am Ende: löscht die Einträge auf diesem Gerät und zeigt die Auswahl noch einmal.
 
 Das ist noch kein Login. Alles liegt nur im Browser des jeweiligen Geräts.

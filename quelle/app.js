@@ -294,7 +294,7 @@ const VIEWS = { heute: vHeute, kunden: vKunden, scan: vScan, nachricht: vNachric
 let lastTab
 function shop() {
   const v = $('#shop .view'), top = v && lastTab === S.tab ? v.scrollTop : 0, cs = $('#shop .chips')?.scrollLeft ?? 0
-  $('#shop').innerHTML = (APP ? `<div class="abar">${CHEF ? `<select id="kindsel" aria-label="Branche">${Object.entries(B).map(([k, b]) => `<option value="${k}" ${S.kind === k ? 'selected' : ''}>${b.label}</option>`).join('')}</select>` : ''}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === 'scan' ? 'scan' : ''}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${l}</button>`).join('')}</nav>${sheet()}`
+  $('#shop').innerHTML = (APP ? `<div class="abar">${CHEF ? '<button class="zl" data-a="mhome">Meine Läden</button>' : ''}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === 'scan' ? 'scan' : ''}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${l}</button>`).join('')}</nav>${sheet()}`
   $('#shop .view').scrollTop = top
   if (lastTab === S.tab && $('#shop .chips')) $('#shop .chips').scrollLeft = cs
   lastTab = S.tab; clock()
@@ -349,15 +349,60 @@ function notify(text, when = 'jetzt') {
 function toast(t) {
   $('.toast')?.remove(); clearTimeout(toastTimer)
   const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t
-  $(document.body.dataset.side === 'kunde' && sideOnly() ? '#kunde' : '#shop').append(d); toastTimer = setTimeout(() => d.remove(), 2800)
+  $(mv.open ? '#chef' : document.body.dataset.side === 'kunde' && sideOnly() ? '#kunde' : '#shop').append(d); toastTimer = setTimeout(() => d.remove(), 2800)
 }
 let pick = ''
+/* ---------- Übersicht für den Betreiber (#chef). Beispieldaten, nur in diesem Browser. */
+const MKEY = 'stammkarte-meine-1'
+const mSeed = () => ({ list: [
+  { id: 'm1', kind: 'barber', name: B.barber.name, mail: 'kante@beispiel.de', price: 49, state: 'aktiv', n: 212, st: 318, seen: 'heute' },
+  { id: 'm2', kind: 'wasch', name: B.wasch.name, mail: 'blinkwerk@beispiel.de', price: 49, state: 'aktiv', n: 340, st: 405, seen: 'heute' },
+  { id: 'm3', kind: 'imbiss', name: B.imbiss.name, mail: 'grillecke@beispiel.de', price: 49, state: 'aktiv', n: 96, st: 187, seen: 'gestern' },
+  { id: 'm4', kind: 'cafe', name: B.cafe.name, mail: 'morgenrot@beispiel.de', price: 49, state: 'test', days: 9, n: 31, st: 58, seen: 'heute' },
+  { id: 'm5', kind: 'kosmetik', name: B.kosmetik.name, mail: 'samt@beispiel.de', price: 49, state: 'offen', n: 128, st: 74, seen: 'heute' }
+] })
+let M = null, mv = { open: CHEF, page: 'list', id: '' }
+const mNew = () => ({ name: '', mail: '', price: '49', days: '14' })
+let mf = mNew()
+const mLoad = () => { try { const m = JSON.parse(localStorage.getItem(MKEY)); if (Array.isArray(m?.list)) return m } catch {} return mSeed() }
+const mSave = () => { try { localStorage.setItem(MKEY, JSON.stringify(M)) } catch {} }
+const mShop = () => M.list.find(x => x.id === mv.id)
+const mPrice = v => { const n = Number(String(v).trim().replace(',', '.')); return String(v).trim() && n >= 0 && n < 10000 ? Math.round(n * 100) / 100 : null }
+const mOk = () => !!mf.name.trim() && /^\S+@\S+\.\S+$/.test(mf.mail.trim()) && mPrice(mf.price) !== null
+const MS = { aktiv: 'Aktiv', test: 'Testet', offen: 'Offen', zu: 'Gesperrt' }
+const mTile = x => `<span class="ti" style="background:${x.kind ? B[x.kind].color : '#8a8a93'}">${x.kind ? `<svg viewBox="0 0 24 24">${Stamps.icon(B[x.kind].symbol, '#fff')}</svg>` : '<b>?</b>'}</span>`
+const mInfo = x => x.state === 'offen' ? 'Zahlung ist offen' : x.state === 'zu' ? 'Kommt nicht mehr rein' : x.state === 'test' ? (x.kind ? '' : 'Eingeladen, ') + (x.kind ? 'Noch ' : 'noch ') + (x.days === 1 ? '1 Tag' : x.days + ' Tage') : x.n + ' Kunden'
+const mPages = {
+  list: () => { const paid = M.list.filter(x => x.state === 'aktiv'), due = M.list.filter(x => x.state === 'offen').length
+    return `<h2>Meine Läden</h2><div class="m3"><div><b>${M.list.length}</b><span>${M.list.length === 1 ? 'Laden' : 'Läden'}</span></div><div><b>${euro(paid.reduce((a, x) => a + x.price, 0))}</b><span>im Monat</span></div><div><b class="${due ? 'late' : ''}">${due}</b><span>nicht bezahlt</span></div></div>
+    <div class="list">${M.list.map(x => `<button class="row" data-a="mopen" data-v="${x.id}">${mTile(x)}<span class="g"><b>${esc(x.name)}</b><small>${mInfo(x)}</small></span><span class="pl ${x.state}">${MS[x.state]}</span></button>`).join('')}</div>
+    <button class="btn" data-a="mpage" data-v="new">Neuen Laden anlegen</button><button class="btn plain" data-a="mreset">Beispiel zurücksetzen</button>
+    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: __STAND__ Uhr</p>` },
+  new: () => `<button class="back" data-a="mhome">Zurück</button><h2>Neuer Laden</h2><div class="list" style="margin-top:14px">
+    <div class="f"><label for="mf-name">Name</label><input type="text" id="mf-name" data-mf="name" maxlength="30" placeholder="Name vom Laden" autocomplete="off" value="${esc(mf.name)}"></div>
+    <div class="f"><label for="mf-mail">E-Mail</label><input type="email" id="mf-mail" data-mf="mail" maxlength="60" placeholder="name@laden.de" autocomplete="off" value="${esc(mf.mail)}"></div>
+    <div class="f"><label for="mf-price">Preis im Monat in €</label><input type="text" inputmode="decimal" id="mf-price" data-mf="price" maxlength="7" value="${esc(mf.price)}"></div>
+    <div class="f"><label for="mf-days">Kostenlos testen</label><span class="r"><select id="mf-days" data-mf="days">${opt(['0', '7', '14', '30'], mf.days, x => x === '0' ? 'nein' : x + ' Tage')}</select></span></div></div>
+    <p class="note">Die Branche wählt der Laden selbst, wenn er das erste Mal reingeht.</p><button class="btn" id="mgo" data-a="madd" ${mOk() ? '' : 'disabled'}>Laden anlegen</button>`,
+  shop: () => { const x = mShop(), f = (a, b) => `<div class="f">${a}<span class="r sub">${b}</span></div>`
+    return `<button class="back" data-a="mhome">Zurück</button><div class="mh">${mTile(x)}<h2>${esc(x.name)}</h2></div><span class="pl ${x.state}">${MS[x.state]}</span>
+    <div class="list" style="margin-top:14px">${f('Branche', x.kind ? B[x.kind].label : 'wählt er noch')}${f('E-Mail', esc(x.mail))}${f('Kunden mit Karte', x.n)}${f('Stempel diesen Monat', x.st)}${f('Zuletzt angemeldet', x.seen)}
+    <div class="f"><label for="m-price">Preis im Monat in €</label><input type="text" inputmode="decimal" id="m-price" data-mp maxlength="7" value="${(x.price % 1 ? x.price.toFixed(2) : String(x.price)).replace('.', ',')}"></div>
+    ${x.state === 'offen' ? `<div class="f">Dieser Monat<span class="r late">${euro(x.price)} offen</span></div>` : ''}${x.state === 'test' ? f('Kostenlos', x.days === 1 ? 'noch 1 Tag' : `noch ${x.days} Tage`) : ''}</div>
+    ${x.state === 'offen' ? `<button class="btn" data-a="mremind" ${x.reminded ? 'disabled' : ''}>${x.reminded ? 'Heute schon erinnert' : 'An Zahlung erinnern'}</button><button class="btn soft" data-a="mpaid">Als bezahlt eintragen</button>` : ''}
+    ${x.kind ? `<button class="btn ${x.state === 'offen' ? 'soft' : ''}" data-a="mview">Laden ansehen</button>` : ''}${x.state === 'zu' ? '' : `<button class="btn ${x.kind ? 'soft' : ''}" data-a="share">Zugang verschicken</button>`}
+    ${x.state === 'zu' ? '<button class="btn soft" data-a="mlock">Zugang wieder freigeben</button>' : '<button class="btn del" data-a="mlock">Zugang sperren</button>'}
+    <p class="note">In der Vorführung sind Zahlung, Erinnerung und Sperre nur nachgespielt.</p>` }
+}
 const vStart = () => `<div class="st"><h1>Willkommen</h1><p>Was für einen Laden hast du?</p><div class="list">${Object.entries(B).map(([k, b]) => `<button class="row pick" data-a="choose" data-v="${k}" aria-pressed="${pick === k}"><span class="ti" style="background:${b.color}"><svg viewBox="0 0 24 24">${Stamps.icon(b.symbol, '#fff')}</svg></span><span class="g"><b>${b.label}</b></span><i></i></button>`).join('')}</div><button class="btn" data-a="begin" ${pick ? '' : 'disabled'}>${pick ? 'Als ' + B[pick].label + ' starten' : 'Branche wählen'}</button></div>`
 function all() {
+  document.body.toggleAttribute('data-chef', mv.open)
+  $('#chef') && ($('#chef').innerHTML = mv.open ? `<div class="mw">${mPages[mv.page]()}</div>` : '')
+  if (mv.open) { mSave(); return }
   document.body.toggleAttribute('data-start', !S)
   if (!S) { $('#start').innerHTML = vStart(); return }
   if ($('#start')) $('#start').innerHTML = ''
-  if (CHEF || !APP) $('#branche').innerHTML = kinds() + (APP ? '<button class="zug" data-a="share">Zugang kopieren</button>' : '')
+  if (CHEF || !APP) $('#branche').innerHTML = (CHEF ? '<button class="zl" data-a="mhome">Meine Läden</button>' : '') + kinds() + (APP ? '<button class="zug" data-a="share">Zugang kopieren</button>' : '')
   shop(); kunde(); save()
 }
 const kinds = () => Object.entries(B).map(([k, b]) => `<button data-a="kind" data-v="${k}" aria-pressed="${S.kind === k}">${b.label}</button>`).join('')
@@ -377,6 +422,23 @@ const write = (text, to) => { S.msgTab = 'self'; S.draft = text; if (to) S.to = 
 const A = {
   kind: d => { S = seed(d.v); lastTab = null },
   reset: () => { if (!confirm('Alles zurück auf Anfang? Deine Einträge und Einstellungen werden gelöscht.')) return; S = seed(S.kind); lastTab = null },
+  mhome: () => { mv = { open: true, page: 'list', id: '' }; document.body.dataset.side = 'shop'; scrollTo(0, 0) },
+  mpage: d => { mv.page = d.v; mf = mNew(); scrollTo(0, 0) },
+  mopen: d => { mv = { open: true, page: 'shop', id: d.v }; scrollTo(0, 0) },
+  mreset: () => { if (!confirm('Übersicht zurück auf Anfang? Selbst angelegte Läden werden gelöscht.')) return; M = mSeed() },
+  madd: () => {
+    if (!mOk()) return
+    const days = +mf.days, x = { id: 'm' + Date.now(), kind: '', name: mf.name.trim(), mail: mf.mail.trim(), price: mPrice(mf.price), state: days ? 'test' : 'offen', days, n: 0, st: 0, seen: 'noch nie' }
+    M.list.unshift(x); mv = { open: true, page: 'shop', id: x.id }; scrollTo(0, 0); return `${x.name} ist angelegt. Jetzt den Zugang verschicken.`
+  },
+  mremind: () => { mShop().reminded = true; return 'Erinnerung ist raus (nur nachgespielt)' },
+  mpaid: () => { const x = mShop(); x.state = 'aktiv'; x.reminded = false; return 'Als bezahlt eingetragen' },
+  mlock: () => { const x = mShop()
+    if (x.state === 'zu') { x.state = x.before ?? 'aktiv'; return `${x.name} kommt wieder rein` }
+    if (!confirm(`Zugang für ${x.name} sperren?`)) return
+    x.before = x.state; x.state = 'zu'; return `${x.name} ist gesperrt`
+  },
+  mview: () => { const x = mShop(); if (S?.kind !== x.kind || S.shop.name !== x.name) { S = seed(x.kind); S.shop.name = x.name } lastTab = null; S.tab = 'heute'; S.sub = ''; S.sheet = null; mv.open = false; document.body.dataset.side = 'shop'; scrollTo(0, 0) },
   choose: d => { pick = d.v },
   begin: () => { S = seed(pick); lastTab = null },
   share: () => {
@@ -500,6 +562,7 @@ const sideBtns = () => document.querySelectorAll('.side button').forEach(b => b.
 
 function start(old) {
   if (APP && location.hash === '#neu') { try { localStorage.removeItem(KEY) } catch {} history.replaceState(null, '', location.href.split('#')[0]) }
+  if (CHEF) M = mLoad()
   window.addEventListener('hashchange', () => location.reload())
   S = old?.S?.seeded === dayKey(Date.now()) ? old.S : load() ?? (APP && !CHEF ? null : seed('barber'))
   document.addEventListener('click', e => {
@@ -516,9 +579,10 @@ function start(old) {
   document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.id === 'bn') $('#bsave').click()
     if (e.key === 'Escape' && S?.sheet) { S.sheet = null; all() } })
-  document.addEventListener('change', e => { if (e.target.id === 'kindsel') { A.kind({ v: e.target.value }); all() } })
   document.addEventListener('input', e => {
     const t = e.target
+    if (t.dataset.mf) { mf[t.dataset.mf] = t.value; $('#mgo').disabled = !mOk(); return }
+    if (t.dataset.mp !== undefined) { const n = mPrice(t.value); if (n !== null) { mShop().price = n; mSave() } return }
     if (t.id === 'q') { S.q = t.value; $('#lc').innerHTML = listC() }
     else if (t.id === 'bn') { S.sheet.name = t.value; $('#hits').innerHTML = hits(); $('#bsave').disabled = !slotOk(S.sheet) }
     else if (t.id === 'draft') { S.draft = t.value; $('#cnt').textContent = S.draft.length + '/160'; $('#send').disabled = !(S.draft.trim() && reach().length) }

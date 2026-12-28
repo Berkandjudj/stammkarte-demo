@@ -172,6 +172,14 @@ select{appearance:none;-webkit-appearance:none;border:0;background:#ececf1;borde
 .duo{display:grid;grid-template-columns:1fr 1fr}.duo button{min-height:46px;color:var(--blue);font-weight:600;font-size:15px}.duo button+button{border-left:1px solid #ececf0}.duo .red{color:var(--red)}
 .pick i{width:22px;height:22px;border-radius:22px;border:2px solid #c3c3cb;flex:none}.pick[aria-pressed=true] i{border:7px solid var(--blue)}
 
+.chips.wrap{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+.isabo{background:#e6eeff;color:#0650cf;border-radius:9px;padding:3px 9px;font-size:14px}
+.abo{color:#fff;display:flex;align-items:center;gap:16px;padding:22px 16px;font-size:15px;line-height:1.4;text-align:left}.abo svg{width:62px!important;height:62px!important;flex:none}.abo b{display:block;font-size:22px;line-height:1.2}
+.price{color:#fff;text-align:center;padding:24px 10px;margin:14px 0}.price b{display:block;font-size:46px;line-height:1.05;letter-spacing:-.02em}
+.chk svg{color:var(--green);width:22px;height:22px}
+.ok .c.no{background:var(--red)}
+.wd{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:10px 12px}.wd button{min-height:44px;border-radius:11px;background:#ececf1;font-size:14px;font-weight:500}.wd button[aria-pressed=true]{background:var(--blue);color:#fff}
+
 /* App-Ansicht: schmal = ganzer Bildschirm, kein Handyrahmen */
 [data-app]{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 @media(max-width:899px){

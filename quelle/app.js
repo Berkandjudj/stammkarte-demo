@@ -104,11 +104,11 @@ const vHeute = () => {
   if (S.shop.booking) {
     const day = days[S.day] ?? days[0], g = gap(day)
     h += `<h3>Termine</h3><div class="chips">${days.map((d, i) => `<button data-a="day" data-v="${i}" aria-pressed="${d === day}">${d.short}</button>`).join('')}</div>`
-    if (g) h += `<button class="btn" data-a="fill">${day.name} ${g[0]} bis ${g[1]} Uhr füllen</button>`
-    h += `<div class="list" style="margin-top:12px">${HOURS.map(hr => {
+    if (g) h += `<button class="btn" data-a="fill">Freie Zeit anbieten: ${day.name} ${g[0]}–${g[1]} Uhr</button>`
+    h += `<p class="note">Tippe auf eine freie Zeit, um selbst einen Termin einzutragen.</p><div class="list" style="margin-top:8px">${HOURS.map(hr => {
       const b = at(day, hr), f = freeStaff(day, hr)
       if (!b.length && !f.length) return ''
-      return `<div class="slot"><time>${hr}:00</time><div>${b.map(x => `<span><b>${esc(x.name)}</b>${esc(x.service)}${x.staff && S.shop.useStaff ? ' · ' + esc(x.staff) : ''}</span>`).join('')}${f.map(s => `<span class="free">Frei${s ? '<br>' + esc(s) : ''}</span>`).join('')}</div></div>`
+      return `<div class="slot"><time>${hr}:00</time><div>${b.map(x => `<button class="${x.pause ? 'pause' : ''}" data-a="bopen" data-v="${S.bookings.indexOf(x)}"><b>${esc(x.name)}</b>${[x.service, S.shop.useStaff ? x.staff : ''].filter(Boolean).map(esc).join(' · ')}</button>`).join('')}${f.map(s => `<button class="free" data-a="slot" data-d="${day.key}" data-h="${hr}" data-v="${esc(s)}"><b>+ Frei</b>${esc(s)}</button>`).join('')}</div></div>`
     }).join('')}</div>`
   } else {
     h += `<h3>Schnell verschicken</h3><div class="list">${S.shop.tpl.map((t, i) => `<button class="row" data-a="tpl" data-v="${i}"><span class="g">${esc(t)}</span></button>`).join('')}</div>`
@@ -153,8 +153,25 @@ const vLaden = () => `<h2>Laden</h2><h3>Karte</h3><div class="mini" id="mini">${
   <claude-share hidden><button class="btn soft">Link teilen</button></claude-share>
   <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.</p>` : ''}`
 
+const dayName = key => { const d = openDays().find(x => x.key === key); return d ? (d.i < 2 ? d.name : d.long) : new Date(key + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }) }
+const hits = () => {
+  const q = S.sheet.name.trim().toLowerCase()
+  if (!q) return ''
+  const l = S.customers.filter(c => c.name.toLowerCase().includes(q) && c.name !== S.sheet.name).slice(0, 3)
+  return l.length ? `<div class="list" style="margin-top:8px">${l.map(c => `<button class="row" data-a="pick" data-v="${c.id}"><span class="av">${esc(initials(c.name))}</span><span class="g"><b>${esc(c.name)}</b><small>${ago(c)}</small></span></button>`).join('')}</div>` : ''
+}
+const slotSheet = s => {
+  const b = s.type === 'booking' ? S.bookings[s.i] : s
+  const h = `<div class="top"><div><h2>${dayName(b.d)}, ${b.h}:00 Uhr</h2>${b.staff && S.shop.useStaff ? `<p class="sub">bei ${esc(b.staff)}</p>` : ''}</div><button class="x" data-a="close" aria-label="Schließen">${ic('x')}</button></div>` + (s.type === 'booking'
+    ? `<div class="list"><div class="f">${b.pause ? 'Blockiert' : 'Kunde'}<span class="r sub">${esc(b.name)}</span></div>${b.service ? `<div class="f">Leistung<span class="r sub">${esc(b.service)}</span></div>` : ''}</div><button class="btn del" data-a="bdel">${b.pause ? 'Zeit wieder freigeben' : 'Termin löschen'}</button>`
+    : `<input class="in" id="bn" maxlength="40" placeholder="Name vom Kunden" aria-label="Name vom Kunden" autocomplete="off" value="${esc(s.name)}"><div id="hits">${hits()}</div>
+      <h3>Leistung</h3><div class="chips">${S.shop.services.map((x, i) => `<button data-a="bserv" data-v="${i}" aria-pressed="${s.service === i}">${esc(x)}</button>`).join('')}</div>
+      <button class="btn" id="bsave" data-a="bsave" ${s.name.trim() ? '' : 'disabled'}>Termin eintragen</button><button class="btn plain" data-a="bpause">Als Pause blockieren</button>`)
+  return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`
+}
 const sheet = () => {
   const s = S.sheet; if (!s) return ''
+  if (s.type === 'slot' || s.type === 'booking') return slotSheet(s)
   const c = cust(s.id), full = c.stamps >= S.shop.goal
   const head = t => `<div class="top"><h2>${t}</h2><button class="x" data-a="close" aria-label="Schließen">${ic('x')}</button></div>`
   let h
@@ -241,6 +258,23 @@ const A = {
   only: d => { S.only = d.v === '1' },
   open: d => { S.sheet = { type: 'c', id: d.v } },
   close: () => { S.sheet = null },
+  slot: d => { S.sheet = { type: 'slot', d: d.d, h: +d.h, staff: d.v, name: '', service: 0 } },
+  bopen: d => { S.sheet = { type: 'booking', i: +d.v } },
+  pick: d => { S.sheet.name = cust(d.v).name },
+  bserv: d => { S.sheet.service = +d.v },
+  bsave: () => {
+    const s = S.sheet, name = s.name.trim(); if (!name) return
+    const service = S.shop.services[s.service]
+    S.bookings.push({ d: s.d, h: s.h, staff: s.staff, name, service })
+    if (name === me().name) notify(`Dein Termin: ${service}, ${dayName(s.d)}, ${s.h}:00 Uhr`)
+    S.sheet = null; return `Eingetragen: ${name}, ${s.h}:00 Uhr`
+  },
+  bpause: () => { const s = S.sheet; S.bookings.push({ d: s.d, h: s.h, staff: s.staff, name: 'Pause', service: '', pause: true }); S.sheet = null; return `${s.h}:00 Uhr ist blockiert` },
+  bdel: () => {
+    const [b] = S.bookings.splice(S.sheet.i, 1); S.sheet = null
+    if (!b.pause && b.name === me().name) notify(`Dein Termin fällt aus: ${dayName(b.d)}, ${b.h}:00 Uhr`)
+    return b.pause ? 'Zeit ist wieder frei' : 'Termin gelöscht'
+  },
   scan: () => { const c = me(); c.stamps >= S.shop.goal ? S.sheet = { type: 'c', id: c.id } : stamp(c) },
   stamp: () => stamp(cust(S.sheet.id)),
   undo: () => { const c = cust(S.sheet.id); c.stamps--; c.last = c.prev ?? null; if (c.id === S.me) S.nts.pop(); S.sheet = null; return 'Stempel zurückgenommen' },
@@ -293,13 +327,16 @@ function start(old) {
     const sel = `[data-a="${t.dataset.a}"]` + ['k', 'v'].map(k => t.dataset[k] !== undefined ? `[data-${k}="${CSS.escape(t.dataset[k])}"]` : '').join('')
     const host = t.closest('.phone')?.id
     all()
-    ;((S.sheet && host === 'shop' && $('#shop .sheet button')) || $((host ? '#' + host + ' ' : '') + sel))?.focus({ preventScroll: true })
+    ;((S.sheet && host === 'shop' && ($('#shop .sheet ' + sel) || $('#shop .sheet button'))) || $((host ? '#' + host + ' ' : '') + sel))?.focus({ preventScroll: true })
     if (msg) toast(msg)
   })
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet) { S.sheet = null; all() } })
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.id === 'bn') $('#bsave').click()
+    if (e.key === 'Escape' && S.sheet) { S.sheet = null; all() } })
   document.addEventListener('input', e => {
     const t = e.target
     if (t.id === 'q') { S.q = t.value; $('#lc').innerHTML = listC() }
+    else if (t.id === 'bn') { S.sheet.name = t.value; $('#hits').innerHTML = hits(); $('#bsave').disabled = !t.value.trim() }
     else if (t.id === 'draft') { S.draft = t.value; $('#cnt').textContent = S.draft.length + '/160'; $('#send').disabled = !(S.draft.trim() && reach().length) }
     else if (t.id === 'jn') { S.join.name = t.value; const ok = !!t.value.trim(); $('#jb').disabled = !ok; $('#jb').style.background = ok ? '#111114' : '' }
     else if (t.id === 'jc') S.join.ok = t.checked

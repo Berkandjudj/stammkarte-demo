@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="stand" content="1798487133901">
 <title>Stammkarte</title>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -210,6 +211,33 @@ select{appearance:none;-webkit-appearance:none;border:0;background:#ececf1;borde
 }
 #kunde .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px)}
 </style>
+<script>
+if (!window.stammkarteGeprueft) {
+  window.stammkarteGeprueft = true;
+  const repo = "Berkandjudj/stammkarte-demo", nr = (html) => Number((/<meta name="stand" content="(\d+)">/.exec(html) || [])[1] || 0);
+  const mine = nr(document.querySelector("meta[name=stand]").outerHTML);
+  const get = async (url, type) => {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    return r[type]();
+  };
+  const check = async () => {
+    let ref = "main";
+    try {
+      ref = (await get(`https://api.github.com/repos/${repo}/commits/main`, "json")).sha;
+    } catch (e) {
+    }
+    const html = await get(`https://raw.githubusercontent.com/${repo}/${ref}/index.html`, "text");
+    if (nr(html) > mine) {
+      document.open();
+      document.write(html);
+      document.close();
+    }
+  };
+  window.addEventListener("load", () => check().catch(() => {
+  }));
+}
+</script>
 </head>
 <body data-app data-side="shop">
 <main>
@@ -685,7 +713,7 @@ select{appearance:none;-webkit-appearance:none;border:0;background:#ececf1;borde
   const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}` : `<h2 style="margin-bottom:14px">Laden</h2><div class="list">${Object.entries(SUBS).map(([k, [t, v]]) => `<button class="row" data-a="sub" data-v="${k}"><span class="g"><b>${t}</b><small>${esc(v())}</small></span><span class="sub">${ic("vor")}</span></button>`).join("")}</div>${APP ? `
   <h3>Vorführen</h3><div class="seg" role="group" aria-label="Branche">${kinds()}</div>
   <claude-share hidden><button class="btn soft">Link teilen</button></claude-share>
-  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.</p>` : ""}`;
+  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 28.12., 20:45 Uhr</p>` : ""}`;
   const hits = () => {
     const q = S.sheet.name.trim().toLowerCase();
     if (!q) return "";

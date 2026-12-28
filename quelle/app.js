@@ -218,7 +218,7 @@ const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurüc
   : `<h2 style="margin-bottom:14px">Laden</h2><div class="list">${Object.entries(SUBS).map(([k, [t, v]]) => `<button class="row" data-a="sub" data-v="${k}"><span class="g"><b>${t}</b><small>${esc(v())}</small></span><span class="sub">${ic('vor')}</span></button>`).join('')}</div>${APP ? `
   <h3>Vorführen</h3><div class="seg" role="group" aria-label="Branche">${kinds()}</div>
   <claude-share hidden><button class="btn soft">Link teilen</button></claude-share>
-  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.</p>` : ''}`
+  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: __STAND__ Uhr</p>` : ''}`
 
 const hits = () => {
   const q = S.sheet.name.trim().toLowerCase()

@@ -10,4 +10,4 @@ Dieser Link zeigt immer den Stand von `main`. Jede Änderung soll dort ankommen:
 
 1. In `quelle/` ändern (nicht in `index.html`, die wird gebaut).
 2. `npm install` und `npm run build`
-3. `index.html` und `quelle/` zusammen auf `main` pushen. Nach rund 5 Minuten ist die Änderung unter dem Link (Zwischenspeicher).
+3. `index.html` und `quelle/` zusammen auf `main` pushen. Die App prüft beim Öffnen selbst, ob es auf GitHub einen neueren Stand gibt (`quelle/update.js`).

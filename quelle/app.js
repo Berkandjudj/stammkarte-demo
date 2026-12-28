@@ -2,7 +2,9 @@
 const QR = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h25v25H0z"/><path stroke="#000000" d="M0 0.5h7m2 0h1m1 0h5m2 0h7M0 1.5h1m5 0h1m5 0h5m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h4m1 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h2m4 0h2m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h2m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m2 0h1m6 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m2 0h2m1 0h1m1 0h1M0 8.5h1m1 0h5m3 0h2m6 0h5M2 9.5h2m4 0h4m1 0h3m3 0h1m1 0h1M0 10.5h1m1 0h1m1 0h1m1 0h2m1 0h2m2 0h6m4 0h2M0 11.5h1m1 0h2m3 0h1m3 0h1m1 0h1m2 0h4m4 0h1M0 12.5h2m3 0h2m2 0h1m1 0h2m1 0h1m3 0h7M0 13.5h1m1 0h1m5 0h2m6 0h1m2 0h1m2 0h2M0 14.5h1m1 0h1m1 0h3m3 0h3m2 0h2m1 0h1m1 0h1m2 0h2M0 15.5h1m2 0h1m4 0h1m1 0h2m2 0h3m1 0h1m4 0h1M0 16.5h1m2 0h2m1 0h4m1 0h1m4 0h7m1 0h1M8 17.5h1m1 0h1m1 0h5m3 0h1m1 0h3M0 18.5h7m3 0h1m2 0h2m1 0h1m1 0h1m1 0h1m2 0h2M0 19.5h1m5 0h1m1 0h1m3 0h2m2 0h1m3 0h1m2 0h1M0 20.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h10M0 21.5h1m1 0h3m1 0h1m1 0h3m6 0h6m1 0h1M0 22.5h1m1 0h3m1 0h1m1 0h5m5 0h2m2 0h1m1 0h1M0 23.5h1m5 0h1m4 0h1m2 0h6m4 0h1M0 24.5h7m1 0h4m6 0h1m2 0h4"/></svg>`
 const $ = s => document.querySelector(s)
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-const DAY = 864e5, APP = document.body.hasAttribute('data-app'), KEY = APP ? 'stammkarte-app-3' : 'stammkarte-demo-2'
+const DAY = 864e5, APP = document.body.hasAttribute('data-app'), CHEF = APP && location.hash === '#chef'
+// Der Laden wählt einmal seine Branche und behält sie. #chef zeigt alle Branchen zum Vorführen und hat einen eigenen Speicher, #neu startet die Auswahl noch einmal.
+const KEY = CHEF ? 'stammkarte-chef-1' : APP ? 'stammkarte-laden-1' : 'stammkarte-demo-2'
 const paths = {
   heute: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.5V6M16 2.5V6"/>',
   kunden: '<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.4 3.4 0 0 1 0 6.4M18.5 14.6c1.900.8 3 2.700 3 5.400"/>',
@@ -97,9 +99,15 @@ function seed(kind) {
   }
 }
 
-const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.seeded === dayKey(Date.now()) && s.shop) return s } catch {} }
+const load = () => { try {
+  const s = JSON.parse(localStorage.getItem(KEY)), t = dayKey(Date.now())
+  if (!s?.shop || !B[s.kind]) return
+  if (s.seeded === t) return s
+  // Vorführen beginnt jeden Tag frisch. Im Laden bleibt alles, was eingetragen wurde.
+  if (APP && !CHEF) return { ...s, seeded: t, day: 0, sheet: null, tab: 'heute', sub: '', bk: { service: 0, staff: 0, day: 0, t: null } }
+} catch {} }
 let S, toastTimer, fresh = 0
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch {} }
+const save = () => { if (S) try { localStorage.setItem(KEY, JSON.stringify(S)) } catch {} }
 
 const me = () => S.customers.find(c => c.id === S.me)
 const cust = id => S.customers.find(c => c.id === id)
@@ -222,7 +230,7 @@ const SUBS = {
   karte: ['Karte gestalten', () => S.shop.reward, () => `<div class="mini" id="mini">${stampSvg(me())}</div>
     <div class="list" style="margin-top:12px">${txt('name', 'Name')}${txt('reward', 'Prämie')}${step('goal', 'Stempel', '')}
     <div class="cols">${COLORS.map((c, i) => `<button data-a="color" data-v="${c}" aria-label="Farbe ${i + 1}" aria-pressed="${S.shop.color === c}" style="background:${c}"></button>`).join('')}</div>
-    <div class="cols">${Stamps.names.map(n => `<button data-a="symbol" data-v="${n}" aria-label="Symbol ${n}" aria-pressed="${S.shop.symbol === n}"><svg viewBox="0 0 24 24">${Stamps.icon(n, '#111114')}</svg></button>`).join('')}</div></div>`],
+    <div class="cols">${[...new Set([B[S.kind].symbol, 'stern', 'haken'])].map(n => `<button data-a="symbol" data-v="${n}" aria-label="Symbol ${n}" aria-pressed="${S.shop.symbol === n}"><svg viewBox="0 0 24 24">${Stamps.icon(n, '#111114')}</svg></button>`).join('')}</div></div>`],
   zeiten: ['Öffnungszeiten', () => { const n = S.shop.hours.filter(Boolean).length; return n === 1 ? '1 Tag offen' : n + ' Tage offen' }, () => `<div class="list">${WD.map(([d, n]) => { const h = S.shop.hours[d]
     return `<div class="f hrs"><span class="l">${n}</span>${h ? `<span class="r"><select id="h${d}a" data-hr="${d}" data-e="0" aria-label="${n} von">${opt(TIMES, h[0], hm)}</select>–<select id="h${d}z" data-hr="${d}" data-e="1" aria-label="${n} bis">${opt(TIMES, h[1], hm)}</select></span>` : '<span class="r sub">geschlossen</span>'}<button class="sw" role="switch" aria-checked="${!!h}" aria-label="${n} geöffnet" data-a="open1" data-v="${d}"></button></div>` }).join('')}</div><p class="note">Kunden können nur in dieser Zeit buchen. Schon eingetragene Termine bleiben stehen.</p>`],
   leistungen: ['Leistungen und Preise', () => S.shop.services.length === 1 ? '1 Leistung' : S.shop.services.length + ' Leistungen', () => S.shop.services.map((x, i) => `<div class="list" style="margin-bottom:12px"><div class="f"><input type="text" id="sv${i}n" data-sv="${i}" data-e="name" maxlength="30" aria-label="Leistung" value="${esc(x.name)}" style="text-align:left;color:inherit;font-weight:600">${S.shop.services.length > 1 ? `<button class="link" data-a="svdel" data-v="${i}" aria-label="${esc(x.name)} entfernen">Entfernen</button>` : ''}</div>
@@ -238,9 +246,8 @@ const SUBS = {
   neu: ['Neue Kunden', () => 'Code', () => `<div class="finder" style="background:#fff">${QR}</div><p class="note">Diesen Code an die Kasse stellen. Kunden scannen ihn und haben die Karte.</p>`]
 }
 const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}`
-  : `<h2 style="margin-bottom:14px">Laden</h2><div class="list">${Object.entries(SUBS).map(([k, [t, v]]) => `<button class="row" data-a="sub" data-v="${k}"><span class="g"><b>${t}</b><small>${esc(v())}</small></span><span class="sub">${ic('vor')}</span></button>`).join('')}</div>${APP ? `
-  <h3>Vorführen</h3><div class="chips wrap" role="group" aria-label="Branche">${kinds()}</div>
-  <claude-share hidden><button class="btn soft">Link teilen</button></claude-share>
+  : `<h2 style="margin-bottom:14px">Laden</h2><div class="list">${Object.entries(SUBS).filter(([k]) => k !== 'leistungen' || S.shop.booking).map(([k, [t, v]]) => `<button class="row" data-a="sub" data-v="${k}"><span class="g"><b>${t}</b><small>${esc(v())}</small></span><span class="sub">${ic('vor')}</span></button>`).join('')}</div>${APP ? `
+  ${CHEF ? `<h3>Nur für dich</h3><div class="chips wrap" role="group" aria-label="Branche">${kinds()}</div><button class="btn soft" data-a="share">Zugang für einen Laden kopieren</button><p class="note">Der Laden wählt beim ersten Öffnen seine Branche und sieht danach nur noch diese.</p>` : ''}
   <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: __STAND__ Uhr</p>` : ''}`
 
 const hits = () => {
@@ -287,7 +294,7 @@ const VIEWS = { heute: vHeute, kunden: vKunden, scan: vScan, nachricht: vNachric
 let lastTab
 function shop() {
   const v = $('#shop .view'), top = v && lastTab === S.tab ? v.scrollTop : 0, cs = $('#shop .chips')?.scrollLeft ?? 0
-  $('#shop').innerHTML = (APP ? `<div class="abar"><select id="kindsel" aria-label="Branche">${Object.entries(B).map(([k, b]) => `<option value="${k}" ${S.kind === k ? 'selected' : ''}>${b.label}</option>`).join('')}</select><button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === 'scan' ? 'scan' : ''}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${l}</button>`).join('')}</nav>${sheet()}`
+  $('#shop').innerHTML = (APP ? `<div class="abar">${CHEF ? `<select id="kindsel" aria-label="Branche">${Object.entries(B).map(([k, b]) => `<option value="${k}" ${S.kind === k ? 'selected' : ''}>${b.label}</option>`).join('')}</select>` : ''}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === 'scan' ? 'scan' : ''}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${l}</button>`).join('')}</nav>${sheet()}`
   $('#shop .view').scrollTop = top
   if (lastTab === S.tab && $('#shop .chips')) $('#shop .chips').scrollLeft = cs
   lastTab = S.tab; clock()
@@ -344,8 +351,13 @@ function toast(t) {
   const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t
   $(document.body.dataset.side === 'kunde' && sideOnly() ? '#kunde' : '#shop').append(d); toastTimer = setTimeout(() => d.remove(), 2800)
 }
+let pick = ''
+const vStart = () => `<div class="st"><h1>Willkommen</h1><p>Was für einen Laden hast du?</p><div class="list">${Object.entries(B).map(([k, b]) => `<button class="row pick" data-a="choose" data-v="${k}" aria-pressed="${pick === k}"><span class="ti" style="background:${b.color}"><svg viewBox="0 0 24 24">${Stamps.icon(b.symbol, '#fff')}</svg></span><span class="g"><b>${b.label}</b></span><i></i></button>`).join('')}</div><button class="btn" data-a="begin" ${pick ? '' : 'disabled'}>${pick ? 'Als ' + B[pick].label + ' starten' : 'Branche wählen'}</button></div>`
 function all() {
-  if ($('#branche')) $('#branche').innerHTML = kinds() + (APP ? '<small>Stand: __STAND__ Uhr</small>' : '')
+  document.body.toggleAttribute('data-start', !S)
+  if (!S) { $('#start').innerHTML = vStart(); return }
+  if ($('#start')) $('#start').innerHTML = ''
+  if (CHEF || !APP) $('#branche').innerHTML = kinds() + (APP ? '<button class="zug" data-a="share">Zugang kopieren</button>' : '')
   shop(); kunde(); save()
 }
 const kinds = () => Object.entries(B).map(([k, b]) => `<button data-a="kind" data-v="${k}" aria-pressed="${S.kind === k}">${b.label}</button>`).join('')
@@ -364,7 +376,15 @@ const stamp = c => {
 const write = (text, to) => { S.msgTab = 'self'; S.draft = text; if (to) S.to = to; S.tab = 'nachricht'; S.sheet = null }
 const A = {
   kind: d => { S = seed(d.v); lastTab = null },
-  reset: () => { S = seed(S.kind); lastTab = null },
+  reset: () => { if (!confirm('Alles zurück auf Anfang? Deine Einträge und Einstellungen werden gelöscht.')) return; S = seed(S.kind); lastTab = null },
+  choose: d => { pick = d.v },
+  begin: () => { S = seed(pick); lastTab = null },
+  share: () => {
+    const url = location.href.split('#')[0]
+    if (sideOnly() && navigator.share) { navigator.share({ title: 'Stammkarte', url }).catch(() => {}); return }
+    if (!navigator.clipboard) return prompt('Diesen Link verschicken:', url) && ''
+    navigator.clipboard.writeText(url).then(() => toast('Link kopiert. Jetzt an den Laden schicken.'), () => prompt('Diesen Link verschicken:', url))
+  },
   side: d => { document.body.dataset.side = d.v; if (d.v === 'kunde') { S.unseen = false; if (!APP) $('#dot').hidden = true } sideBtns() },
   tab: d => { S.tab = d.v; S.sub = ''; S.sheet = null; if (d.late) { S.only = d.late === 'abo' ? 'abo' : d.late === '1'; S.q = '' } },
   day: d => { S.day = +d.v },
@@ -479,7 +499,9 @@ const A = {
 const sideBtns = () => document.querySelectorAll('.side button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === document.body.dataset.side))
 
 function start(old) {
-  S = old?.S?.seeded === dayKey(Date.now()) ? old.S : load() ?? seed('barber')
+  if (APP && location.hash === '#neu') { try { localStorage.removeItem(KEY) } catch {} history.replaceState(null, '', location.href.split('#')[0]) }
+  window.addEventListener('hashchange', () => location.reload())
+  S = old?.S?.seeded === dayKey(Date.now()) ? old.S : load() ?? (APP && !CHEF ? null : seed('barber'))
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-a]')
     if (!t || t.disabled || (t.hasAttribute('data-self') && e.target !== t)) return
@@ -488,12 +510,12 @@ function start(old) {
     const sel = `[data-a="${t.dataset.a}"]` + ['k', 'v'].map(k => t.dataset[k] !== undefined ? `[data-${k}="${CSS.escape(t.dataset[k])}"]` : '').join('')
     const host = t.closest('.phone')?.id
     all()
-    ;((S.sheet && host === 'shop' && ($('#shop .sheet ' + sel) || $('#shop .sheet button'))) || $((host ? '#' + host + ' ' : '') + sel))?.focus({ preventScroll: true })
+    ;((S?.sheet && host === 'shop' && ($('#shop .sheet ' + sel) || $('#shop .sheet button'))) || $((host ? '#' + host + ' ' : '') + sel))?.focus({ preventScroll: true })
     if (msg) toast(msg)
   })
   document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.id === 'bn') $('#bsave').click()
-    if (e.key === 'Escape' && S.sheet) { S.sheet = null; all() } })
+    if (e.key === 'Escape' && S?.sheet) { S.sheet = null; all() } })
   document.addEventListener('change', e => { if (e.target.id === 'kindsel') { A.kind({ v: e.target.value }); all() } })
   document.addEventListener('input', e => {
     const t = e.target

@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="stand" content="1798488259243">
+<meta name="stand" content="1798488503278">
 <title>Stammkarte</title>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -228,6 +228,20 @@ select{appearance:none;-webkit-appearance:none;border:0;background:#ececf1;borde
 @media(max-width:899px){[data-app] .top5{display:none}}
 @media(min-width:900px){[data-app] .abar select{display:none}[data-app] .phone{height:clamp(540px,calc(100vh - 128px),790px)}}
 .neu{position:fixed;z-index:99;left:50%;transform:translateX(-50%);bottom:24px;min-height:50px;padding:0 22px;border-radius:25px;background:#111114;color:#fff;font-weight:600;font-size:16px;white-space:nowrap;box-shadow:0 8px 30px #0005}
+/* Erster Start: Branche wählen */
+.top5:empty{display:none}
+.abar button{margin-left:auto}
+.top5 .zug{background:#111114;color:#fff}
+#start{display:none}
+[data-start] #start{display:flex;min-height:100vh;min-height:100dvh;width:100%;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px))}
+[data-start] main{display:none!important}
+[data-start]{background:var(--ground)}
+.st{width:100%;max-width:420px;margin:auto}
+.st h1{font-size:38px;line-height:1.1;letter-spacing:-.025em;margin:0}
+.st p{font-size:19px;color:var(--sub);margin:6px 0 22px}
+.st .row{min-height:68px}.st .row b{font-size:18px}
+.st .btn{margin-top:18px}
+.ti{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}.ti svg{width:27px;height:27px}
 </style>
 <script>
 if (!window.stammkarteGeprueft) {
@@ -271,6 +285,7 @@ if (!window.stammkarteGeprueft) {
 </script>
 </head>
 <body data-app data-side="shop">
+<section id="start" aria-label="Branche wählen"></section>
 <main>
   <div id="branche" class="top5" role="group" aria-label="Branche"></div>
   <section class="phone" id="shop" aria-label="Laden-App"></section>
@@ -381,7 +396,7 @@ if (!window.stammkarteGeprueft) {
     };
   }, shop2 = function() {
     const v = $("#shop .view"), top = v && lastTab === S.tab ? v.scrollTop : 0, cs = $("#shop .chips")?.scrollLeft ?? 0;
-    $("#shop").innerHTML = (APP ? `<div class="abar"><select id="kindsel" aria-label="Branche">${Object.entries(B).map(([k, b]) => `<option value="${k}" ${S.kind === k ? "selected" : ""}>${b.label}</option>`).join("")}</select><button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? "<i></i>" : ""}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === "scan" ? "scan" : ""}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ""}>${ic(k)}${l}</button>`).join("")}</nav>${sheet()}`;
+    $("#shop").innerHTML = (APP ? `<div class="abar">${CHEF ? `<select id="kindsel" aria-label="Branche">${Object.entries(B).map(([k, b]) => `<option value="${k}" ${S.kind === k ? "selected" : ""}>${b.label}</option>`).join("")}</select>` : ""}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? "<i></i>" : ""}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === "scan" ? "scan" : ""}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ""}>${ic(k)}${l}</button>`).join("")}</nav>${sheet()}`;
     $("#shop .view").scrollTop = top;
     if (lastTab === S.tab && $("#shop .chips")) $("#shop .chips").scrollLeft = cs;
     lastTab = S.tab;
@@ -425,12 +440,26 @@ if (!window.stammkarteGeprueft) {
     $(document.body.dataset.side === "kunde" && sideOnly() ? "#kunde" : "#shop").append(d);
     toastTimer = setTimeout(() => d.remove(), 2800);
   }, all2 = function() {
-    if ($("#branche")) $("#branche").innerHTML = kinds() + (APP ? "<small>Stand: 28.12., 21:04 Uhr</small>" : "");
+    document.body.toggleAttribute("data-start", !S);
+    if (!S) {
+      $("#start").innerHTML = vStart();
+      return;
+    }
+    if ($("#start")) $("#start").innerHTML = "";
+    if (CHEF || !APP) $("#branche").innerHTML = kinds() + (APP ? '<button class="zug" data-a="share">Zugang kopieren</button>' : "");
     shop2();
     kunde2();
     save();
   }, start2 = function(old) {
-    S = old?.S?.seeded === dayKey(Date.now()) ? old.S : load() ?? seed2("barber");
+    if (APP && location.hash === "#neu") {
+      try {
+        localStorage.removeItem(KEY);
+      } catch {
+      }
+      history.replaceState(null, "", location.href.split("#")[0]);
+    }
+    window.addEventListener("hashchange", () => location.reload());
+    S = old?.S?.seeded === dayKey(Date.now()) ? old.S : load() ?? (APP && !CHEF ? null : seed2("barber"));
     document.addEventListener("click", (e) => {
       const t = e.target.closest("[data-a]");
       if (!t || t.disabled || t.hasAttribute("data-self") && e.target !== t) return;
@@ -438,12 +467,12 @@ if (!window.stammkarteGeprueft) {
       const sel = `[data-a="${t.dataset.a}"]` + ["k", "v"].map((k) => t.dataset[k] !== void 0 ? `[data-${k}="${CSS.escape(t.dataset[k])}"]` : "").join("");
       const host = t.closest(".phone")?.id;
       all2();
-      (S.sheet && host === "shop" && ($("#shop .sheet " + sel) || $("#shop .sheet button")) || $((host ? "#" + host + " " : "") + sel))?.focus({ preventScroll: true });
+      (S?.sheet && host === "shop" && ($("#shop .sheet " + sel) || $("#shop .sheet button")) || $((host ? "#" + host + " " : "") + sel))?.focus({ preventScroll: true });
       if (msg) toast2(msg);
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && e.target.id === "bn") $("#bsave").click();
-      if (e.key === "Escape" && S.sheet) {
+      if (e.key === "Escape" && S?.sheet) {
         S.sheet = null;
         all2();
       }
@@ -524,7 +553,8 @@ if (!window.stammkarteGeprueft) {
   const QR = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h25v25H0z"/><path stroke="#000000" d="M0 0.5h7m2 0h1m1 0h5m2 0h7M0 1.5h1m5 0h1m5 0h5m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h4m1 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h2m4 0h2m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h2m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m2 0h1m6 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m2 0h2m1 0h1m1 0h1M0 8.5h1m1 0h5m3 0h2m6 0h5M2 9.5h2m4 0h4m1 0h3m3 0h1m1 0h1M0 10.5h1m1 0h1m1 0h1m1 0h2m1 0h2m2 0h6m4 0h2M0 11.5h1m1 0h2m3 0h1m3 0h1m1 0h1m2 0h4m4 0h1M0 12.5h2m3 0h2m2 0h1m1 0h2m1 0h1m3 0h7M0 13.5h1m1 0h1m5 0h2m6 0h1m2 0h1m2 0h2M0 14.5h1m1 0h1m1 0h3m3 0h3m2 0h2m1 0h1m1 0h1m2 0h2M0 15.5h1m2 0h1m4 0h1m1 0h2m2 0h3m1 0h1m4 0h1M0 16.5h1m2 0h2m1 0h4m1 0h1m4 0h7m1 0h1M8 17.5h1m1 0h1m1 0h5m3 0h1m1 0h3M0 18.5h7m3 0h1m2 0h2m1 0h1m1 0h1m1 0h1m2 0h2M0 19.5h1m5 0h1m1 0h1m3 0h2m2 0h1m3 0h1m2 0h1M0 20.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h10M0 21.5h1m1 0h3m1 0h1m1 0h3m6 0h6m1 0h1M0 22.5h1m1 0h3m1 0h1m1 0h5m5 0h2m2 0h1m1 0h1M0 23.5h1m5 0h1m4 0h1m2 0h6m4 0h1M0 24.5h7m1 0h4m6 0h1m2 0h4"/></svg>`;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const DAY = 864e5, APP = document.body.hasAttribute("data-app"), KEY = APP ? "stammkarte-app-3" : "stammkarte-demo-2";
+  const DAY = 864e5, APP = document.body.hasAttribute("data-app"), CHEF = APP && location.hash === "#chef";
+  const KEY = CHEF ? "stammkarte-chef-1" : APP ? "stammkarte-laden-1" : "stammkarte-demo-2";
   const paths = {
     heute: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.5V6M16 2.5V6"/>',
     kunden: '<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.4 3.4 0 0 1 0 6.4M18.5 14.6c1.900.8 3 2.700 3 5.400"/>',
@@ -662,14 +692,16 @@ if (!window.stammkarteGeprueft) {
   };
   const load = () => {
     try {
-      const s = JSON.parse(localStorage.getItem(KEY));
-      if (s?.seeded === dayKey(Date.now()) && s.shop) return s;
+      const s = JSON.parse(localStorage.getItem(KEY)), t = dayKey(Date.now());
+      if (!s?.shop || !B[s.kind]) return;
+      if (s.seeded === t) return s;
+      if (APP && !CHEF) return { ...s, seeded: t, day: 0, sheet: null, tab: "heute", sub: "", bk: { service: 0, staff: 0, day: 0, t: null } };
     } catch {
     }
   };
   let S, toastTimer, fresh = 0;
   const save = () => {
-    try {
+    if (S) try {
       localStorage.setItem(KEY, JSON.stringify(S));
     } catch {
     }
@@ -808,7 +840,7 @@ if (!window.stammkarteGeprueft) {
     karte: ["Karte gestalten", () => S.shop.reward, () => `<div class="mini" id="mini">${stampSvg(me())}</div>
     <div class="list" style="margin-top:12px">${txt("name", "Name")}${txt("reward", "Prämie")}${step("goal", "Stempel", "")}
     <div class="cols">${COLORS.map((c, i) => `<button data-a="color" data-v="${c}" aria-label="Farbe ${i + 1}" aria-pressed="${S.shop.color === c}" style="background:${c}"></button>`).join("")}</div>
-    <div class="cols">${Stamps.names.map((n) => `<button data-a="symbol" data-v="${n}" aria-label="Symbol ${n}" aria-pressed="${S.shop.symbol === n}"><svg viewBox="0 0 24 24">${Stamps.icon(n, "#111114")}</svg></button>`).join("")}</div></div>`],
+    <div class="cols">${[.../* @__PURE__ */ new Set([B[S.kind].symbol, "stern", "haken"])].map((n) => `<button data-a="symbol" data-v="${n}" aria-label="Symbol ${n}" aria-pressed="${S.shop.symbol === n}"><svg viewBox="0 0 24 24">${Stamps.icon(n, "#111114")}</svg></button>`).join("")}</div></div>`],
     zeiten: ["Öffnungszeiten", () => {
       const n = S.shop.hours.filter(Boolean).length;
       return n === 1 ? "1 Tag offen" : n + " Tage offen";
@@ -828,10 +860,9 @@ if (!window.stammkarteGeprueft) {
     kunden: ["Stammkunden und Ladennähe", () => `alle ${S.shop.cycle} Tage`, () => `<div class="list">${step("cycle", "Kommen alle", " Tage")}</div><p class="note">Gilt für neue Kunden. Danach lernt die App den Rhythmus jedes Kunden selbst.</p><h3>Hinweis in Ladennähe</h3><input class="in" id="s-near" data-k="near" maxlength="80" aria-label="Text in Ladennähe" value="${esc(S.shop.near)}">`],
     neu: ["Neue Kunden", () => "Code", () => `<div class="finder" style="background:#fff">${QR}</div><p class="note">Diesen Code an die Kasse stellen. Kunden scannen ihn und haben die Karte.</p>`]
   };
-  const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}` : `<h2 style="margin-bottom:14px">Laden</h2><div class="list">${Object.entries(SUBS).map(([k, [t, v]]) => `<button class="row" data-a="sub" data-v="${k}"><span class="g"><b>${t}</b><small>${esc(v())}</small></span><span class="sub">${ic("vor")}</span></button>`).join("")}</div>${APP ? `
-  <h3>Vorführen</h3><div class="chips wrap" role="group" aria-label="Branche">${kinds()}</div>
-  <claude-share hidden><button class="btn soft">Link teilen</button></claude-share>
-  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 28.12., 21:04 Uhr</p>` : ""}`;
+  const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}` : `<h2 style="margin-bottom:14px">Laden</h2><div class="list">${Object.entries(SUBS).filter(([k]) => k !== "leistungen" || S.shop.booking).map(([k, [t, v]]) => `<button class="row" data-a="sub" data-v="${k}"><span class="g"><b>${t}</b><small>${esc(v())}</small></span><span class="sub">${ic("vor")}</span></button>`).join("")}</div>${APP ? `
+  ${CHEF ? `<h3>Nur für dich</h3><div class="chips wrap" role="group" aria-label="Branche">${kinds()}</div><button class="btn soft" data-a="share">Zugang für einen Laden kopieren</button><p class="note">Der Laden wählt beim ersten Öffnen seine Branche und sieht danach nur noch diese.</p>` : ""}
+  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 28.12., 21:08 Uhr</p>` : ""}`;
   const hits = () => {
     const q = S.sheet.name.trim().toLowerCase();
     if (!q) return "";
@@ -911,6 +942,8 @@ if (!window.stammkarteGeprueft) {
     e.textContent = today().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
   });
   const sideOnly = () => matchMedia(APP ? "(max-width:899px)" : "(max-width:699px)").matches;
+  let pick = "";
+  const vStart = () => `<div class="st"><h1>Willkommen</h1><p>Was für einen Laden hast du?</p><div class="list">${Object.entries(B).map(([k, b]) => `<button class="row pick" data-a="choose" data-v="${k}" aria-pressed="${pick === k}"><span class="ti" style="background:${b.color}"><svg viewBox="0 0 24 24">${Stamps.icon(b.symbol, "#fff")}</svg></span><span class="g"><b>${b.label}</b></span><i></i></button>`).join("")}</div><button class="btn" data-a="begin" ${pick ? "" : "disabled"}>${pick ? "Als " + B[pick].label + " starten" : "Branche wählen"}</button></div>`;
   const kinds = () => Object.entries(B).map(([k, b]) => `<button data-a="kind" data-v="${k}" aria-pressed="${S.kind === k}">${b.label}</button>`).join("");
   const stamp = (c) => {
     if (aboToday(c)) {
@@ -945,8 +978,26 @@ if (!window.stammkarteGeprueft) {
       lastTab = null;
     },
     reset: () => {
+      if (!confirm("Alles zurück auf Anfang? Deine Einträge und Einstellungen werden gelöscht.")) return;
       S = seed2(S.kind);
       lastTab = null;
+    },
+    choose: (d) => {
+      pick = d.v;
+    },
+    begin: () => {
+      S = seed2(pick);
+      lastTab = null;
+    },
+    share: () => {
+      const url = location.href.split("#")[0];
+      if (sideOnly() && navigator.share) {
+        navigator.share({ title: "Stammkarte", url }).catch(() => {
+        });
+        return;
+      }
+      if (!navigator.clipboard) return prompt("Diesen Link verschicken:", url) && "";
+      navigator.clipboard.writeText(url).then(() => toast2("Link kopiert. Jetzt an den Laden schicken."), () => prompt("Diesen Link verschicken:", url));
     },
     side: (d) => {
       document.body.dataset.side = d.v;

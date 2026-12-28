@@ -3,8 +3,16 @@ const QR = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" shape-re
 const $ = s => document.querySelector(s)
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const DAY = 864e5, APP = document.body.hasAttribute('data-app'), CHEF = APP && location.hash === '#chef'
+// #karte=branche~name~farbe~stempel~prämie~sticker~termine: Link für Kunden (Plakat, Instagram). Zeigt nur die Karte, nicht die App vom Laden.
+const JOIN = APP && /^#karte=(barber|cafe|kosmetik|wasch|imbiss)~/.test(location.hash) ? location.hash.slice(7) : ''
 // Der Laden wählt einmal seine Branche und behält sie. #chef zeigt alle Branchen zum Vorführen und hat einen eigenen Speicher, #neu startet die Auswahl noch einmal.
-const KEY = CHEF ? 'stammkarte-chef-1' : APP ? 'stammkarte-laden-1' : 'stammkarte-demo-2'
+const KEY = JOIN ? 'stammkarte-karte-1' : CHEF ? 'stammkarte-chef-1' : APP ? 'stammkarte-laden-1' : 'stammkarte-demo-2'
+// Sprache der Texte, die gerade gezeichnet werden. Die App vom Laden bleibt deutsch, nur das Kundenhandy wechselt.
+let UL = 'de'
+const LOC = { de: 'de-DE', en: 'en-GB', tr: 'tr-TR' }, LANGS = { de: 'Deutsch', en: 'English', tr: 'Türkçe' }
+const L = (t, ...a) => (UL === 'de' ? t : Sprachen[UL][t] ?? t).replace(/\{(\d)\}/g, (_, i) => a[i])
+const klang = () => (S.phone === 'join' ? S.join.lang : me()?.lang) ?? 'de'
+const speak = (f, l = me()?.lang ?? 'de') => { UL = l; try { return f() } finally { UL = 'de' } }
 const paths = {
   heute: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.5V6M16 2.5V6"/>',
   kunden: '<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.4 3.4 0 0 1 0 6.4M18.5 14.6c1.900.8 3 2.700 3 5.400"/>',
@@ -48,12 +56,13 @@ const today = () => new Date(now())
 const noon = key => new Date(key + 'T12:00')
 const addDays = (key, n) => { const d = noon(key); d.setDate(d.getDate() + n); return dayKey(d) }
 const hm = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
+const uhr = t => UL === 'de' ? hm(t) + ' Uhr' : hm(t)
 const hShort = t => t % 60 ? hm(t) : String(t / 60)
 const euro = n => n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'
 const minNow = () => today().getHours() * 60 + today().getMinutes()
 const mkDay = (key, hours) => {
-  const d = noon(key), i = Math.round((d - noon(dayKey(now()))) / DAY), h = hours[d.getDay()], short = d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' })
-  return { key, i, open: h?.[0], close: h?.[1], name: i === 0 ? 'Heute' : i === 1 ? 'Morgen' : d.toLocaleDateString('de-DE', { weekday: 'long' }), short: i === 0 ? 'Heute' : i === 1 ? 'Morgen' : short, long: d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }) }
+  const d = noon(key), i = Math.round((d - noon(dayKey(now()))) / DAY), h = hours[d.getDay()], loc = LOC[UL], short = d.toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'numeric' }), rel = i === 0 ? L('Heute') : i === 1 ? L('Morgen') : ''
+  return { key, i, open: h?.[0], close: h?.[1], name: rel || d.toLocaleDateString(loc, { weekday: 'long' }), short: rel || short, long: d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' }) }
 }
 // Die nächsten offenen Tage. Heute zählt nur, solange noch eine halbe Stunde übrig ist.
 const openDays = (n = 6, hours = S.shop.hours) => {
@@ -68,11 +77,37 @@ const openDays = (n = 6, hours = S.shop.hours) => {
 const dayName = key => { const d = mkDay(key, S.shop.hours); return d.i === 0 || d.i === 1 ? d.name : d.long }
 
 // Üblicher Umsatz pro Besuch, der Laden kann ihn unter „Erfolg“ ändern
+// Sticker zur Auswahl, passend zur Branche
+const STICK = { barber: ['schere', 'rasierer', 'bart', 'kamm', 'foehn', 'stange'], cafe: ['kaffee', 'becher', 'bohne', 'croissant', 'kuchen'], kosmetik: ['stern', 'lack', 'lippen', 'auge', 'blume', 'spiegel'], wasch: ['auto', 'tropfen', 'schaum', 'felge', 'glanz'], imbiss: ['essen', 'doener', 'burger', 'pommes', 'pizza', 'trinken'] }
+const STNAME = { logo: 'Dein Logo', schere: 'Schere', rasierer: 'Rasierer', bart: 'Bart', kamm: 'Kamm', foehn: 'Föhn', stange: 'Barberstange', kaffee: 'Tasse', becher: 'Becher', bohne: 'Kaffeebohne', croissant: 'Croissant', kuchen: 'Kuchen', stern: 'Stern', lack: 'Nagellack', lippen: 'Lippenstift', auge: 'Wimpern', blume: 'Blume', spiegel: 'Spiegel', auto: 'Auto', tropfen: 'Tropfen', schaum: 'Schaum', felge: 'Felge', glanz: 'Glanz', essen: 'Besteck', doener: 'Döner', burger: 'Burger', pommes: 'Pommes', pizza: 'Pizza', trinken: 'Getränk', haken: 'Haken' }
+// Fertige Texte. __ füllt der Laden selbst aus, vorher lässt sich die Nachricht nicht verschicken.
+const OFFERS = { barber: ['20 % auf jeden Haarschnitt.', 'Bart gratis zu jedem Haarschnitt.'], cafe: ['Stück Kuchen zum Kaffee für 2 €.', '2 Kaffee zum Preis von einem.'], kosmetik: ['20 % auf die Gesichtspflege.', 'Maniküre für 29 € statt 35 €.'], wasch: ['Glanzwäsche zum Preis der Basiswäsche.', '20 % auf die Innenreinigung.'], imbiss: ['Getränk gratis zu jedem Essen.', 'Heute und morgen: Döner für 5 €.'] }
+const vorlagen = () => { const bk = S.shop.booking; return {
+  Allgemein: S.shop.tpl, Angebote: OFFERS[S.kind],
+  ...(bk ? { 'Freie Termine': ['Heute ist kurzfristig ein Termin frei. Wer mag?', 'Morgen sind noch Zeiten frei. Such dir eine aus.', 'Diese Woche haben wir länger offen für dich.'] } : {}),
+  Feiertage: [...(bk ? ['Vor den Feiertagen wird es voll. Sichere dir jetzt deinen Termin.'] : []), 'Frohe Weihnachten und danke für deine Treue!', 'Guten Rutsch! Ab dem __ sind wir wieder für dich da.', 'Frohe Ostern wünscht dir dein Team.', 'Wir wünschen dir ein schönes Zuckerfest!'],
+  Urlaub: ['Wir machen Urlaub vom __ bis zum __. Danach sind wir wieder für dich da.', 'Am __ haben wir geschlossen.', 'Wir sind zurück aus dem Urlaub. Komm vorbei!'],
+  Neues: ['Wir haben jetzt länger offen: bis __ Uhr.', 'Neu im Team: __. Schau vorbei!', 'Wir haben renoviert. Komm gucken!']
+} }
 const AVG = { barber: 30, cafe: 7, kosmetik: 55, wasch: 14, imbiss: 11 }
 const REVIEW = 'Wie war es bei uns? Über eine ehrliche Bewertung bei Google freuen wir uns.'
 // Ältere gespeicherte Stände um neue Felder ergänzen
+// Frühere Besuche für die Beispielkunden. Wer selbst eingetragen wurde, startet mit dem letzten Besuch.
+const pastVisits = (s, c, i) => {
+  if (!c.last) return []
+  if (c.id[0] !== 'k') return [{ at: c.last, k: 's' }]
+  const sv = s.shop.services, st = s.shop.useStaff ? s.shop.staff : [], n = Math.max(1, c.rewards * s.shop.goal + c.stamps), log = []
+  for (let j = 0; j < Math.min(n, 24); j++) {
+    const at = c.last - Math.round(j * c.cycle + (j ? (i + j * 5) % 3 : 0)) * DAY
+    log.unshift({ at, k: 's', ...(s.shop.booking ? { sv: sv[(j % 4 === 3 ? i + 1 : i) % sv.length].name, st: st[(j % 5 === 4 ? i + 1 : i) % st.length] ?? '' } : {}) })
+    if (c.rewards && j === c.stamps) log.splice(1, 0, { at, k: 'p' })
+  }
+  return log
+}
 const upgrade = s => {
   s.shop.avg ??= AVG[s.kind]; s.shop.invite ??= true; s.shop.reviewUrl ??= ''; s.shop.auto.review ??= { on: true, text: REVIEW }; s.rev ??= { asked: 0, taps: 0 }
+  s.shop.logo ??= ''; s.shop.banner ??= ''; s.plan ??= []; s.offer ??= null; s.tg ??= 'Allgemein'; s.comp ??= { later: false, d: '', h: 600, until: '' }; s.join.lang ??= 'de'
+  s.customers.forEach((c, i) => { c.log ??= pastVisits(s, c, i) })
   return s
 }
 function seed(kind) {
@@ -104,12 +139,22 @@ function seed(kind) {
       bookings.push({ id: 'b' + bookings.length, d: d.key, t: at, len: sv.min, price: sv.price, staff, cid: c.id, name: c.name, service: sv.name }); at += sv.min
     }
   }))
+  // Termine der letzten Woche passend zu den Besuchen, dazu zwei verpasste
+  const shopNow = { booking: p.booking, useStaff: p.useStaff, staff: p.staff, services, goal: p.goal }, used = {}
+  customers.forEach((c, i) => { c.log = pastVisits({ shop: shopNow }, c, i) })
+  const before = (c, d, sv, staff, miss) => { const s0 = services.find(x => x.name === sv) ?? services[0], o = p.hours[noon(d).getDay()][0], k = d + staff, at = used[k] ?? o + 60; used[k] = at + Math.max(60, s0.min); bookings.push({ id: 'v' + bookings.length, d, t: at, len: s0.min, price: s0.price, staff, cid: c.id, name: c.name, service: s0.name, ...(miss ? { miss: true } : {}) }) }
+  if (p.booking) {
+    const back = []; for (let i = 1; back.length < 5; i++) { const d = addDays(dayKey(t), -i); if (p.hours[noon(d).getDay()]) back.push(d) }
+    customers.forEach(c => { const d = dayKey(c.last), e = c.log[c.log.length - 1]; if (back.includes(d) && e.sv) before(c, d, e.sv, e.st) })
+    const soon = [...new Set(bookings.filter(b => b.d > dayKey(t)).map(b => b.cid))].map(id => customers.find(c => c.id === id)).filter(c => !back.includes(dayKey(c.last)))
+    soon.slice(0, 2).forEach((c, i) => before(c, back[i ? 3 : 0], services[i].name, p.staff[i] ?? '', true))
+  }
   return upgrade({
     kind, seeded: dayKey(t), skip: 0, customers, bookings, sent, rev: { asked: 38, taps: 11 }, me: 'k0',
     shop: { ...p, services, hours: p.hours.map(h => h && [...h]), staff: [...p.staff], near: p.near ?? 'In der Nähe? Komm kurz rein.', abo: { on: false, name: 'Monats-Flat', price: 29, text: 'So oft kommen, wie du willst', ...p.abo }, unit: p.unit ?? 'Besuch', units: p.units ?? 'Besuche',
       auto: { ...JSON.parse(JSON.stringify(p.auto ?? {})), remind: { on: true }, late: { on: true, text: p.late }, bday: { on: true, text: 'Alles Gute zum Geburtstag! Komm vorbei, wir haben etwas für dich.' } } },
     tab: 'heute', sub: '', msgTab: 'self', day: 0, q: '', only: false, to: 'all', draft: '', sheet: null,
-    phone: 'lock', os: 'iphone', nts: [], bk: { service: 0, staff: 0, day: 0, t: null }, join: { name: '', ok: false, d: '', m: '' }
+    phone: 'lock', os: 'iphone', nts: [], bk: { service: 0, staff: 0, day: 0, t: null }, join: { name: '', ok: false, d: '', m: '', lang: 'de' }
   })
 }
 
@@ -128,19 +173,23 @@ const cust = id => S.customers.find(c => c.id === id)
 const daysOff = c => c.last ? Math.floor((now() - c.last) / DAY) : null
 const isLate = c => c.last !== null && daysOff(c) >= c.cycle * 1.5
 const ago = c => { const d = daysOff(c); return d === null ? 'neu dabei' : d === 0 ? 'heute da' : d === 1 ? 'gestern da' : `vor ${d} Tagen da` }
-const target = () => (S.to === 'all' ? S.customers : S.to === 'late' ? S.customers.filter(isLate) : S.customers.filter(c => c.id === S.to))
+const audience = to => to === 'all' ? S.customers : to === 'late' ? S.customers.filter(isLate) : S.customers.filter(c => c.id === to)
+const target = () => audience(S.to)
 const reach = () => target().filter(c => c.consent)
 const people = n => n === 1 ? '1 Kunde' : n + ' Kunden'
 const initials = n => n.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()
-const stampSvg = c => Stamps.stampsSvg({ stamps: c.stamps, goal: S.shop.goal, symbol: S.shop.symbol, color: S.shop.color })
-const symb = (color = '#fff') => `<svg viewBox="0 0 24 24" aria-hidden="true">${Stamps.icon(S.shop.symbol, color)}</svg>`
+const look = () => ({ symbol: S.shop.symbol, color: S.shop.color, logo: S.shop.logo, banner: S.shop.banner })
+const stampSvg = c => Stamps.stampsSvg({ stamps: c.stamps, goal: S.shop.goal, ...look() })
+const sticker = (n, color) => n === 'logo' && S.shop.logo ? `<img class="lg" src="${S.shop.logo}" alt="">` : `<svg viewBox="0 0 24 24" aria-hidden="true">${Stamps.icon(n === 'logo' ? B[S.kind].symbol : n, color)}</svg>`
+// Zeichen des Ladens: sein Logo, sonst der Sticker
+const symb = (color = '#fff') => sticker(S.shop.logo ? 'logo' : S.shop.symbol, color)
 
 const aboOk = c => !!c.abo && c.abo.until >= dayKey(now())
 const aboToday = c => aboOk(c) && c.abo.day === dayKey(now())
 const nextMonth = key => { const d = noon(key), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + 1); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return dayKey(d) }
-const dateS = key => noon(key).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })
-const units = n => `${n} ${n === 1 ? S.shop.unit : S.shop.units}`
-const cardV = c => aboOk(c) ? `<div class="abo">${symb()}<div><b>${esc(S.shop.abo.name)}</b>${units(c.abo.used)} in diesem Monat<br>${c.abo.stop ? 'Endet am' : 'Läuft bis'} ${dateS(c.abo.until)}</div></div>` : stampSvg(c)
+const dateS = key => noon(key).toLocaleDateString(LOC[UL], { day: 'numeric', month: 'long' })
+const units = n => `${n} ${L(n === 1 ? S.shop.unit : S.shop.units)}`
+const cardV = c => aboOk(c) ? `<div class="abo" ${S.shop.banner ? `style="background:linear-gradient(#0007,#0007),url(${S.shop.banner}) center/cover"` : ''}>${symb()}<div><b>${esc(S.shop.abo.name)}</b>${L('{0} in diesem Monat', units(c.abo.used))}<br>${L(c.abo.stop ? 'Endet am {0}' : 'Läuft bis {0}', dateS(c.abo.until))}</div></div>` : stampSvg(c)
 const crew = () => S.shop.useStaff && S.shop.staff.length ? S.shop.staff : ['']
 const dayBookings = day => S.bookings.filter(b => b.d === day.key).sort((a, b) => a.t - b.t)
 // Freie Strecken [von, bis] eines Mitarbeiters an einem Tag. except: Termin, der gerade verschoben wird.
@@ -195,12 +244,51 @@ const unextra = c => { if (c.extra) c.extra--; else c.stamps = Math.max(0, c.sta
 const friendCame = c => {
   const by = c.ref && !c.refDone && S.shop.invite && cust(c.ref); if (!by) return ''
   c.refDone = true; extra(c); extra(by)
-  if (by.id === S.me) notify(`${c.name.split(' ')[0]} war da! Du bekommst 1 Stempel extra: ${by.stamps}/${S.shop.goal}`)
+  if (by.id === S.me) notify(speak(() => L('{0} war da! Du bekommst 1 Stempel extra: {1}/{2}', c.name.split(' ')[0], by.stamps, S.shop.goal)))
   return by.id
 }
 const money = m => (m.came.length - m.free.length) * S.shop.avg
 const recent = () => S.sent.filter(m => m.ids && now() - m.at < 30 * DAY)
 const total = () => { const l = recent(); return { n: l.reduce((a, m) => a + m.came.length, 0), eur: l.reduce((a, m) => a + money(m), 0) } }
+const past = b => b.d < dayKey(now()) || (b.d === dayKey(now()) && b.t <= minNow())
+const missed = cid => cid && S.shop.booking ? S.bookings.filter(b => b.cid === cid && b.miss).length : 0
+const missT = n => n + '× nicht erschienen'
+// Ein Eintrag pro Tag: Stempel, Termin und Prämie gehören zusammen
+const timeline = c => {
+  const m = {}, at = k => m[k] ??= { d: k, sv: '', st: '' }
+  c.log.forEach(e => { const x = at(dayKey(e.at)); if (e.k === 'p') x.gift = true; else { x.was = true; if (e.sv) { x.sv = e.sv; x.st = e.st } } })
+  if (S.shop.booking) S.bookings.filter(b => b.cid === c.id && past(b)).forEach(b => { const x = at(b.d); x.sv = b.service; x.st = b.staff; if (b.miss) x.miss = true })
+  return Object.values(m).sort((a, b) => b.d.localeCompare(a.d))
+}
+const top = l => { const n = {}; l.filter(Boolean).forEach(x => { n[x] = (n[x] ?? 0) + 1 }); const e = Object.entries(n).sort((a, b) => b[1] - a[1])[0]; return e && e[1] > 1 ? e[0] : '' }
+const favorite = c => {
+  const l = timeline(c).filter(x => !x.miss), sv = top(l.map(x => x.sv))
+  if (sv) { const st = S.shop.useStaff ? top(l.filter(x => x.sv === sv).map(x => x.st)) : ''; return ['Bucht meistens', sv + (st ? ' bei ' + st : '')] }
+  const wd = top(l.filter(x => x.was).map(x => noon(x.d).toLocaleDateString('de-DE', { weekday: 'long' })))
+  return wd ? ['Kommt meistens am', wd] : null
+}
+const dShort = key => { const d = noon(key); return key === dayKey(now()) ? 'heute' : d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', ...(d.getFullYear() !== today().getFullYear() ? { year: 'numeric' } : {}) }) }
+const verlauf = (c, all) => { const l = timeline(c)
+  return l.length ? `<div class="list" style="margin-top:12px">${l.slice(0, all ? 99 : 6).map(x => `<div class="row"><span class="g"><b>${esc(x.sv || 'Besuch')}</b><small class="${x.miss ? 'late' : ''}">${[x.miss ? 'Nicht erschienen' : x.was ? 'War da' : 'Termin', x.st && S.shop.useStaff ? 'bei ' + esc(x.st) : '', x.gift ? 'Prämie eingelöst' : ''].filter(Boolean).join(', ')}</small></span><span class="sub">${dShort(x.d)}</span></div>`).join('')}</div>${l.length > 6 && !all ? `<button class="btn soft" data-a="logall">Alle ${l.length} zeigen</button>` : ''}` : '<p class="note">Noch kein Besuch.</p>' }
+
+// ---- Verschicken: sofort oder geplant, auf Wunsch als Angebot mit Ablauf
+const till = key => { const d = mkDay(key, S.shop.hours); return d.i <= 0 ? L('heute') : d.i === 1 ? L('morgen') : d.i < 7 ? d.name : dateS(key) }
+const offerOn = () => S.offer && S.offer.until >= dayKey(now()) ? S.offer : null
+const offerFor = c => { const o = offerOn(); return o && (o.ids.includes(c.id) || (o.to === 'all' && c.consent)) ? o : null }
+const deliver = ({ text, to, until }) => {
+  const l = audience(to).filter(c => c.consent); if (!l.length) return 0
+  l.forEach(c => { c.msg = text }); logSent(text, to === 'all' ? 'Alle' : to === 'late' ? 'Lange nicht da' : l[0].name, l)
+  if (until) { S.offer = { text, until, to, ids: l.map(c => c.id) }; S.sent[0].until = until }
+  if (l.some(c => c.id === S.me)) notify(until ? text + ' ' + speak(() => L('Gültig bis {0}.', till(until))) : text)
+  return l.length
+}
+const runPlan = limit => { const l = S.plan.filter(p => p.at <= limit).sort((a, b) => a.at - b.at); S.plan = S.plan.filter(p => !l.includes(p)); return l.map(deliver).filter(Boolean) }
+const planAt = () => { const d = noon(S.comp.d || dayKey(now())); d.setHours(0, S.comp.h, 0, 0); return +d }
+const canSend = () => !!S.draft.trim() && !S.draft.includes('__') && reach().length > 0 && (!S.comp.later || planAt() > now())
+// „morgen“ mitten im Satz klein, „Mi., 30.12.“ bleibt
+const inS = key => mkDay(key, S.shop.hours).short.replace(/^(Heute|Morgen)$/, x => x.toLowerCase())
+const sendLabel = () => S.comp.later ? `Für ${inS(S.comp.d)}, ${hShort(S.comp.h)} Uhr planen` : `An ${people(reach().length)} senden`
+const sendHint = () => S.draft.includes('__') ? 'Ersetze zuerst die Lücken __ im Text.' : S.comp.later && planAt() <= now() ? 'Diese Uhrzeit ist schon vorbei.' : ''
 const agoD = at => { const d = Math.round((noon(dayKey(now())) - noon(dayKey(at))) / DAY); return d <= 0 ? 'heute' : d === 1 ? 'gestern' : `vor ${d} Tagen` }
 const erfH = () => { const t = total(), l = recent(), fr = S.customers.filter(c => c.ref && c.refDone).length
   return `<div class="big"><b>${euro(t.eur)}</b><span>etwa, von ${people(t.n)} nach einer Nachricht</span></div>
@@ -209,10 +297,21 @@ const erfH = () => { const t = total(), l = recent(), fr = S.customers.filter(c 
 const vErfolg = () => `<button class="back" data-a="tab" data-v="heute">Zurück</button><h2>Erfolg</h2><p class="sub">Letzte 30 Tage</p><div id="erf">${erfH()}</div>
   <h3>So wird gerechnet</h3><div class="list"><div class="f"><label for="avg">Umsatz pro Besuch in €</label><input type="text" inputmode="decimal" id="avg" maxlength="7" value="${String(S.shop.avg).replace('.', ',')}"></div></div>
   <p class="note">Gezählt wird, wer bis zu 7 Tage nach einer Nachricht einen Stempel bekommt. Ob er nur deswegen kam, weiß die App nicht. Besuche mit Abo zählen mit 0 €.</p>`
+// Ganz oben auf der Startseite: wer als Nächstes kommt
+const nextUp = days => {
+  const real = b => !b.pause && !b.miss, left = S.bookings.filter(b => real(b) && b.d === dayKey(now()) && b.t + b.len > minNow())
+  const day = left.length ? days[0]?.i === 0 ? days[0] : mkDay(dayKey(now()), S.shop.hours) : days.find(d => d.i > 0 && dayBookings(d).some(real))
+  const l = left.length ? left.sort((a, b) => a.t - b.t) : day ? dayBookings(day).filter(real) : []
+  return `<h3 class="nx">${left.length ? 'Heute' : day ? day.name : 'Termine'}<small>${l.length ? (left.length ? 'noch ' : '') + (l.length === 1 ? '1 Termin' : l.length + ' Termine') : ''}</small></h3><div class="list">${l.slice(0, 3).map(b => `<button class="row" data-a="bopen" data-v="${b.id}"><time>${hm(b.t)}</time><span class="g"><b>${esc(b.name)}</b><small>${esc([b.service, S.shop.useStaff && b.staff ? 'bei ' + b.staff : ''].filter(Boolean).join(' '))}${left.length && b.t <= minNow() ? ', läuft gerade' : ''}</small></span>${missed(b.cid) ? `<span class="mi">${missed(b.cid)}× verpasst</span>` : ''}</button>`).join('') || '<p class="row sub">Noch keine Termine.</p>'}<button class="row" data-a="tab" data-v="vorbei"><span class="g">Letzte Termine<small>Wer war nicht da?</small></span><span class="sub">${ic('vor')}</span></button></div>`
+}
+const cameToday = () => { const l = S.customers.filter(c => c.last && dayKey(c.last) === dayKey(now())).sort((a, b) => b.last - a.last)
+  return `<h3 class="nx">Heute</h3><div class="list">${l.length ? `<button class="row" data-a="open" data-v="${l[0].id}"><b class="cnt">${l.length}</b><span class="g"><b>${l.length === 1 ? 'Kunde war da' : 'Kunden waren da'}</b><small>Zuletzt ${esc(l[0].name)}</small></span><span class="sub">${ic('vor')}</span></button>` : '<p class="row sub">Heute war noch kein Kunde mit Karte da.</p>'}</div>` }
+const vVorbei = () => { const l = S.bookings.filter(b => !b.pause && past(b) && b.d >= addDays(dayKey(now()), -7)).sort((a, b) => b.d.localeCompare(a.d) || b.t - a.t), days = [...new Set(l.map(b => b.d))]
+  return `<button class="back" data-a="tab" data-v="heute">Zurück</button><h2>Letzte Termine</h2><p class="sub">War jemand nicht da? Tippe den Termin an.</p>${days.map(d => `<h3>${mkDay(d, S.shop.hours).i === 0 ? 'Heute' : noon(d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</h3><div class="list">${l.filter(b => b.d === d).map(b => `<button class="row" data-a="bopen" data-v="${b.id}"><time>${hm(b.t)}</time><span class="g"><b>${esc(b.name)}</b><small>${esc(b.service)}${S.shop.useStaff && b.staff ? ' bei ' + esc(b.staff) : ''}</small></span>${b.miss ? '<span class="mi">nicht da</span>' : ''}</button>`).join('')}</div>`).join('') || '<p class="note">In den letzten 7 Tagen gab es keine Termine.</p>'}` }
 const vHeute = () => {
   const days = openDays(), late = S.customers.filter(isLate).length
   const week = S.customers.filter(c => c.last && daysOff(c) < 7).length
-  let h = `<h2>${esc(S.shop.name)}</h2><p class="sub">${today().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+  let h = `<h2>${esc(S.shop.name)}</h2><p class="sub">${today().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>${S.shop.booking ? nextUp(days) : cameToday()}
   <div class="stats"><button data-a="tab" data-v="kunden" data-late="0"><b>${S.customers.length}</b><span>Karten</span></button><button data-a="tab" data-v="kunden" data-late="0"><b>${week}</b><span>in 7 Tagen da</span></button><button class="${late ? 'late' : ''}" data-a="tab" data-v="kunden" data-late="1"><b>${late}</b><span>lange nicht da</span></button></div>`
   const er = total()
   h += `<div class="list" style="margin-top:12px"><button class="row" data-a="tab" data-v="erfolg"><span class="g"><b>Erfolg</b><small>${er.n === 1 ? '1 Kunde kam' : er.n + ' Kunden kamen'} nach Nachrichten</small></span><span class="res"><b>${euro(er.eur)}</b></span><span class="sub">${ic('vor')}</span></button></div>`
@@ -222,14 +321,14 @@ const vHeute = () => {
     const day = days[S.day] ?? days[0]
     if (!day) h += `<h3>Termine</h3><p class="note">Kein Tag ist geöffnet. Trage deine Öffnungszeiten unter „Laden“ ein.</p>`
     else {
-      const g = gap(day), list = dayBookings(day), real = list.filter(b => !b.pause), sum = real.reduce((a, b) => a + b.price, 0)
+      const g = gap(day), list = dayBookings(day), real = list.filter(b => !b.pause && !b.miss), sum = real.reduce((a, b) => a + b.price, 0)
       // Freie Strecken an vollen Stunden teilen, damit jede Zeile antippbar bleibt
       const free = crew().flatMap(st => freeOf(day, st).flatMap(([a, z]) => { const o = []; while (a < z) { const e = Math.min(z, (Math.floor(a / 60) + 1) * 60); if (e - a >= 15) o.push({ t: a, end: e, staff: st }); a = e } return o }))
       const rows = [...new Set([...list, ...free].map(x => x.t))].sort((a, b) => a - b)
       h += `<h3>Termine</h3><div class="chips">${days.map((d, i) => `<button data-a="day" data-v="${i}" aria-pressed="${d === day}">${d.short}</button>`).join('')}</div>`
       if (g) h += `<button class="btn" data-a="fill">Freie Zeit anbieten: ${hShort(g[0])}–${hShort(g[1])} Uhr</button>`
       h += `<p class="note">${real.length === 1 ? '1 Termin' : real.length + ' Termine'}${sum ? ', ' + euro(sum) : ''}. Tippe auf eine freie Zeit, um selbst einzutragen.</p><div class="list" style="margin-top:8px">${rows.map(t =>
-        `<div class="slot"><time>${hm(t)}</time><div>${list.filter(b => b.t === t).map(b => `<button class="${b.pause ? 'pause' : ''}" data-a="bopen" data-v="${b.id}"><b>${esc(b.name)}</b>${[b.service, S.shop.useStaff ? b.staff : ''].filter(Boolean).map(esc).join(' · ')}<br>bis ${hm(b.t + b.len)}</button>`).join('')}${free.filter(f => f.t === t).map(f => `<button class="free" data-a="slot" data-t="${t}" data-end="${f.end}" data-v="${esc(f.staff)}"><b>+ Frei</b>${esc(f.staff)}</button>`).join('')}</div></div>`).join('')}</div>`
+        `<div class="slot"><time>${hm(t)}</time><div>${list.filter(b => b.t === t).map(b => `<button class="${b.pause ? 'pause' : ''}" data-a="bopen" data-v="${b.id}"><b>${esc(b.name)}</b>${[b.service, S.shop.useStaff ? b.staff : ''].filter(Boolean).map(esc).join(' · ')}<br>bis ${hm(b.t + b.len)}${b.miss ? '<i class="mi">nicht da</i>' : missed(b.cid) ? `<i class="mi">${missed(b.cid)}× verpasst</i>` : ''}</button>`).join('')}${free.filter(f => f.t === t).map(f => `<button class="free" data-a="slot" data-t="${t}" data-end="${f.end}" data-v="${esc(f.staff)}"><b>+ Frei</b>${esc(f.staff)}</button>`).join('')}</div></div>`).join('')}</div>`
     }
   } else {
     h += `<h3>Schnell verschicken</h3><div class="list">${S.shop.tpl.map((t, i) => `<button class="row" data-a="tpl" data-v="${i}"><span class="g">${esc(t)}</span></button>`).join('')}</div>`
@@ -256,15 +355,22 @@ const vAuto = () => { const a = S.shop.auto, card = autoCard
   <button class="btn soft" data-a="next">Nächsten Tag abspielen</button><p class="note">Nur in der Demo: So siehst du, was die App von allein verschickt.</p>`
 }
 const sentList = () => S.sent.length ? `<h3>Verschickt</h3><div class="list">${S.sent.map(m => { const d = new Date(m.at), old = dayKey(d) !== dayKey(now())
-  return `<div class="row"><span class="g">${esc(m.text)}<small>${esc(m.to)}, ${people(m.n)}${m.ids ? `, ${m.came.length} ${m.came.length === 1 ? 'kam' : 'kamen'}` : ''}, ${old ? d.toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' }) + ' ' : ''}${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr</small></span></div>` }).join('')}</div>` : ''
+  return `<div class="row"><span class="g">${esc(m.text)}<small>${esc(m.to)}, ${people(m.n)}${m.until ? `, Angebot bis ${noon(m.until).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' })}` : ''}${m.ids ? `, ${m.came.length} ${m.came.length === 1 ? 'kam' : 'kamen'}` : ''}, ${old ? d.toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' }) + ' ' : ''}${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr</small></span></div>` }).join('')}</div>` : ''
 const vNachricht = () => `<h2>Nachricht</h2><div class="seg"><button data-a="msgtab" data-v="self" aria-pressed="${S.msgTab === 'self'}">Schreiben</button><button data-a="msgtab" data-v="auto" aria-pressed="${S.msgTab === 'auto'}">Automatisch</button></div>${S.msgTab === 'auto' ? vAuto() : vSelf()}${sentList()}`
 const vSelf = () => {
-  const n = reach().length, one = cust(S.to), off = target().length - n
+  const n = reach().length, one = cust(S.to), off = target().length - n, o = offerOn(), c = S.comp
+  const soon = Array.from({ length: 15 }, (_, i) => mkDay(addDays(dayKey(now()), i), S.shop.hours)), dn = x => soon.find(d => d.key === x)?.short ?? dateS(x)
+  const groups = vorlagen(), tg = groups[S.tg] ? S.tg : 'Allgemein'
   return `<div class="chips" style="margin-bottom:12px"><button data-a="to" data-v="all" aria-pressed="${S.to === 'all'}">Alle</button><button data-a="to" data-v="late" aria-pressed="${S.to === 'late'}">Lange nicht da</button>${one ? `<button data-a="to" data-v="${one.id}" aria-pressed="true">${esc(one.name.split(' ')[0])}</button>` : ''}</div>
   <textarea class="in" id="draft" maxlength="160" placeholder="Was sollen deine Kunden lesen?" aria-label="Nachricht">${esc(S.draft)}</textarea><p class="count" id="cnt">${S.draft.length}/160</p>
-  <div class="chips">${S.shop.tpl.map((t, i) => `<button data-a="tpl" data-v="${i}">${esc(t)}</button>`).join('')}</div>
-  <button class="btn" id="send" data-a="send" ${S.draft.trim() && n ? '' : 'disabled'}>An ${people(n)} senden</button>
-  ${off ? `<p class="note">${off === 1 ? '1 Kunde hat' : off + ' Kunden haben'} Nachrichten nicht erlaubt und ${off === 1 ? 'bekommt' : 'bekommen'} nichts.</p>` : ''}`
+  <div class="list"><div class="f"><label for="c-until">Angebot gilt bis</label><span class="r"><select id="c-until" data-comp="until"><option value="">kein Angebot</option>${opt(soon.filter(d => !c.later || d.key >= c.d).map(d => d.key), c.until, dn)}</select></span></div>
+  <div class="f"><span class="l">Später verschicken</span><button class="sw" role="switch" aria-checked="${c.later}" aria-label="Später verschicken" data-a="later"></button></div>${c.later ? `<div class="f"><span class="l">Wann</span><span class="r"><select id="c-d" data-comp="d" aria-label="Tag">${opt(soon.map(d => d.key), c.d, dn)}</select><select id="c-h" data-comp="h" aria-label="Uhrzeit">${opt(TIMES.filter(t => t >= 480 && t <= 1260), c.h, hm)}</select></span></div>` : ''}</div>
+  <p class="note late" id="hint" ${sendHint() ? '' : 'hidden'}>${sendHint()}</p><button class="btn" id="send" data-a="send" ${canSend() ? '' : 'disabled'}>${sendLabel()}</button>
+  ${off ? `<p class="note">${off === 1 ? '1 Kunde hat' : off + ' Kunden haben'} Nachrichten nicht erlaubt und ${off === 1 ? 'bekommt' : 'bekommen'} nichts.</p>` : ''}
+  ${o ? `<h3>Angebot läuft</h3><div class="list"><div class="row"><span class="g">${esc(o.text)}<small>Steht auf der Karte bis ${till(o.until)}</small></span><button class="link red" data-a="offend">Beenden</button></div></div>` : ''}
+  ${S.plan.length ? `<h3>Geplant</h3><div class="list">${[...S.plan].sort((a, b) => a.at - b.at).map(p => `<div class="row"><span class="g">${esc(p.text)}<small>${mkDay(dayKey(p.at), S.shop.hours).short}, ${new Date(p.at).toLocaleTimeString('de-DE', { hour: 'numeric', minute: '2-digit' })} Uhr, ${p.to === 'all' ? 'Alle' : p.to === 'late' ? 'Lange nicht da' : esc(cust(p.to)?.name ?? '')}</small></span><button class="link red" data-a="plandel" data-v="${p.id}">Löschen</button></div>`).join('')}</div>` : ''}
+  <h3>Vorlagen</h3><div class="chips">${Object.keys(groups).map(k => `<button data-a="tg" data-v="${k}" aria-pressed="${k === tg}">${k}</button>`).join('')}</div>
+  <div class="list" style="margin-top:10px">${groups[tg].map((t, i) => `<button class="row" data-a="tpl" data-v="${i}" data-k="${tg}"><span class="g">${esc(t)}</span></button>`).join('')}</div>`
 }
 const txt = (k, label) => `<div class="f"><label for="s-${k}">${label}</label><input type="text" id="s-${k}" data-k="${k}" maxlength="40" value="${esc(S.shop[k])}"></div>`
 const step = (k, label, unit) => `<div class="f"><span class="l">${label}</span><span class="r"><button class="step" data-a="step" data-k="${k}" data-v="-1" aria-label="${label} weniger">−</button><b class="num">${S.shop[k]}${unit}</b><button class="step" data-a="step" data-k="${k}" data-v="1" aria-label="${label} mehr">+</button></span></div>`
@@ -272,11 +378,24 @@ const sw = (k, label) => `<div class="f"><span class="l">${label}</span><button 
 const TIMES = Array.from({ length: 37 }, (_, i) => 300 + i * 30)
 const opt = (list, v, f) => list.map(x => `<option value="${x}" ${x === v ? 'selected' : ''}>${f(x)}</option>`).join('')
 const WD = [[1, 'Montag'], [2, 'Dienstag'], [3, 'Mittwoch'], [4, 'Donnerstag'], [5, 'Freitag'], [6, 'Samstag'], [0, 'Sonntag']]
+// ---- Link und Plakat für neue Kunden
+const joinUrl = () => location.href.split('#')[0] + '#karte=' + [S.kind, S.shop.name, S.shop.color.slice(1), S.shop.goal, S.shop.reward, S.shop.symbol === 'logo' ? B[S.kind].symbol : S.shop.symbol, S.shop.booking ? 1 : 0].map(x => encodeURIComponent(String(x).replace(/~/g, '-')).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16))).join('~')
+let qrOld = ['', null]
+const qrPath = () => { const u = joinUrl(); if (qrOld[0] !== u) { const q = qrcode(0, 'M'); q.addData(u, 'Byte'); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`; qrOld = [u, { n, d }] } return qrOld[1] }
+const joinQR = () => { const { n, d } = qrPath(); return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><path fill="#fff" d="M-2-2h${n + 4}v${n + 4}h-${n + 4}z"/><path d="${d}"/></svg>` }
+const poster = () => { const s = S.shop, { n, d } = qrPath(), fit = (t, w, max) => Math.min(max, w / (Math.max(1, t.length) * .56)).toFixed(1), line = `${s.goal} Stempel sammeln, dann:`
+  const tx = (y, size, t, fill, w = 700) => `<text x="105" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${w}" fill="${fill}">${esc(t)}</text>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" role="img" aria-label="Plakat für ${esc(s.name)}" font-family="-apple-system,Inter,system-ui,sans-serif"><path fill="#fff" d="M0 0h210v297H0z"/><path fill="${s.color}" d="M0 0h210v128H0z"/>${s.banner ? `<svg width="210" height="128" viewBox="0 0 210 128"><image href="${s.banner}" width="210" height="128" preserveAspectRatio="xMidYMid slice"/><path fill="${s.color}" fill-opacity=".45" d="M0 0h210v128H0z"/><path fill="#000" fill-opacity=".25" d="M0 0h210v128H0z"/></svg>` : ''}
+  <circle cx="105" cy="33" r="19" fill="#fff"/>${s.logo ? `<clipPath id="plk"><circle cx="105" cy="33" r="18"/></clipPath><image href="${s.logo}" x="87" y="15" width="36" height="36" clip-path="url(#plk)"/>` : `<g transform="translate(91.800 19.800) scale(1.100)">${Stamps.icon(s.symbol === 'logo' ? B[S.kind].symbol : s.symbol, s.color)}</g>`}
+  ${tx(72, fit(s.name, 180, 17), s.name, '#fff')}${tx(91, 9, line, '#fff', 500)}${tx(110, fit(s.reward, 184, 15), s.reward, '#fff')}
+  <svg x="60" y="142" width="90" height="90" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}" fill="#111114"/></svg>
+  ${tx(251, 10.5, 'Kamera öffnen und Code scannen', '#111114')}${tx(264, 7.5, 'Deine Stempelkarte liegt dann im Handy.', '#55555d', 400)}${tx(274, 7.5, 'Keine App nötig. Für iPhone und Android.', '#55555d', 400)}</svg>` }
 const SUBS = {
-  karte: ['Karte gestalten', () => S.shop.reward, () => `<div class="mini" id="mini">${stampSvg(me())}</div>
-    <div class="list" style="margin-top:12px">${txt('name', 'Name')}${txt('reward', 'Prämie')}${step('goal', 'Stempel', '')}
-    <div class="cols">${COLORS.map((c, i) => `<button data-a="color" data-v="${c}" aria-label="Farbe ${i + 1}" aria-pressed="${S.shop.color === c}" style="background:${c}"></button>`).join('')}</div>
-    <div class="cols">${[...new Set([B[S.kind].symbol, 'stern', 'haken'])].map(n => `<button data-a="symbol" data-v="${n}" aria-label="Symbol ${n}" aria-pressed="${S.shop.symbol === n}"><svg viewBox="0 0 24 24">${Stamps.icon(n, '#111114')}</svg></button>`).join('')}</div></div>`],
+  karte: ['Karte gestalten', () => S.shop.reward, () => { const up = (k, t, sub) => `<div class="upl"><label><input type="file" accept="image/*" data-up="${k}" aria-label="${t} hochladen">${S.shop[k] ? `<img src="${S.shop[k]}" alt="">` : `<span class="plus">+</span>`}<b>${t}</b><small>${S.shop[k] ? 'Ändern' : sub}</small></label>${S.shop[k] ? `<button class="link red" data-a="updel" data-v="${k}" aria-label="${t} entfernen">Entfernen</button>` : ''}</div>`
+    return `<div class="mini" id="mini">${stampSvg(me())}</div><div class="ups">${up('logo', 'Dein Logo', 'Bild auswählen')}${up('banner', 'Titelbild', 'Foto vom Laden')}</div>
+    <h3>Sticker</h3><div class="list"><div class="cols">${[...(S.shop.logo ? ['logo'] : []), ...new Set([...STICK[S.kind], 'stern', 'haken'])].map(n => `<button data-a="symbol" data-v="${n}" aria-label="${STNAME[n]}" title="${STNAME[n]}" aria-pressed="${S.shop.symbol === n}">${sticker(n, '#111114')}</button>`).join('')}</div></div>
+    <h3>Farbe</h3><div class="list"><div class="cols">${COLORS.map((c, i) => `<button data-a="color" data-v="${c}" aria-label="Farbe ${i + 1}" aria-pressed="${S.shop.color === c}" style="background:${c}"></button>`).join('')}</div></div>
+    <h3>Text</h3><div class="list">${txt('name', 'Name')}${txt('reward', 'Prämie')}${step('goal', 'Stempel', '')}</div>` }],
   zeiten: ['Öffnungszeiten', () => { const n = S.shop.hours.filter(Boolean).length; return n === 1 ? '1 Tag offen' : n + ' Tage offen' }, () => `<div class="list">${WD.map(([d, n]) => { const h = S.shop.hours[d]
     return `<div class="f hrs"><span class="l">${n}</span>${h ? `<span class="r"><select id="h${d}a" data-hr="${d}" data-e="0" aria-label="${n} von">${opt(TIMES, h[0], hm)}</select>–<select id="h${d}z" data-hr="${d}" data-e="1" aria-label="${n} bis">${opt(TIMES, h[1], hm)}</select></span>` : '<span class="r sub">geschlossen</span>'}<button class="sw" role="switch" aria-checked="${!!h}" aria-label="${n} geöffnet" data-a="open1" data-v="${d}"></button></div>` }).join('')}</div><p class="note">Kunden können nur in dieser Zeit buchen. Schon eingetragene Termine bleiben stehen.</p>`],
   leistungen: ['Leistungen und Preise', () => S.shop.services.length === 1 ? '1 Leistung' : S.shop.services.length + ' Leistungen', () => S.shop.services.map((x, i) => `<div class="list" style="margin-bottom:12px"><div class="f"><input type="text" id="sv${i}n" data-sv="${i}" data-e="name" maxlength="30" aria-label="Leistung" value="${esc(x.name)}" style="text-align:left;color:inherit;font-weight:600">${S.shop.services.length > 1 ? `<button class="link" data-a="svdel" data-v="${i}" aria-label="${esc(x.name)} entfernen">Entfernen</button>` : ''}</div>
@@ -291,7 +410,8 @@ const SUBS = {
   kunden: ['Stammkunden und Ladennähe', () => `alle ${S.shop.cycle} Tage`, () => `<div class="list">${step('cycle', 'Kommen alle', ' Tage')}</div><p class="note">Gilt für neue Kunden. Danach lernt die App den Rhythmus jedes Kunden selbst.</p><h3>Hinweis in Ladennähe</h3><input class="in" id="s-near" data-k="near" maxlength="80" aria-label="Text in Ladennähe" value="${esc(S.shop.near)}">`],
   freunde: ['Freunde werben', () => S.shop.invite ? 'an' : 'aus', () => `<div class="list">${sw('invite', 'Kunden können Freunde einladen')}</div><p class="note">Kommt der Freund das erste Mal, bekommen beide 1 Stempel extra. Nur anmelden reicht nicht.</p>`],
   google: ['Google-Bewertung', () => S.shop.auto.review.on ? 'an' : 'aus', () => `${reviewCard()}<h3>Link zu deiner Google-Seite</h3><input class="in" type="url" id="s-reviewUrl" data-k="reviewUrl" maxlength="200" placeholder="https://" aria-label="Link zu deiner Google-Seite" value="${esc(S.shop.reviewUrl)}"><p class="note">Alle Kunden bekommen dieselbe Bitte. Eine Belohnung für Bewertungen verbietet Google.</p>`],
-  neu: ['Neue Kunden', () => 'Code', () => `<div class="finder" style="background:#fff">${QR}</div><p class="note">Diesen Code an die Kasse stellen. Kunden scannen ihn und haben die Karte.</p>`]
+  neu: ['Neue Kunden', () => 'Plakat und Link', () => `<div class="plakat">${poster()}</div><button class="btn" data-a="print">Plakat drucken</button><p class="note">Für die Kasse oder das Schaufenster, Größe A4. Kunden scannen den Code und holen sich die Karte.</p>
+    <h3>Link für Instagram</h3><div class="list"><div class="f"><span class="lnk">${esc(joinUrl())}</span></div></div><button class="btn soft" data-a="joinlink">Link kopieren</button><p class="note">Bei Instagram: Profil bearbeiten, dann „Links“. Derselbe Link geht auch für WhatsApp und deine Internetseite.</p><p class="note">Vorführung: Der Code funktioniert wirklich und öffnet die Karte im Browser. Neue Kunden kommen aber noch nicht in deiner Liste an, dafür fehlt der Server. Nach Änderungen an Name oder Karte gilt ein neuer Code.</p>`]
 }
 const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}`
   : `<h2 style="margin-bottom:14px">Laden</h2><div class="list">${Object.entries(SUBS).filter(([k]) => k !== 'leistungen' || S.shop.booking).map(([k, [t, v]]) => `<button class="row" data-a="sub" data-v="${k}"><span class="g"><b>${t}</b><small>${esc(v())}</small></span><span class="sub">${ic('vor')}</span></button>`).join('')}</div>${APP ? `
@@ -302,7 +422,7 @@ const hits = () => {
   const q = S.sheet.name.trim().toLowerCase()
   if (!q) return ''
   const l = S.customers.filter(c => c.name.toLowerCase().includes(q) && c.name !== S.sheet.name).slice(0, 3)
-  return l.length ? `<div class="list" style="margin-top:8px">${l.map(c => `<button class="row" data-a="pick" data-v="${c.id}"><span class="av">${esc(initials(c.name))}</span><span class="g"><b>${esc(c.name)}</b><small>${ago(c)}</small></span></button>`).join('')}</div>` : ''
+  return l.length ? `<div class="list" style="margin-top:8px">${l.map(c => `<button class="row" data-a="pick" data-v="${c.id}"><span class="av">${esc(initials(c.name))}</span><span class="g"><b>${esc(c.name)}</b><small class="${missed(c.id) ? 'late' : ''}">${missed(c.id) ? missT(missed(c.id)) : ago(c)}</small></span></button>`).join('')}</div>` : ''
 }
 const slotRoom = s => { const f = freeOf(mkDay(s.d, S.shop.hours), s.staff).find(([a, z]) => s.t >= a && s.t < z); return f ? f[1] - s.t : 0 }
 const slotOk = s => !!s.name.trim() && S.shop.services[s.service].min <= slotRoom(s)
@@ -311,7 +431,7 @@ const slotSheet = s => {
   const b = s.type === 'booking' ? S.bookings.find(x => x.id === s.id) : s
   const top = `<div class="top"><div><h2>${dayName(b.d)}, ${hm(b.t)} Uhr</h2>${b.staff && S.shop.useStaff ? `<p class="sub">bei ${esc(b.staff)}</p>` : ''}</div><button class="x" data-a="close" aria-label="Schließen">${ic('x')}</button></div>`
   let h
-  if (s.type === 'booking') h = `<div class="list">${[[b.pause ? 'Blockiert' : 'Kunde', b.name], b.service && ['Leistung', b.service], ['Dauer', b.len + ' Min'], b.price && ['Preis', euro(b.price)]].filter(Boolean).map(dl).join('')}</div><button class="btn del" data-a="bdel">${b.pause ? 'Zeit wieder freigeben' : 'Termin löschen'}</button>`
+  if (s.type === 'booking') h = `<div class="list">${[[b.pause ? 'Blockiert' : 'Kunde', b.name], b.service && ['Leistung', b.service], ['Dauer', b.len + ' Min'], b.price && ['Preis', euro(b.price)]].filter(Boolean).map(dl).join('')}${!b.pause && missed(b.cid) - (b.miss ? 1 : 0) > 0 ? `<div class="f">Achtung<span class="r late">${missT(missed(b.cid) - (b.miss ? 1 : 0))}</span></div>` : ''}</div>${!b.pause && past(b) ? `<button class="btn ${b.miss ? 'soft' : ''}" data-a="miss">${b.miss ? 'War doch da' : 'Nicht erschienen'}</button>` : ''}<button class="btn del" data-a="bdel">${b.pause ? 'Zeit wieder freigeben' : 'Termin löschen'}</button>`
   else {
     const room = slotRoom(s), sv = S.shop.services[s.service], t2 = []
     for (let t = s.from; t < s.end; t += 15) t2.push(t)
@@ -324,6 +444,7 @@ const slotSheet = s => {
   return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${top}${h}</div></div>`
 }
 const bdayText = b => new Date(`2024-${b}T12:00`).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })
+const soonOf = c => S.shop.booking && S.bookings.filter(b => b.cid === c.id && !past(b)).sort((a, b) => a.d.localeCompare(b.d) || a.t - b.t)[0]
 const sheet = () => {
   const s = S.sheet; if (!s) return ''
   if (s.type === 'slot' || s.type === 'booking') return slotSheet(s)
@@ -333,68 +454,78 @@ const sheet = () => {
   if (s.type === 'abo') h = `<div class="ok"><span class="c ${s.no ? 'no' : ''}">${ic(s.no ? 'x' : 'ok')}</span><h2>${s.no ? 'Heute schon benutzt' : 'Abo ist gültig'}</h2><p class="sub">${esc(c.name)}, ${s.no ? 'das Abo gilt einmal am Tag' : `${units(c.abo.used)} in diesem Monat`}</p></div><div class="mini">${cardV(c)}</div><button class="btn" data-a="close">Fertig</button>${s.no ? '' : '<button class="btn plain" data-a="undo">Zurücknehmen</button>'}`
   else if (s.type === 'done') h = `<div class="ok"><span class="c">${ic('ok')}</span><h2>${s.redeemed ? 'Prämie eingelöst' : 'Stempel für ' + esc(c.name.split(' ')[0])}</h2><p class="sub">${s.redeemed ? esc(S.shop.reward) : full ? 'Karte ist voll: ' + esc(S.shop.reward) : `Noch ${S.shop.goal - c.stamps} bis zur Prämie`}${s.by ? `<br>Geworben von ${esc(cust(s.by).name)}: beide haben 1 Stempel extra` : ''}</p></div><div class="mini">${stampSvg(c)}</div>
     ${full ? '<button class="btn" data-a="redeem">Prämie jetzt einlösen</button>' : ''}<button class="btn ${full ? 'plain' : ''}" data-a="close">Fertig</button>${s.redeemed ? '' : '<button class="btn plain" data-a="undo">Stempel zurücknehmen</button>'}`
-  else h = head(esc(c.name)) + `<div class="mini">${cardV(c)}</div><div class="list" style="margin-top:12px"><div class="f">Letzter Besuch<span class="r sub">${ago(c)}</span></div><div class="f">Kommt etwa alle<span class="r sub">${c.cycle} Tage</span></div><div class="f">Prämien bisher<span class="r sub">${c.rewards}</span></div>${c.bday ? `<div class="f">Geburtstag<span class="r sub">${bdayText(c.bday)}</span></div>` : ''}${c.ref && cust(c.ref) ? `<div class="f">Geworben von<span class="r sub">${esc(cust(c.ref).name)}</span></div>` : ''}<div class="f">Nachrichten<span class="r sub">${c.consent ? 'erlaubt' : 'nicht erlaubt'}</span></div></div>
+  else h = head(esc(c.name)) + `<div class="seg"><button data-a="cv" data-v="" aria-pressed="${!s.v}">Überblick</button><button data-a="cv" data-v="log" aria-pressed="${s.v === 'log'}">Verlauf</button></div>` + (s.v === 'log' ? verlauf(c, s.all) : `<div class="mini" style="margin-top:12px">${cardV(c)}</div><div class="list" style="margin-top:12px">${favorite(c) ? dl(favorite(c)) : ''}${soonOf(c) ? dl(['Nächster Termin', `${mkDay(soonOf(c).d, S.shop.hours).short}, ${hm(soonOf(c).t)} Uhr`]) : ''}${missed(c.id) ? `<div class="f">Termin verpasst<span class="r late">${missT(missed(c.id))}</span></div>` : ''}<div class="f">Letzter Besuch<span class="r sub">${ago(c)}</span></div><div class="f">Kommt etwa alle<span class="r sub">${c.cycle} Tage</span></div><div class="f">Prämien bisher<span class="r sub">${c.rewards}</span></div>${c.bday ? `<div class="f">Geburtstag<span class="r sub">${bdayText(c.bday)}</span></div>` : ''}${c.ref && cust(c.ref) ? `<div class="f">Geworben von<span class="r sub">${esc(cust(c.ref).name)}</span></div>` : ''}<div class="f">Nachrichten<span class="r sub">${c.consent ? 'erlaubt' : 'nicht erlaubt'}</span></div></div>`) + `
     ${aboOk(c) ? `<button class="btn" data-a="stamp">${esc(S.shop.unit)} eintragen</button>` : full ? '<button class="btn" data-a="redeem">Prämie einlösen</button>' : '<button class="btn" data-a="stamp">Stempel geben</button>'}<button class="btn soft" data-a="write" ${c.consent ? '' : 'disabled'}>Nachricht schreiben</button>`
   return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`
 }
 const TABS = [['heute', 'Heute'], ['kunden', 'Kunden'], ['scan', 'Scannen'], ['nachricht', 'Nachricht'], ['laden', 'Laden']]
-const VIEWS = { erfolg: vErfolg, heute: vHeute, kunden: vKunden, scan: vScan, nachricht: vNachricht, laden: vLaden }
+const VIEWS = { vorbei: vVorbei, erfolg: vErfolg, heute: vHeute, kunden: vKunden, scan: vScan, nachricht: vNachricht, laden: vLaden }
 let lastTab
+const where = () => S.tab + S.sub + (S.tab === 'nachricht' ? S.msgTab : '')
 function shop() {
-  const v = $('#shop .view'), top = v && lastTab === S.tab ? v.scrollTop : 0, cs = $('#shop .chips')?.scrollLeft ?? 0
+  const v = $('#shop .view'), top = v && lastTab === where() ? v.scrollTop : 0, cs = [...document.querySelectorAll('#shop .chips')].map(x => x.scrollLeft)
   $('#shop').innerHTML = (APP ? `<div class="abar">${CHEF ? '<button class="zl" data-a="mhome">Meine Läden</button>' : ''}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === 'scan' ? 'scan' : ''}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${l}</button>`).join('')}</nav>${sheet()}`
   $('#shop .view').scrollTop = top
-  if (lastTab === S.tab && $('#shop .chips')) $('#shop .chips').scrollLeft = cs
-  lastTab = S.tab; clock()
+  if (lastTab === where()) document.querySelectorAll('#shop .chips').forEach((x, i) => { x.scrollLeft = cs[i] ?? 0 })
+  lastTab = where(); clock()
 }
 
 /* ---------- Kundenhandy ---------- */
-const passV = c => { const full = c.stamps >= S.shop.goal, a = aboOk(c), two = (l, v) => `<div><span class="lab">${l}</span>${esc(v)}</div>`
-  return `<div class="pass"><div class="h">${symb()}<span class="g">${esc(S.shop.name)}</span><span style="text-align:right">${a ? '<span class="lab">Abo</span>Aktiv' : `<span class="lab">Stempel</span>${c.stamps}/${S.shop.goal}`}</span></div>
-  ${a ? `<div class="strip">${cardV(c)}</div>` : stampSvg(c).replace('<svg ', '<svg class="strip" ')}<div class="two">${two('Karte von', c.name)}${a ? two('Stempel', `${c.stamps} gesammelt`) : two(full ? 'Jetzt einlösen' : 'Deine Prämie', S.shop.reward)}</div>${S.shop.booking && mine()[0] ? `<div class="two" style="padding-top:0"><div><span class="lab">Nächster Termin</span>${dayName(mine()[0].d)}, ${hm(mine()[0].t)} Uhr</div></div>` : ''}<span class="qr">${QR}</span></div>` }
-const aboV = () => { const c = me(), a = S.shop.abo, back = '<button class="back" data-a="phone" data-v="wallet">Zurück zur Karte</button>'
-  if (aboOk(c)) return `<div class="bk">${back}<h2>${esc(a.name)}</h2><p class="sub">${esc(S.shop.name)}</p><div class="mini" style="margin:14px 0">${cardV(c)}</div><div class="list"><div class="f">Preis<span class="r sub">${euro(c.abo.price)} im Monat</span></div><div class="f">${c.abo.stop ? 'Endet am' : 'Verlängert sich am'}<span class="r sub">${dateS(c.abo.stop ? c.abo.until : addDays(c.abo.until, 1))}</span></div></div><button class="btn ${c.abo.stop ? '' : 'del'}" data-a="abostop">${c.abo.stop ? 'Doch behalten' : 'Abo kündigen'}</button></div>`
-  return `<div class="bk">${back}<h2>${esc(a.name)}</h2><p class="sub">${esc(S.shop.name)}</p><div class="mini price"><b>${euro(a.price)}</b><span>im Monat</span></div><div class="list">${[a.text, 'Gilt einmal am Tag', 'Jederzeit zum Monatsende kündbar', 'Deine Stempel bleiben erhalten'].map(x => `<div class="f chk">${ic('ok')}<span>${esc(x)}</span></div>`).join('')}</div><button class="btn" data-a="abobuy" style="background:#111114">Zahlungspflichtig abschließen</button><p class="note">In der Demo wird nichts abgebucht.</p></div>`
+const passV = c => { const full = c.stamps >= S.shop.goal, a = aboOk(c), o = offerFor(c), two = (l, v) => `<div><span class="lab">${l}</span>${esc(v)}</div>`
+  return `<div class="pass"><div class="h">${symb()}<span class="g">${esc(S.shop.name)}</span><span style="text-align:right">${a ? `<span class="lab">${L('Abo')}</span>${L('Aktiv')}` : `<span class="lab">${L('Stempel')}</span>${c.stamps}/${S.shop.goal}`}</span></div>
+  ${a ? `<div class="strip">${cardV(c)}</div>` : stampSvg(c).replace('<svg ', '<svg class="strip" ')}${o ? `<div class="offer"><span class="lab">${L('Angebot bis {0}', till(o.until))}</span>${esc(o.text)}</div>` : ''}<div class="two">${two(L('Karte von'), c.name)}${a ? two(L('Stempel'), L('{0} gesammelt', c.stamps)) : two(L(full ? 'Jetzt einlösen' : 'Deine Prämie'), S.shop.reward)}</div>${S.shop.booking && mine()[0] ? `<div class="two" style="padding-top:0"><div><span class="lab">${L('Nächster Termin')}</span>${dayName(mine()[0].d)}, ${uhr(mine()[0].t)}</div></div>` : ''}<span class="qr">${QR}</span></div>` }
+const backB = () => `<button class="back" data-a="phone" data-v="wallet">${L('Zurück zur Karte')}</button>`
+const aboV = () => { const c = me(), a = S.shop.abo
+  if (aboOk(c)) return `<div class="bk">${backB()}<h2>${esc(a.name)}</h2><p class="sub">${esc(S.shop.name)}</p><div class="mini" style="margin:14px 0">${cardV(c)}</div><div class="list"><div class="f">${L('Preis')}<span class="r sub">${L('{0} im Monat', euro(c.abo.price))}</span></div><div class="f">${L(c.abo.stop ? 'Endet am' : 'Verlängert sich am')}<span class="r sub">${dateS(c.abo.stop ? c.abo.until : addDays(c.abo.until, 1))}</span></div></div><button class="btn ${c.abo.stop ? '' : 'del'}" data-a="abostop">${L(c.abo.stop ? 'Doch behalten' : 'Abo kündigen')}</button></div>`
+  return `<div class="bk">${backB()}<h2>${esc(a.name)}</h2><p class="sub">${esc(S.shop.name)}</p><div class="mini price"><b>${euro(a.price)}</b><span>${L('im Monat')}</span></div><div class="list">${[a.text, L('Gilt einmal am Tag'), L('Jederzeit zum Monatsende kündbar'), L('Deine Stempel bleiben erhalten')].map(x => `<div class="f chk">${ic('ok')}<span>${esc(x)}</span></div>`).join('')}</div><button class="btn" data-a="abobuy" style="background:#111114">${L('Zahlungspflichtig abschließen')}</button><p class="note">${L('In der Demo wird nichts abgebucht.')}</p></div>`
 }
 const bookV = () => {
-  const b = S.bk, back = '<button class="back" data-a="phone" data-v="wallet">Zurück zur Karte</button>'
-  if (b.done) return `<div class="bk"><div class="ok" style="padding-top:90px"><span class="c">${ic('ok')}</span><h2>${b.title}</h2><p class="sub">${esc(b.done)}</p></div><button class="btn" data-a="phone" data-v="wallet">Zur Karte</button></div>`
-  const days = openDays(), day = days[b.day] ?? days[0], staffed = crew()[0] !== '', opts = staffed ? ['Egal wer', ...crew()] : [], sv = S.shop.services[b.service], old = S.bookings.find(x => x.id === b.move)
+  const b = S.bk
+  if (b.done) return `<div class="bk"><div class="ok" style="padding-top:90px"><span class="c">${ic('ok')}</span><h2>${b.title}</h2><p class="sub">${esc(b.done)}</p></div><button class="btn" data-a="phone" data-v="wallet">${L('Zur Karte')}</button></div>`
+  const days = openDays(), day = days[b.day] ?? days[0], staffed = crew()[0] !== '', opts = staffed ? [L('Egal wer'), ...crew()] : [], sv = S.shop.services[b.service], old = S.bookings.find(x => x.id === b.move)
   const list = day ? starts(day, staffed && b.staff > 0 ? [opts[b.staff]] : crew(), sv.min, b.move) : []
   if (!list.includes(b.t)) b.t = null
-  return `<div class="bk">${back}<h2>${old ? 'Termin verschieben' : 'Termin buchen'}</h2><p class="sub">${old ? `Bisher: ${dayName(old.d)}, ${hm(old.t)} Uhr` : esc(S.shop.name)}</p>
-  ${!old && mine().length ? `<h3>Deine Termine</h3>${mine().map(x => `<div class="list" style="margin-bottom:8px"><div class="row"><span class="g"><b>${dayName(x.d)}, ${hm(x.t)} Uhr</b><small>${esc(x.service)}${x.staff && S.shop.useStaff ? ' bei ' + esc(x.staff) : ''}</small></span></div><div class="duo"><button data-a="move" data-v="${x.id}">Verschieben</button><button class="red" data-a="cancel" data-v="${x.id}">Absagen</button></div></div>`).join('')}` : ''}
-  <h3>Was brauchst du?</h3><div class="list">${S.shop.services.map((x, i) => `<button class="row pick" data-a="bk" data-k="service" data-v="${i}" aria-pressed="${b.service === i}"><span class="g"><b>${esc(x.name)}</b><small>${x.min} Min</small></span>${x.price ? `<span class="num">${euro(x.price)}</span>` : ''}<i></i></button>`).join('')}</div>
-  ${staffed ? `<h3>Bei wem?</h3><div class="chips">${opts.map((x, i) => `<button data-a="bk" data-k="staff" data-v="${i}" aria-pressed="${b.staff === i}">${esc(x)}</button>`).join('')}</div>` : ''}
-  <h3>Wann?</h3>${day ? `<div class="chips">${days.map((d, i) => `<button data-a="bk" data-k="day" data-v="${i}" aria-pressed="${d === day}">${d.short}</button>`).join('')}</div>
-  ${list.length ? `<div class="times" style="margin-top:10px">${list.map(t => `<button data-a="bk" data-k="t" data-v="${t}" aria-pressed="${b.t === t}">${hm(t)}</button>`).join('')}</div>` : '<p class="note">An diesem Tag ist dafür nichts mehr frei.</p>'}` : '<p class="note">Gerade ist kein Termin möglich.</p>'}
-  <button class="btn" data-a="book" ${b.t === null ? 'disabled' : ''}>${b.t === null ? 'Uhrzeit wählen' : `${day.name}, ${hm(b.t)} Uhr ${old ? 'nehmen' : 'buchen'}`}</button></div>`
+  return `<div class="bk">${backB()}<h2>${L(old ? 'Termin verschieben' : 'Termin buchen')}</h2><p class="sub">${old ? L('Bisher: {0}, {1}', dayName(old.d), uhr(old.t)) : esc(S.shop.name)}</p>
+  ${!old && mine().length ? `<h3>${L('Deine Termine')}</h3>${mine().map(x => `<div class="list" style="margin-bottom:8px"><div class="row"><span class="g"><b>${dayName(x.d)}, ${uhr(x.t)}</b><small>${x.staff && S.shop.useStaff ? L('{0} bei {1}', esc(x.service), esc(x.staff)) : esc(x.service)}</small></span></div><div class="duo"><button data-a="move" data-v="${x.id}">${L('Verschieben')}</button><button class="red" data-a="cancel" data-v="${x.id}">${L('Absagen')}</button></div></div>`).join('')}` : ''}
+  <h3>${L('Was brauchst du?')}</h3><div class="list">${S.shop.services.map((x, i) => `<button class="row pick" data-a="bk" data-k="service" data-v="${i}" aria-pressed="${b.service === i}"><span class="g"><b>${esc(x.name)}</b><small>${L('{0} Min', x.min)}</small></span>${x.price ? `<span class="num">${euro(x.price)}</span>` : ''}<i></i></button>`).join('')}</div>
+  ${staffed ? `<h3>${L('Bei wem?')}</h3><div class="chips">${opts.map((x, i) => `<button data-a="bk" data-k="staff" data-v="${i}" aria-pressed="${b.staff === i}">${esc(x)}</button>`).join('')}</div>` : ''}
+  <h3>${L('Wann?')}</h3>${day ? `<div class="chips">${days.map((d, i) => `<button data-a="bk" data-k="day" data-v="${i}" aria-pressed="${d === day}">${d.short}</button>`).join('')}</div>
+  ${list.length ? `<div class="times" style="margin-top:10px">${list.map(t => `<button data-a="bk" data-k="t" data-v="${t}" aria-pressed="${b.t === t}">${hm(t)}</button>`).join('')}</div>` : `<p class="note">${L('An diesem Tag ist dafür nichts mehr frei.')}</p>`}` : `<p class="note">${L('Gerade ist kein Termin möglich.')}</p>`}
+  <button class="btn" data-a="book" ${b.t === null ? 'disabled' : ''}>${b.t === null ? L('Uhrzeit wählen') : L(old ? '{0}, {1} nehmen' : '{0}, {1} buchen', day.name, uhr(b.t))}</button></div>`
 }
 const FRIENDS = ['Mara Vogt', 'Deniz Kurt', 'Paul Richter', 'Sofia Marino', 'Nils Berger', 'Aylin Kaya']
 const inviteV = () => { const l = S.customers.filter(c => c.ref === S.me)
-  return `<div class="bk"><button class="back" data-a="phone" data-v="wallet">Zurück zur Karte</button><h2>Freund einladen</h2><p class="sub">Ihr bekommt beide 1 Stempel extra, sobald dein Freund das erste Mal da war.</p>
-  <div class="iqr">${QR}</div><p class="note">Dein Freund scannt den Code und hat die Karte.</p><button class="btn" data-a="friend" style="background:#111114">Freund meldet sich an</button><p class="note">In der Demo spielt dieser Knopf deinen Freund nach.</p>
-  ${l.length ? `<h3>Deine Freunde</h3><div class="list">${l.map(c => `<div class="row"><span class="av">${esc(initials(c.name))}</span><span class="g"><b>${esc(c.name)}</b><small>${c.refDone ? 'War da: 1 Stempel extra für euch beide' : 'Hat die Karte, war noch nicht da'}</small></span></div>`).join('')}</div>` : ''}</div>` }
-const joinV = () => `<div class="bk"><button class="back" data-a="phone" data-v="lock">Abbrechen</button><h2>Hol dir deine Stempelkarte</h2><p class="sub">${esc(S.shop.name)}: ${S.shop.goal} Stempel, dann ${esc(S.shop.reward)}.</p>
-  <div class="mini" style="margin:14px 0">${stampSvg({ stamps: 0 })}</div><input class="in" id="jn" maxlength="40" placeholder="Dein Name" aria-label="Dein Name" autocomplete="off" value="${esc(S.join.name)}">
-  <div class="list" style="margin-top:10px"><div class="f"><span class="l">Geburtstag<small class="sub" style="display:block">freiwillig, ohne Jahr</small></span><span class="r"><select id="jd" aria-label="Tag"><option value="">Tag</option>${opt(Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0')), S.join.d, x => +x + '.')}</select><select id="jm" aria-label="Monat"><option value="">Monat</option>${opt(Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0')), S.join.m, x => new Date(2024, x - 1, 1).toLocaleDateString('de-DE', { month: 'short' }))}</select></span></div></div>
-  <label class="ck"><input type="checkbox" id="jc" ${S.join.ok ? 'checked' : ''}><span>${esc(S.shop.name)} darf mir Angebote und Erinnerungen über die Karte schicken. Das kann ich jederzeit abstellen.</span></label>
-  <button class="btn" id="jb" data-a="join" ${S.join.name.trim() ? '' : 'disabled'} style="background:${S.join.name.trim() ? '#111114' : ''}">${S.os === 'iphone' ? 'Zu Apple Wallet hinzufügen' : 'Zu Google Wallet hinzufügen'}</button></div>`
+  return `<div class="bk">${backB()}<h2>${L('Freund einladen')}</h2><p class="sub">${L('Ihr bekommt beide 1 Stempel extra, sobald dein Freund das erste Mal da war.')}</p>
+  <div class="iqr">${joinQR()}</div><p class="note">${L('Dein Freund scannt den Code und hat die Karte.')}</p>${JOIN ? '' : `<button class="btn" data-a="friend" style="background:#111114">${L('Freund meldet sich an')}</button><p class="note">${L('In der Demo spielt dieser Knopf deinen Freund nach.')}</p>`}
+  ${l.length ? `<h3>${L('Deine Freunde')}</h3><div class="list">${l.map(c => `<div class="row"><span class="av">${esc(initials(c.name))}</span><span class="g"><b>${esc(c.name)}</b><small>${L(c.refDone ? 'War da: 1 Stempel extra für euch beide' : 'Hat die Karte, war noch nicht da')}</small></span></div>`).join('')}</div>` : ''}</div>` }
+const joinV = () => `<div class="bk">${JOIN ? '' : `<button class="back" data-a="phone" data-v="lock">${L('Abbrechen')}</button>`}<div class="seg lng">${Object.entries(LANGS).map(([k, n]) => `<button data-a="lang" data-v="${k}" lang="${k}" aria-pressed="${UL === k}">${n}</button>`).join('')}</div><h2>${L('Hol dir deine Stempelkarte')}</h2><p class="sub">${esc(L('{0}: {1} Stempel, dann {2}.', S.shop.name, S.shop.goal, S.shop.reward))}</p>
+  <div class="mini" style="margin:14px 0">${stampSvg({ stamps: 0 })}</div><input class="in" id="jn" maxlength="40" placeholder="${L('Dein Name')}" aria-label="${L('Dein Name')}" autocomplete="off" value="${esc(S.join.name)}">
+  <div class="list" style="margin-top:10px"><div class="f"><span class="l">${L('Geburtstag')}<small class="sub" style="display:block">${L('freiwillig, ohne Jahr')}</small></span><span class="r"><select id="jd" aria-label="${L('Tag')}"><option value="">${L('Tag')}</option>${opt(Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0')), S.join.d, x => +x + (UL === 'de' ? '.' : ''))}</select><select id="jm" aria-label="${L('Monat')}"><option value="">${L('Monat')}</option>${opt(Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0')), S.join.m, x => new Date(2024, x - 1, 1).toLocaleDateString(LOC[UL], { month: 'short' }))}</select></span></div></div>
+  <label class="ck"><input type="checkbox" id="jc" ${S.join.ok ? 'checked' : ''}><span>${esc(L('{0} darf mir Angebote und Erinnerungen über die Karte schicken. Das kann ich jederzeit abstellen.', S.shop.name))}</span></label>
+  <button class="btn" id="jb" data-a="join" ${S.join.name.trim() ? '' : 'disabled'} style="background:${S.join.name.trim() ? '#111114' : ''}">${L(S.os === 'iphone' ? 'Zu Apple Wallet hinzufügen' : 'Zu Google Wallet hinzufügen')}</button>${JOIN ? `<p class="note">${L('Vorführung: Die Karte öffnet sich hier im Browser, noch nicht im echten Wallet.')}</p>` : ''}</div>`
 function kunde() {
   const c = me(), el = $('#kunde'), sy = el.querySelector('.bk,.wal')?.scrollTop ?? 0, cl = [...el.querySelectorAll('.chips')].map(x => x.scrollLeft)
   el.className = 'phone ' + S.os
   el.style.setProperty('--card', S.shop.color); $('#shop').style.setProperty('--card', S.shop.color)
   if ((S.phone === 'book' && !S.shop.booking) || (S.phone === 'abo' && !S.shop.abo.on && !aboOk(c)) || (S.phone === 'invite' && !S.shop.invite)) S.phone = 'wallet'
-  if (S.phone === 'lock') el.innerHTML = `<div class="lock">${APP ? '' : status}<div class="clock"><p>${today().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p><b data-clock></b></div>
-    <div class="stack" aria-live="polite">${S.nts.slice(-4).map((n, i, a) => `<button class="nt ${fresh && i === a.length - 1 ? 'new' : ''}" ${n.rev ? `data-a="review" data-v="${S.nts.indexOf(n)}"` : 'data-a="phone" data-v="wallet"'}><span class="ic">${symb()}</span><span><b>${esc(S.shop.name)}<i>${esc(n.when)}</i></b>${esc(n.text)}</span></button>`).join('')}</div><div class="home"></div></div>`
-  else el.innerHTML = (APP ? '' : status) + (S.phone === 'wallet' ? `<div class="wal"><h2>Wallet</h2>${S.os === 'iphone' ? '<div class="other" style="background:#3a3a42">Girokarte</div><div class="other" style="background:#0f7f74">Fitnessstudio</div>' : ''}${passV(c)}</div>` : S.phone === 'book' ? bookV() : S.phone === 'abo' ? aboV() : S.phone === 'invite' ? inviteV() : joinV()) + '<div class="home" style="margin-top:8px"></div>'
+  const lang = el.lang = klang()
+  speak(() => {
+    if (S.phone === 'lock') el.innerHTML = `<div class="lock">${APP ? '' : status}<div class="clock"><p>${today().toLocaleDateString(LOC[UL], { weekday: 'long', day: 'numeric', month: 'long' })}</p><b data-clock></b></div>
+    <div class="stack" aria-live="polite">${S.nts.slice(-4).map((n, i, a) => `<button class="nt ${fresh && i === a.length - 1 ? 'new' : ''}" ${n.rev ? `data-a="review" data-v="${S.nts.indexOf(n)}"` : 'data-a="phone" data-v="wallet"'}><span class="ic">${symb()}</span><span><b>${esc(S.shop.name)}<i>${esc(L(n.when))}</i></b>${esc(n.text)}</span></button>`).join('')}</div><div class="home"></div></div>`
+    else el.innerHTML = (APP ? '' : status) + (S.phone === 'wallet' ? `<div class="wal"><h2>Wallet</h2>${S.os === 'iphone' && !JOIN ? '<div class="other" style="background:#3a3a42">Girokarte</div><div class="other" style="background:#0f7f74">Fitnessstudio</div>' : ''}${passV(c)}</div>` : S.phone === 'book' ? bookV() : S.phone === 'abo' ? aboV() : S.phone === 'invite' ? inviteV() : joinV()) + '<div class="home" style="margin-top:8px"></div>'
+  }, lang)
   const n = el.querySelector('.bk,.wal'); if (n) n.scrollTop = sy
   el.querySelectorAll('.chips').forEach((x, i) => { x.scrollLeft = cl[i] ?? 0 })
-  $('#acts').innerHTML = `${APP ? '<button class="on" data-a="side" data-v="shop">Zurück zur App</button>' : ''}<button data-a="near">Am Laden vorbeigehen</button><button data-a="phone" data-v="${S.phone === 'lock' ? 'wallet' : 'lock'}">${S.phone === 'lock' ? 'Karte öffnen' : 'Sperrbildschirm'}</button>${S.shop.booking ? '<button data-a="phone" data-v="book">Termine</button>' : ''}${S.shop.abo.on || aboOk(c) ? '<button data-a="phone" data-v="abo">Abo</button>' : ''}${S.shop.invite ? '<button data-a="phone" data-v="invite">Freund einladen</button>' : ''}<button data-a="phone" data-v="join">Neuer Kunde</button><button data-a="next">Nächster Tag</button><button data-a="os">${S.os === 'iphone' ? 'Android zeigen' : 'iPhone zeigen'}</button>`
+  // Die Knöpfe neben dem Handy gehören zur Vorführung und bleiben deutsch. Beim Kundenlink sind sie das Menü des Kunden.
+  const t = x => JOIN ? speak(() => L(x), lang) : x, next = { de: 'en', en: 'tr', tr: 'de' }[lang]
+  const lock = `<button data-a="phone" data-v="${S.phone === 'lock' ? 'wallet' : 'lock'}">${t(S.phone === 'lock' ? 'Karte öffnen' : 'Sperrbildschirm')}</button>`
+  const menu = `${S.shop.booking ? `<button data-a="phone" data-v="book">${t('Termine')}</button>` : ''}${S.shop.abo.on || aboOk(c) ? `<button data-a="phone" data-v="abo">${t('Abo')}</button>` : ''}${S.shop.invite ? `<button data-a="phone" data-v="invite">${t('Freund einladen')}</button>` : ''}`
+  const lg = `<button data-a="lang" data-v="${next}">${JOIN ? LANGS[next] : 'Sprache: ' + LANGS[lang]}</button>`
+  $('#acts').innerHTML = JOIN ? (S.joined ? lock + menu + lg : '') : `${APP ? '<button class="on" data-a="side" data-v="shop">Zurück zur App</button>' : ''}<button data-a="near">Am Laden vorbeigehen</button>${lock}${menu}<button data-a="phone" data-v="join">Neuer Kunde</button>${lg}<button data-a="next">Nächster Tag</button><button data-a="os">${S.os === 'iphone' ? 'Android zeigen' : 'iPhone zeigen'}</button>`
   fresh = 0; clock()
 }
 const clock = () => document.querySelectorAll('[data-clock]').forEach(e => { e.textContent = today().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) })
-const sideOnly = () => matchMedia(APP ? '(max-width:899px)' : '(max-width:699px)').matches
+const sideOnly = () => !!JOIN || matchMedia(APP ? '(max-width:899px)' : '(max-width:699px)').matches
 function notify(text, when = 'jetzt') {
   S.nts.forEach(n => { n.when = 'vorhin' }); S.nts.push({ text, when }); S.nts = S.nts.slice(-4); S.phone = 'lock'; fresh = 1
   if (sideOnly() && document.body.dataset.side === 'shop') { S.unseen = true; if (!APP) $('#dot').hidden = false }
@@ -463,19 +594,41 @@ function all() {
 }
 const kinds = () => Object.entries(B).map(([k, b]) => `<button data-a="kind" data-v="${k}" aria-pressed="${S.kind === k}">${b.label}</button>`).join('')
 
+// Besuch merken, mit der Leistung vom heutigen Termin. Wer doch kommt, hat ihn nicht verpasst.
+const visit = c => { const b = S.bookings.find(b => b.cid === c.id && b.d === dayKey(now())); if (b) b.miss = false; c.log.push({ at: now(), k: 's', ...(b ? { sv: b.service, st: b.staff } : {}) }) }
 const stamp = c => {
   if (aboToday(c)) { S.sheet = { type: 'abo', id: c.id, no: true }; return }
   if (aboOk(c)) {
-    c.prev = c.last; c.last = now(); c.abo.used++; c.abo.day = dayKey(now())
-    if (c.id === S.me) notify(`${S.shop.abo.name}: gute Fahrt! ${units(c.abo.used)} in diesem Monat.`.replace('gute Fahrt', S.kind === 'wasch' ? 'gute Fahrt' : 'viel Spaß'))
+    c.prev = c.last; c.last = now(); c.abo.used++; c.abo.day = dayKey(now()); visit(c)
+    if (c.id === S.me) notify(speak(() => L(S.kind === 'wasch' ? '{0}: gute Fahrt! {1} in diesem Monat.' : '{0}: viel Spaß! {1} in diesem Monat.', S.shop.abo.name, units(c.abo.used))))
     S.sheet = { type: 'abo', id: c.id, cr: credit(c) }; return
   }
-  c.prev = c.last; c.last = now(); c.stamps++
-  if (c.id === S.me) notify(c.stamps >= S.shop.goal ? `Karte voll! Deine Prämie: ${S.shop.reward}` : `Dein Stempelstand: ${c.stamps}/${S.shop.goal}`)
+  c.prev = c.last; c.last = now(); c.stamps++; visit(c)
+  if (c.id === S.me) notify(speak(() => c.stamps >= S.shop.goal ? L('Karte voll! Deine Prämie: {0}', S.shop.reward) : L('Dein Stempelstand: {0}/{1}', c.stamps, S.shop.goal)))
   const cr = credit(c)
   S.sheet = { type: 'done', id: c.id, cr, by: friendCame(c) }
 }
-const write = (text, to) => { S.msgTab = 'self'; S.draft = text; if (to) S.to = to; S.tab = 'nachricht'; S.sheet = null }
+const write = (text, to) => { S.comp.until = ''; S.msgTab = 'self'; S.draft = text; if (to) S.to = to; S.tab = 'nachricht'; S.sheet = null }
+const copy = (url, title, done) => {
+  if (sideOnly() && navigator.share) { navigator.share({ title, url }).catch(() => {}); return }
+  if (!navigator.clipboard) return prompt('Diesen Link verschicken:', url) && ''
+  navigator.clipboard.writeText(url).then(() => toast(done), () => prompt('Diesen Link verschicken:', url))
+}
+// Bild vom Handy verkleinern, damit es in den Speicher passt. cover: füllt das Format, sonst passt es ganz hinein.
+const shrink = (file, w, h, cover) => new Promise((ok, no) => {
+  const u = URL.createObjectURL(file), i = new Image()
+  i.onerror = () => { URL.revokeObjectURL(u); no() }
+  i.onload = () => {
+    const iw = i.naturalWidth || w, ih = i.naturalHeight || h, f = (cover ? Math.max : Math.min)(w / iw, h / ih), c = document.createElement('canvas'), g = c.getContext('2d')
+    c.width = w; c.height = h
+    const paint = () => g.drawImage(i, (w - iw * f) / 2, (h - ih * f) / 2, iw * f, ih * f)
+    paint(); URL.revokeObjectURL(u)
+    let d = cover ? c.toDataURL('image/jpeg', .8) : c.toDataURL('image/png')
+    if (d.length > 2e5) { g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); d = c.toDataURL('image/jpeg', .8) }
+    ok(d)
+  }
+  i.src = u
+})
 const A = {
   kind: d => { S = seed(d.v); lastTab = null },
   reset: () => { if (!confirm('Alles zurück auf Anfang? Deine Einträge und Einstellungen werden gelöscht.')) return; S = seed(S.kind); lastTab = null },
@@ -499,10 +652,7 @@ const A = {
   choose: d => { pick = d.v },
   begin: () => { S = seed(pick); if (given) S.shop.name = given; lastTab = null },
   share: () => {
-    const url = accessUrl(mv.open && mv.page === 'shop' ? mShop().name : '')
-    if (sideOnly() && navigator.share) { navigator.share({ title: 'Stammkarte', url }).catch(() => {}); return }
-    if (!navigator.clipboard) return prompt('Diesen Link verschicken:', url) && ''
-    navigator.clipboard.writeText(url).then(() => toast('Link kopiert. Jetzt an den Laden schicken.'), () => prompt('Diesen Link verschicken:', url))
+    return copy(accessUrl(mv.open && mv.page === 'shop' ? mShop().name : ''), 'Stammkarte', 'Link kopiert. Jetzt an den Laden schicken.')
   },
   side: d => { document.body.dataset.side = d.v; if (d.v === 'kunde') { S.unseen = false; if (!APP) $('#dot').hidden = true } sideBtns() },
   tab: d => { S.tab = d.v; S.sub = ''; S.sheet = null; if (d.late) { S.only = d.late === 'abo' ? 'abo' : d.late === '1'; S.q = '' } },
@@ -519,13 +669,13 @@ const A = {
     const s = S.sheet; if (!slotOk(s)) return
     const name = s.name.trim(), sv = S.shop.services[s.service], c = S.customers.find(x => x.name === name)
     S.bookings.push({ id: 'b' + Date.now(), d: s.d, t: s.t, len: sv.min, price: sv.price, staff: s.staff, cid: c?.id, name, service: sv.name })
-    if (c?.id === S.me) notify(`Dein Termin: ${sv.name}, ${dayName(s.d)}, ${hm(s.t)} Uhr`)
+    if (c?.id === S.me) notify(speak(() => L('Dein Termin: {0}, {1}, {2}', sv.name, dayName(s.d), uhr(s.t))))
     S.sheet = null; return `Eingetragen: ${name}, ${hm(s.t)} Uhr`
   },
   bpause: () => { const s = S.sheet; S.bookings.push({ id: 'b' + Date.now(), d: s.d, t: s.t, len: Math.min(s.end - s.t, slotRoom(s)), price: 0, staff: s.staff, name: 'Pause', service: '', pause: true }); S.sheet = null; return `Ab ${hm(s.t)} Uhr blockiert` },
   bdel: () => {
     const b = S.bookings.find(x => x.id === S.sheet.id); S.bookings = S.bookings.filter(x => x !== b); S.sheet = null
-    if (b.cid === S.me) notify(`Dein Termin fällt aus: ${dayName(b.d)}, ${hm(b.t)} Uhr`)
+    if (b.cid === S.me && !past(b)) notify(speak(() => L('Dein Termin fällt aus: {0}, {1}', dayName(b.d), uhr(b.t))))
     return b.pause ? 'Zeit ist wieder frei' : 'Termin gelöscht'
   },
   sub: d => { S.sub = d.v },
@@ -555,21 +705,24 @@ const A = {
     // Das Wetter ist in der Demo ausgedacht: jeder dritte Tag leitet eine trockene Strecke ein.
     if (a.sun?.on && a.sun.text.trim() && S.skip % 3 === 1 && !(S.skip - a.sun.last < 7)) { a.sun.last = S.skip; all1('sun', 'Gutes Wetter') }
     for (const c of S.customers) if (c.abo && c.abo.until < key) {
-      if (c.abo.stop || !S.shop.abo.on) { c.abo = null; if (c.id === S.me) notify(`${S.shop.abo.name} ist beendet. Du sammelst wieder Stempel.`) }
+      if (c.abo.stop || !S.shop.abo.on) { c.abo = null; if (c.id === S.me) notify(speak(() => L('{0} ist beendet. Du sammelst wieder Stempel.', S.shop.abo.name))) }
       else c.abo = { ...c.abo, until: nextMonth(c.abo.until), used: 0 }
     }
     if (S.shop.booking && a.remind.on) {
       const l = S.bookings.filter(b => b.d === addDays(key, 1) && b.cid)
-      l.filter(b => b.cid === S.me).forEach(b => notify(`Morgen, ${hm(b.t)} Uhr: ${b.service}${b.staff && S.shop.useStaff ? ' bei ' + b.staff : ''}. Bis dann!`))
+      l.filter(b => b.cid === S.me).forEach(b => notify(speak(() => L('Morgen, {0}: {1}. Bis dann!', uhr(b.t), b.staff && S.shop.useStaff ? L('{0} bei {1}', b.service, b.staff) : b.service))))
       log('Erinnerung an den Termin morgen', 'Termin', [...new Set(l.map(b => b.cid))].map(cust).filter(Boolean), false)
     }
+    // Was der Laden für diesen Tag geplant hat
+    const end = today(); end.setHours(23, 59, 59); out.push(...runPlan(+end))
     // Demo: ein paar angeschriebene Kunden und eingeladene Freunde kommen an diesem Tag vorbei
     let came = 0
     S.customers.forEach((c, i) => {
       const m = S.sent.find(m => m.ids?.includes(c.id) && now() - m.at <= 7 * DAY)
       if (c.id === S.me || !((c.ref && !c.refDone) || (m && !m.came.includes(c.id) && (i * 31 + S.skip * 17) % 9 === 0))) return
       came++; credit(c); c.last = now()
-      if (aboOk(c)) { c.abo.used++; c.abo.day = key } else if (c.stamps >= S.shop.goal) { c.stamps = Math.min(c.extra ?? 0, S.shop.goal); c.extra = 0; c.rewards++ } else c.stamps++
+      if (aboOk(c)) { c.abo.used++; c.abo.day = key } else if (c.stamps >= S.shop.goal) { c.stamps = Math.min(c.extra ?? 0, S.shop.goal); c.extra = 0; c.rewards++; c.log.push({ at: now(), k: 'p' }) } else c.stamps++
+      visit(c)
       friendCame(c)
     })
     const n = out.reduce((x, y) => x + y, 0)
@@ -587,18 +740,31 @@ const A = {
   },
   scan: () => { const c = me(); !aboOk(c) && c.stamps >= S.shop.goal ? S.sheet = { type: 'c', id: c.id } : stamp(c) },
   stamp: () => stamp(cust(S.sheet.id)),
-  undo: () => { const c = cust(S.sheet.id), a = S.sheet.type === 'abo'; if (a) { c.abo.used--; c.abo.day = '' } else c.stamps--; c.last = c.prev ?? null; uncredit(S.sheet.cr, c); if (S.sheet.by) { const by = cust(S.sheet.by); unextra(c); unextra(by); c.refDone = false; if (by.id === S.me) S.nts.pop() } if (c.id === S.me) S.nts.pop(); S.sheet = null; return a ? 'Zurückgenommen' : 'Stempel zurückgenommen' },
-  redeem: () => { const c = cust(S.sheet.id); c.stamps = Math.min(c.extra ?? 0, S.shop.goal); c.extra = 0; c.rewards++; if (c.id === S.me) notify(`Prämie eingelöst: ${S.shop.reward}`); S.sheet = { type: 'done', id: c.id, redeemed: true } },
+  undo: () => { const c = cust(S.sheet.id), a = S.sheet.type === 'abo'; if (a) { c.abo.used--; c.abo.day = '' } else c.stamps--; c.last = c.prev ?? null; c.log.pop(); uncredit(S.sheet.cr, c); if (S.sheet.by) { const by = cust(S.sheet.by); unextra(c); unextra(by); c.refDone = false; if (by.id === S.me) S.nts.pop() } if (c.id === S.me) S.nts.pop(); S.sheet = null; return a ? 'Zurückgenommen' : 'Stempel zurückgenommen' },
+  redeem: () => { const c = cust(S.sheet.id); c.stamps = Math.min(c.extra ?? 0, S.shop.goal); c.extra = 0; c.rewards++; c.log.push({ at: now(), k: 'p' }); if (c.id === S.me) notify(speak(() => L('Prämie eingelöst: {0}', S.shop.reward))); S.sheet = { type: 'done', id: c.id, redeemed: true } },
   write: () => write('', S.sheet.id),
-  tpl: d => write(S.shop.tpl[d.v]),
+  tpl: d => { const g = vorlagen(), sun = (7 - today().getDay()) % 7 || 7; write((g[d.k] ?? S.shop.tpl)[d.v]); S.comp.until = d.k === 'Angebote' ? addDays(dayKey(now()), sun) : '' },
+  tg: d => { S.tg = d.v },
+  later: () => { const c = S.comp; c.later = !c.later; if (c.later && c.d <= dayKey(now())) c.d = addDays(dayKey(now()), 1); if (c.later && c.until && c.until < c.d) c.until = c.d },
+  plandel: d => { S.plan = S.plan.filter(p => p.id !== d.v); return 'Geplante Nachricht gelöscht' },
+  offend: () => { S.offer = null; return 'Angebot ist von der Karte runter' },
+  miss: () => { const b = S.bookings.find(x => x.id === S.sheet.id); b.miss = !b.miss; return b.miss ? `${b.name} war nicht da. Beim nächsten Termin siehst du das.` : 'Zurückgenommen' },
+  cv: d => { S.sheet.v = d.v; S.sheet.all = false },
+  logall: () => { S.sheet.all = true },
+  updel: d => { S.shop[d.v] = ''; if (d.v === 'logo' && S.shop.symbol === 'logo') S.shop.symbol = B[S.kind].symbol; return d.v === 'logo' ? 'Logo entfernt' : 'Titelbild entfernt' },
+  print: () => { let e = $('#druck'); if (!e) { e = document.createElement('div'); e.id = 'druck'; document.body.append(e) } e.innerHTML = poster(); setTimeout(() => window.print(), 150) },
+  joinlink: () => copy(joinUrl(), S.shop.name, 'Link kopiert. Jetzt bei Instagram einfügen.'),
+  lang: d => { if (S.phone === 'join') S.join.lang = d.v; else me().lang = d.v },
   fill: () => { const day = openDays()[S.day] ?? openDays()[0], g = gap(day); write(`${day.i > 1 ? 'Am ' : ''}${day.name} ${hShort(g[0])} bis ${hShort(g[1])} Uhr noch frei. Kommst du vorbei?`, 'all') },
   to: d => { S.to = d.v },
   send: () => {
-    const text = S.draft.trim(), l = reach(); if (!text || !l.length) return
-    if (l.some(c => c.msg === text)) return 'Dieser Text kam zuletzt schon. Ändere ihn leicht, sonst zeigt das Handy nichts an.'
-    l.forEach(c => { c.msg = text })
-    logSent(text, S.to === 'all' ? 'Alle' : S.to === 'late' ? 'Lange nicht da' : l[0].name, l); S.draft = ''
-    if (l.some(c => c.id === S.me)) notify(text)
+    const text = S.draft.trim(), l = reach(), c = S.comp; if (!canSend()) return
+    if (c.later) {
+      const at = planAt(); S.plan.push({ id: 'p' + Date.now() + S.plan.length, text, to: S.to, at, until: c.until }); S.draft = ''; S.comp = { later: false, d: '', h: 600, until: '' }
+      return `Geplant für ${inS(dayKey(at))}, ${hShort(new Date(at).getHours() * 60 + new Date(at).getMinutes())} Uhr`
+    }
+    if (l.some(x => x.msg === text)) return 'Dieser Text kam zuletzt schon. Ändere ihn leicht, sonst zeigt das Handy nichts an.'
+    deliver({ text, to: S.to, until: c.until }); S.draft = ''; c.until = ''
     return `Verschickt an ${people(l.length)}`
   },
   color: d => { S.shop.color = d.v }, symbol: d => { S.shop.symbol = d.v },
@@ -616,32 +782,44 @@ const A = {
     if (staff === undefined || !fits(day, staff, b.t, sv.min, b.move)) return 'Diese Zeit ist gerade weg'
     S.bookings = S.bookings.filter(x => x !== old)
     S.bookings.push({ id: 'b' + Date.now(), d: day.key, t: b.t, len: sv.min, price: sv.price, staff, cid: c.id, name: c.name, service: sv.name })
-    b.title = old ? 'Termin verschoben' : 'Termin steht'
-    b.done = `${sv.name}${staff ? ' bei ' + staff : ''}, ${day.long}, ${hm(b.t)} Uhr`
+    speak(() => { b.title = L(old ? 'Termin verschoben' : 'Termin steht'); b.done = `${staff ? L('{0} bei {1}', sv.name, staff) : sv.name}, ${mkDay(day.key, S.shop.hours).long}, ${uhr(b.t)}` })
     S.tab = 'heute'; S.day = openDays().findIndex(x => x.key === day.key); S.sheet = null
     return `${old ? 'Verschoben' : 'Neuer Termin'}: ${c.name}, ${day.name} ${hm(b.t)} Uhr`
   },
   friend: () => {
     const used = S.customers.map(c => c.name), name = FRIENDS.find(x => !used.includes(x)) ?? `Freund ${S.customers.length}`
-    const c = { id: 'n' + Date.now(), name, bday: '', stamps: 0, rewards: 0, last: null, cycle: S.shop.cycle, consent: true, msg: '', abo: null, ref: S.me, refDone: false }
+    const c = { id: 'n' + Date.now(), name, bday: '', stamps: 0, rewards: 0, last: null, cycle: S.shop.cycle, consent: true, msg: '', abo: null, log: [], ref: S.me, refDone: false }
     S.customers.push(c); S.tab = 'kunden'; S.only = false; S.q = ''; S.sheet = { type: 'c', id: c.id }
     return `${name} hat jetzt eine Karte. Gib in der App den ersten Stempel.`
   },
   review: d => { const n = S.nts[d.v]; if (!n.done) { n.done = true; S.rev.taps++ } return 'Hier öffnet sich die Google-Seite vom Laden' },
   join: () => {
     const name = S.join.name.trim(); if (!name) return
-    const c = { id: 'n' + Date.now(), name, bday: S.join.d && S.join.m && +S.join.d <= new Date(2024, +S.join.m, 0).getDate() ? `${S.join.m}-${S.join.d}` : '', stamps: 0, rewards: 0, last: null, cycle: S.shop.cycle, consent: S.join.ok, msg: '', abo: null }
-    S.customers.push(c); S.me = c.id; S.nts = []; S.join = { name: '', ok: false, d: '', m: '' }; S.phone = 'wallet'; S.tab = 'kunden'; S.only = false; S.q = ''; S.sheet = null
+    const c = { id: 'n' + Date.now(), name, bday: S.join.d && S.join.m && +S.join.d <= new Date(2024, +S.join.m, 0).getDate() ? `${S.join.m}-${S.join.d}` : '', stamps: 0, rewards: 0, last: null, cycle: S.shop.cycle, consent: S.join.ok, msg: '', abo: null, log: [], lang: S.join.lang }
+    S.customers.push(c); S.me = c.id; S.nts = []; S.join = { name: '', ok: false, d: '', m: '', lang: S.join.lang }; S.joined = true; S.phone = 'wallet'; S.tab = 'kunden'; S.only = false; S.q = ''; S.sheet = null
     return `Neue Karte: ${name}`
   }
 }
 const sideBtns = () => document.querySelectorAll('.side button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === document.body.dataset.side))
 
+// Kundenlink: Laden aus dem Link nachbauen. Wer die Karte schon geholt hat, sieht sie wieder.
+function fromLink() {
+  document.body.dataset.side = 'kunde'; document.body.setAttribute('data-join', '')
+  const s = load(); if (s?.link === JOIN) return s
+  const [kind, name, color, goal, reward, symbol, bk] = JOIN.split('~').map(x => { try { return decodeURIComponent(x) } catch { return '' } }), l = (navigator.language || '').slice(0, 2)
+  S = seed(kind); S.link = JOIN; const o = S.shop
+  o.name = (name || o.name).slice(0, 40); if (/^[0-9a-f]{6}$/i.test(color)) o.color = '#' + color
+  if (+goal >= 3 && +goal <= 12) o.goal = Math.round(+goal)
+  o.reward = (reward || o.reward).slice(0, 40); if (Stamps.names.includes(symbol)) o.symbol = symbol
+  o.booking = bk === '1'; S.phone = 'join'; S.os = /android/i.test(navigator.userAgent) ? 'android' : 'iphone'; S.join.lang = LANGS[l] ? l : 'de'
+  return S
+}
 function start(old) {
   if (APP && /#neu$/.test(location.hash)) { try { localStorage.removeItem(KEY) } catch {} history.replaceState(null, '', accessUrl(given)) }
   if (CHEF) M = mLoad()
   window.addEventListener('hashchange', () => location.reload())
-  S = old?.S?.seeded === dayKey(Date.now()) ? old.S : load() ?? (APP && !CHEF ? null : seed('barber'))
+  S = JOIN ? fromLink() : old?.S?.seeded === dayKey(Date.now()) ? old.S : load() ?? (APP && !CHEF ? null : seed('barber'))
+  if (S && !JOIN) runPlan(now())
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-a]')
     if (!t || t.disabled || (t.hasAttribute('data-self') && e.target !== t)) return
@@ -651,19 +829,28 @@ function start(old) {
     const host = t.closest('.phone')?.id
     all()
     ;((S?.sheet && host === 'shop' && ($('#shop .sheet ' + sel) || $('#shop .sheet button'))) || $((host ? '#' + host + ' ' : '') + sel))?.focus({ preventScroll: true })
-    if (msg) toast(msg)
+    if (msg && !JOIN) toast(msg)
   })
   document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.id === 'bn') $('#bsave').click()
     if (e.key === 'Escape' && S?.sheet) { S.sheet = null; all() } })
+  document.addEventListener('change', e => {
+    const k = e.target.dataset.up, f = e.target.files?.[0]; if (!k || !f) return
+    shrink(f, ...(k === 'logo' ? [256, 256, false] : [750, 288, true])).then(d => {
+      const first = k === 'logo' && !S.shop.logo; S.shop[k] = d; if (first) S.shop.symbol = 'logo'
+      all(); toast(k === 'logo' ? 'Logo ist auf der Karte' : 'Titelbild ist auf der Karte')
+    }, () => toast('Dieses Bild geht nicht. Nimm bitte ein JPG oder PNG.'))
+  })
   document.addEventListener('input', e => {
     const t = e.target
+    if (t.dataset.up) return
+    if (t.dataset.comp) { const c = S.comp, k = t.dataset.comp; c[k] = k === 'h' ? +t.value : t.value; if (c.later && c.until && c.until < c.d) c.until = c.d; all(); $('#' + t.id)?.focus(); return }
     if (t.dataset.mf) { mf[t.dataset.mf] = t.value; $('#mgo').disabled = !mOk(); return }
     if (t.dataset.mp !== undefined) { const n = mPrice(t.value); if (n !== null) { mShop().price = n; mSave() } return }
     if (t.id === 'avg') { const n = mPrice(t.value); if (n !== null) { S.shop.avg = n; $('#erf').innerHTML = erfH(); save() } return }
     if (t.id === 'q') { S.q = t.value; $('#lc').innerHTML = listC() }
     else if (t.id === 'bn') { S.sheet.name = t.value; $('#hits').innerHTML = hits(); $('#bsave').disabled = !slotOk(S.sheet) }
-    else if (t.id === 'draft') { S.draft = t.value; $('#cnt').textContent = S.draft.length + '/160'; $('#send').disabled = !(S.draft.trim() && reach().length) }
+    else if (t.id === 'draft') { S.draft = t.value; $('#cnt').textContent = S.draft.length + '/160'; $('#send').disabled = !canSend(); $('#hint').textContent = sendHint(); $('#hint').hidden = !sendHint() }
     else if (t.id === 'jn') { S.join.name = t.value; const ok = !!t.value.trim(); $('#jb').disabled = !ok; $('#jb').style.background = ok ? '#111114' : '' }
     else if (t.id === 'jc') S.join.ok = t.checked
     else if (t.id === 'jd' || t.id === 'jm') S.join[t.id[1]] = t.value
@@ -675,7 +862,7 @@ function start(old) {
     save()
   })
   window.claude?.hot?.snapshot?.(() => ({ S }))
-  sideBtns(); all(); setInterval(clock, 15000)
+  sideBtns(); all(); setInterval(() => { clock(); if (S && !JOIN && !mv.open && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && S.plan.some(p => p.at <= now())) { runPlan(now()); all() } }, 15000)
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {})
 }

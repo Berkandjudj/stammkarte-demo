@@ -91,7 +91,7 @@ textarea.in{min-height:104px;resize:none;display:block}
 .sheet .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .sheet h2{font-size:23px;line-height:1.15;letter-spacing:-.01em;margin:0}
 .x{width:44px;height:44px;border-radius:44px;background:#e3e3e9;display:grid;place-items:center;flex:none}.x svg{width:20px;height:20px}
-.mini{background:var(--card);border-radius:16px;padding:4px 6px}.mini svg{display:block;width:100%;height:auto}
+.mini{background:var(--card);border-radius:16px;overflow:hidden}.mini svg{display:block;width:100%;height:auto}
 .toast{position:absolute;left:14px;right:14px;bottom:92px;background:#1c1c20;color:#fff;border-radius:15px;padding:12px 15px;font-size:15px;z-index:9;text-align:center}
 
 /* Kundenhandy */
@@ -242,3 +242,30 @@ select{appearance:none;-webkit-appearance:none;border:0;background:#ececf1;borde
 .big{background:var(--blue);color:#fff;border-radius:18px;padding:20px 16px;margin-top:14px;text-align:center}.big b{display:block;font-size:44px;line-height:1.1;letter-spacing:-.025em}.big span{font-size:15px}
 .res{flex:none;text-align:right;font-size:14px;color:var(--sub)}.res b{display:block;color:#14702f;font-size:16px}
 .iqr{background:#fff;border-radius:18px;padding:18px;margin-top:14px;display:grid;place-items:center}.iqr svg{width:150px;height:150px}
+/* Startseite oben, Verlauf, nicht erschienen */
+.view h3.nx{margin-top:16px}h3.nx small{font-size:15px;font-weight:400;color:var(--sub)}
+.row time{width:46px;flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.row .cnt{font-size:30px;line-height:1;color:var(--blue);min-width:32px}
+.mi{flex:none;font-style:normal;font-size:13px;font-weight:600;color:#b3231a;background:#fde8e6;border-radius:8px;padding:3px 8px}.slot .mi{display:table;margin-top:4px;padding:1px 6px}
+.r.late,.note.late{color:var(--red)}.link.red{color:var(--red);flex:none}
+/* Logo und Titelbild */
+img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#fff;flex:none;display:block}
+.nt .ic img.lg{width:42px;height:42px;border-radius:10px}.android .nt .ic img.lg{border-radius:42px}.abo img.lg{width:62px;height:62px;border-radius:14px}.cols img.lg{width:32px;height:32px;border-radius:32px}
+.ups{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.upl{background:#fff;border-radius:16px;text-align:center;padding:14px 8px 10px;display:flex;flex-direction:column;align-items:center}
+.upl label{display:grid;justify-items:center;gap:2px;cursor:pointer;width:100%;position:relative}.upl input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+.upl label:focus-within{outline:3px solid var(--blue);outline-offset:4px;border-radius:10px}
+.upl img,.plus{height:54px;border-radius:12px;margin-bottom:6px}.upl img{max-width:100%;object-fit:contain}.plus{width:54px;display:grid;place-items:center;background:#e6eeff;color:#0650cf;font-size:30px;font-weight:400}
+.upl b{font-weight:600}.upl small{font-size:14px;color:var(--sub)}.upl .link{margin-bottom:-6px}
+.offer{background:#fff;color:#111114;margin:10px 12px 0;border-radius:12px;padding:9px 12px;font-weight:600;overflow-wrap:anywhere}.offer .lab{color:#0650cf;opacity:1;font-weight:600}
+.lng{margin:8px 0 14px}
+/* Plakat */
+.plakat{border-radius:14px;overflow:hidden;max-width:250px;margin:0 auto;box-shadow:0 4px 22px #0002}.plakat svg{display:block;width:100%;height:auto}
+.lnk{font-size:14px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#druck{display:none}
+@media print{@page{size:A4 portrait;margin:0}html,body{height:auto!important;background:#fff!important}body>*:not(#druck){display:none!important}#druck{display:block!important}#druck>svg{display:block;width:210mm;height:296mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* Kundenlink: nur das Kundenhandy */
+[data-join] #shop,[data-join] #branche,[data-join] .neu{display:none!important}
+@media(min-width:900px){[data-join] main{grid-template-columns:372px 172px}}
+[data-join] .acts:empty{display:none}
+@media(max-height:620px){.view .nx+.list>.row:nth-child(3):not(:last-child){display:none}}

@@ -20,3 +20,10 @@ Dieser Link zeigt immer den Stand von `main`. Jede Änderung soll dort ankommen:
 - `#neu` am Ende: löscht die Einträge auf diesem Gerät und zeigt die Auswahl noch einmal.
 
 Das ist noch kein Login. Alles liegt nur im Browser des jeweiligen Geräts.
+
+## Kundenlink, Plakat und Sprachen
+
+- `#karte=…` öffnet nur die Karte für Kunden, ohne die App vom Laden. Den Link und das Plakat (A4) erzeugt die App unter „Laden“ → „Neue Kunden“. Name, Farbe, Prämie, Sticker und ob Termine an sind stehen im Link selbst, Logo und Titelbild nicht.
+- Ohne Server kommen neue Kunden aus diesem Link noch nicht in der App vom Laden an.
+- Texte der Kundenkarte auf Englisch und Türkisch stehen in `quelle/sprachen.js`.
+- Der QR-Code kommt von `qrcode-generator` (MIT). Vor dem ersten Bauen einmal `npm install` ausführen.

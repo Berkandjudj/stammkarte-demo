@@ -1,0 +1,50 @@
+// Texte auf der Kundenkarte. Schlüssel ist der deutsche Text, {0} und {1} werden eingesetzt.
+// Was der Laden selbst schreibt (Name, Prämie, Leistungen, Nachrichten), bleibt so, wie er es geschrieben hat.
+globalThis.Sprachen = {
+  en: {
+    'Heute': 'Today', 'Morgen': 'Tomorrow', 'heute': 'today', 'morgen': 'tomorrow', 'jetzt': 'now', 'vorhin': 'earlier', 'In der Nähe': 'Nearby',
+    'Stempel': 'Stamps', 'Abo': 'Plan', 'Aktiv': 'Active', 'Karte von': 'Card holder', '{0} gesammelt': '{0} collected', 'Jetzt einlösen': 'Redeem now', 'Deine Prämie': 'Your reward', 'Nächster Termin': 'Next appointment',
+    'Angebot bis {0}': 'Offer until {0}', 'Gültig bis {0}.': 'Valid until {0}.',
+    '{0} in diesem Monat': '{0} this month', 'Läuft bis {0}': 'Runs until {0}', 'Endet am {0}': 'Ends on {0}', 'Besuch': 'visit', 'Besuche': 'visits', 'Wäsche': 'wash', 'Wäschen': 'washes',
+    'Zurück zur Karte': 'Back to card', 'Zur Karte': 'Go to card', 'Abbrechen': 'Cancel', '{0} im Monat': '{0} per month', 'im Monat': 'per month', 'Preis': 'Price', 'Endet am': 'Ends on', 'Verlängert sich am': 'Renews on',
+    'Doch behalten': 'Keep plan', 'Abo kündigen': 'Cancel plan', 'Gilt einmal am Tag': 'Valid once a day', 'Jederzeit zum Monatsende kündbar': 'Cancel any time, ends with the month', 'Deine Stempel bleiben erhalten': 'You keep your stamps',
+    'Zahlungspflichtig abschließen': 'Subscribe and pay', 'In der Demo wird nichts abgebucht.': 'Nothing is charged in this demo.',
+    'Termin buchen': 'Book appointment', 'Termin verschieben': 'Move appointment', 'Bisher: {0}, {1}': 'Currently: {0}, {1}', 'Deine Termine': 'Your appointments', 'Verschieben': 'Move', 'Absagen': 'Cancel',
+    'Was brauchst du?': 'What do you need?', 'Bei wem?': 'With whom?', 'Egal wer': 'Anyone', 'Wann?': 'When?', '{0} bei {1}': '{0} with {1}', '{0} Min': '{0} min',
+    'An diesem Tag ist dafür nichts mehr frei.': 'Nothing is free for this on that day.', 'Gerade ist kein Termin möglich.': 'No appointments available right now.', 'Uhrzeit wählen': 'Choose a time',
+    '{0}, {1} buchen': 'Book {0}, {1}', '{0}, {1} nehmen': 'Take {0}, {1}', 'Termin verschoben': 'Appointment moved', 'Termin steht': 'You are booked',
+    'Dein Termin: {0}, {1}, {2}': 'Your appointment: {0}, {1}, {2}', 'Dein Termin fällt aus: {0}, {1}': 'Your appointment is cancelled: {0}, {1}', 'Morgen, {0}: {1}. Bis dann!': 'Tomorrow, {0}: {1}. See you then!',
+    'Freund einladen': 'Invite a friend', 'Ihr bekommt beide 1 Stempel extra, sobald dein Freund das erste Mal da war.': 'You both get 1 extra stamp once your friend has visited for the first time.',
+    'Dein Freund scannt den Code und hat die Karte.': 'Your friend scans the code and gets the card.', 'Freund meldet sich an': 'Friend signs up', 'In der Demo spielt dieser Knopf deinen Freund nach.': 'In this demo the button plays your friend.',
+    'Deine Freunde': 'Your friends', 'War da: 1 Stempel extra für euch beide': 'Visited: 1 extra stamp for you both', 'Hat die Karte, war noch nicht da': 'Has the card, not visited yet', '{0} war da! Du bekommst 1 Stempel extra: {1}/{2}': '{0} came by! You get 1 extra stamp: {1}/{2}',
+    'Hol dir deine Stempelkarte': 'Get your stamp card', '{0}: {1} Stempel, dann {2}.': '{0}: {1} stamps, then {2}.', 'Dein Name': 'Your name', 'Geburtstag': 'Birthday', 'freiwillig, ohne Jahr': 'optional, no year', 'Tag': 'Day', 'Monat': 'Month',
+    '{0} darf mir Angebote und Erinnerungen über die Karte schicken. Das kann ich jederzeit abstellen.': '{0} may send me offers and reminders through the card. I can turn this off at any time.',
+    'Zu Apple Wallet hinzufügen': 'Add to Apple Wallet', 'Zu Google Wallet hinzufügen': 'Add to Google Wallet', 'Vorführung: Die Karte öffnet sich hier im Browser, noch nicht im echten Wallet.': 'Demo: the card opens here in the browser, not in the real wallet yet.',
+    'Dein Stempelstand: {0}/{1}': 'Your stamps: {0}/{1}', 'Karte voll! Deine Prämie: {0}': 'Card full! Your reward: {0}', 'Prämie eingelöst: {0}': 'Reward redeemed: {0}',
+    '{0}: gute Fahrt! {1} in diesem Monat.': '{0}: drive safely! {1} this month.', '{0}: viel Spaß! {1} in diesem Monat.': '{0}: enjoy! {1} this month.', '{0} ist beendet. Du sammelst wieder Stempel.': '{0} has ended. You are collecting stamps again.',
+    'Karte öffnen': 'Open card', 'Sperrbildschirm': 'Lock screen', 'Termine': 'Appointments'
+  },
+  tr: {
+    'Heute': 'Bugün', 'Morgen': 'Yarın', 'heute': 'bugün', 'morgen': 'yarın', 'jetzt': 'şimdi', 'vorhin': 'az önce', 'In der Nähe': 'Yakında',
+    'Stempel': 'Damga', 'Abo': 'Abonelik', 'Aktiv': 'Aktif', 'Karte von': 'Kart sahibi', '{0} gesammelt': '{0} toplandı', 'Jetzt einlösen': 'Şimdi kullan', 'Deine Prämie': 'Ödülün', 'Nächster Termin': 'Sonraki randevu',
+    'Angebot bis {0}': 'Kampanya, son gün: {0}', 'Gültig bis {0}.': 'Son gün: {0}.',
+    '{0} in diesem Monat': 'Bu ay {0}', 'Läuft bis {0}': 'Bitiş: {0}', 'Endet am {0}': 'Bitiş: {0}', 'Besuch': 'ziyaret', 'Besuche': 'ziyaret', 'Wäsche': 'yıkama', 'Wäschen': 'yıkama',
+    'Zurück zur Karte': 'Karta dön', 'Zur Karte': 'Karta git', 'Abbrechen': 'Vazgeç', '{0} im Monat': 'Ayda {0}', 'im Monat': 'aylık', 'Preis': 'Fiyat', 'Endet am': 'Bitiş', 'Verlängert sich am': 'Yenilenme',
+    'Doch behalten': 'Devam ettir', 'Abo kündigen': 'Aboneliği iptal et', 'Gilt einmal am Tag': 'Günde bir kez geçerli', 'Jederzeit zum Monatsende kündbar': 'Ay sonuna kadar istediğin zaman iptal', 'Deine Stempel bleiben erhalten': 'Damgaların kalır',
+    'Zahlungspflichtig abschließen': 'Ücretli olarak başlat', 'In der Demo wird nichts abgebucht.': 'Demoda ücret alınmaz.',
+    'Termin buchen': 'Randevu al', 'Termin verschieben': 'Randevuyu değiştir', 'Bisher: {0}, {1}': 'Şu an: {0}, {1}', 'Deine Termine': 'Randevuların', 'Verschieben': 'Değiştir', 'Absagen': 'İptal et',
+    'Was brauchst du?': 'Ne istersin?', 'Bei wem?': 'Kimden?', 'Egal wer': 'Fark etmez', 'Wann?': 'Ne zaman?', '{0} bei {1}': '{0}, {1}', '{0} Min': '{0} dk',
+    'An diesem Tag ist dafür nichts mehr frei.': 'Bu gün için boş saat kalmadı.', 'Gerade ist kein Termin möglich.': 'Şu anda randevu alınamıyor.', 'Uhrzeit wählen': 'Saat seç',
+    '{0}, {1} buchen': '{0}, {1} için randevu al', '{0}, {1} nehmen': '{0}, {1} olarak değiştir', 'Termin verschoben': 'Randevu değiştirildi', 'Termin steht': 'Randevun hazır',
+    'Dein Termin: {0}, {1}, {2}': 'Randevun: {0}, {1}, {2}', 'Dein Termin fällt aus: {0}, {1}': 'Randevun iptal oldu: {0}, {1}', 'Morgen, {0}: {1}. Bis dann!': 'Yarın, {0}: {1}. Görüşürüz!',
+    'Freund einladen': 'Arkadaşını davet et', 'Ihr bekommt beide 1 Stempel extra, sobald dein Freund das erste Mal da war.': 'Arkadaşın ilk kez geldiğinde ikiniz de 1 ekstra damga kazanırsınız.',
+    'Dein Freund scannt den Code und hat die Karte.': 'Arkadaşın kodu okutur ve kartını alır.', 'Freund meldet sich an': 'Arkadaş kaydoluyor', 'In der Demo spielt dieser Knopf deinen Freund nach.': 'Demoda bu düğme arkadaşını canlandırır.',
+    'Deine Freunde': 'Arkadaşların', 'War da: 1 Stempel extra für euch beide': 'Geldi: ikinize de 1 ekstra damga', 'Hat die Karte, war noch nicht da': 'Kartı var, henüz gelmedi', '{0} war da! Du bekommst 1 Stempel extra: {1}/{2}': '{0} geldi! 1 ekstra damga kazandın: {1}/{2}',
+    'Hol dir deine Stempelkarte': 'Damga kartını al', '{0}: {1} Stempel, dann {2}.': '{0}: {1} damga topla, ödülün: {2}.', 'Dein Name': 'Adın', 'Geburtstag': 'Doğum günü', 'freiwillig, ohne Jahr': 'isteğe bağlı, yıl olmadan', 'Tag': 'Gün', 'Monat': 'Ay',
+    '{0} darf mir Angebote und Erinnerungen über die Karte schicken. Das kann ich jederzeit abstellen.': '{0} bana kart üzerinden kampanya ve hatırlatma gönderebilir. Bunu istediğim zaman kapatabilirim.',
+    'Zu Apple Wallet hinzufügen': 'Apple Cüzdan’a ekle', 'Zu Google Wallet hinzufügen': 'Google Cüzdan’a ekle', 'Vorführung: Die Karte öffnet sich hier im Browser, noch nicht im echten Wallet.': 'Demo: Kart şimdilik gerçek cüzdanda değil, burada tarayıcıda açılır.',
+    'Dein Stempelstand: {0}/{1}': 'Damgaların: {0}/{1}', 'Karte voll! Deine Prämie: {0}': 'Kartın doldu! Ödülün: {0}', 'Prämie eingelöst: {0}': 'Ödül kullanıldı: {0}',
+    '{0}: gute Fahrt! {1} in diesem Monat.': '{0}: iyi yolculuklar! Bu ay {1}.', '{0}: viel Spaß! {1} in diesem Monat.': '{0}: keyfini çıkar! Bu ay {1}.', '{0} ist beendet. Du sammelst wieder Stempel.': '{0} sona erdi. Yeniden damga topluyorsun.',
+    'Karte öffnen': 'Kartı aç', 'Sperrbildschirm': 'Kilit ekranı', 'Termine': 'Randevular'
+  }
+}

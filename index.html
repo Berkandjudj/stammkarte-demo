@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="stand" content="1798490016938">
+<meta name="stand" content="1798492939596">
 <title>Stammkarte</title>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -105,7 +105,7 @@ textarea.in{min-height:104px;resize:none;display:block}
 .sheet .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .sheet h2{font-size:23px;line-height:1.15;letter-spacing:-.01em;margin:0}
 .x{width:44px;height:44px;border-radius:44px;background:#e3e3e9;display:grid;place-items:center;flex:none}.x svg{width:20px;height:20px}
-.mini{background:var(--card);border-radius:16px;padding:4px 6px}.mini svg{display:block;width:100%;height:auto}
+.mini{background:var(--card);border-radius:16px;overflow:hidden}.mini svg{display:block;width:100%;height:auto}
 .toast{position:absolute;left:14px;right:14px;bottom:92px;background:#1c1c20;color:#fff;border-radius:15px;padding:12px 15px;font-size:15px;z-index:9;text-align:center}
 
 /* Kundenhandy */
@@ -256,6 +256,33 @@ select{appearance:none;-webkit-appearance:none;border:0;background:#ececf1;borde
 .big{background:var(--blue);color:#fff;border-radius:18px;padding:20px 16px;margin-top:14px;text-align:center}.big b{display:block;font-size:44px;line-height:1.1;letter-spacing:-.025em}.big span{font-size:15px}
 .res{flex:none;text-align:right;font-size:14px;color:var(--sub)}.res b{display:block;color:#14702f;font-size:16px}
 .iqr{background:#fff;border-radius:18px;padding:18px;margin-top:14px;display:grid;place-items:center}.iqr svg{width:150px;height:150px}
+/* Startseite oben, Verlauf, nicht erschienen */
+.view h3.nx{margin-top:16px}h3.nx small{font-size:15px;font-weight:400;color:var(--sub)}
+.row time{width:46px;flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.row .cnt{font-size:30px;line-height:1;color:var(--blue);min-width:32px}
+.mi{flex:none;font-style:normal;font-size:13px;font-weight:600;color:#b3231a;background:#fde8e6;border-radius:8px;padding:3px 8px}.slot .mi{display:table;margin-top:4px;padding:1px 6px}
+.r.late,.note.late{color:var(--red)}.link.red{color:var(--red);flex:none}
+/* Logo und Titelbild */
+img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#fff;flex:none;display:block}
+.nt .ic img.lg{width:42px;height:42px;border-radius:10px}.android .nt .ic img.lg{border-radius:42px}.abo img.lg{width:62px;height:62px;border-radius:14px}.cols img.lg{width:32px;height:32px;border-radius:32px}
+.ups{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.upl{background:#fff;border-radius:16px;text-align:center;padding:14px 8px 10px;display:flex;flex-direction:column;align-items:center}
+.upl label{display:grid;justify-items:center;gap:2px;cursor:pointer;width:100%;position:relative}.upl input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+.upl label:focus-within{outline:3px solid var(--blue);outline-offset:4px;border-radius:10px}
+.upl img,.plus{height:54px;border-radius:12px;margin-bottom:6px}.upl img{max-width:100%;object-fit:contain}.plus{width:54px;display:grid;place-items:center;background:#e6eeff;color:#0650cf;font-size:30px;font-weight:400}
+.upl b{font-weight:600}.upl small{font-size:14px;color:var(--sub)}.upl .link{margin-bottom:-6px}
+.offer{background:#fff;color:#111114;margin:10px 12px 0;border-radius:12px;padding:9px 12px;font-weight:600;overflow-wrap:anywhere}.offer .lab{color:#0650cf;opacity:1;font-weight:600}
+.lng{margin:8px 0 14px}
+/* Plakat */
+.plakat{border-radius:14px;overflow:hidden;max-width:250px;margin:0 auto;box-shadow:0 4px 22px #0002}.plakat svg{display:block;width:100%;height:auto}
+.lnk{font-size:14px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#druck{display:none}
+@media print{@page{size:A4 portrait;margin:0}html,body{height:auto!important;background:#fff!important}body>*:not(#druck){display:none!important}#druck{display:block!important}#druck>svg{display:block;width:210mm;height:296mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* Kundenlink: nur das Kundenhandy */
+[data-join] #shop,[data-join] #branche,[data-join] .neu{display:none!important}
+@media(min-width:900px){[data-join] main{grid-template-columns:372px 172px}}
+[data-join] .acts:empty{display:none}
+@media(max-height:620px){.view .nx+.list>.row:nth-child(3):not(:last-child){display:none}}
 </style>
 <script>
 if (!window.stammkarteGeprueft) {
@@ -307,21 +334,53 @@ if (!window.stammkarteGeprueft) {
   <div class="right"><section class="phone" id="kunde" aria-label="Kundenhandy"></section><div class="acts" id="acts"></div></div>
 </main>
 <script>
+/*! qrcode-generator, MIT, (c) 2009 Kazuhiko Arase */
+var qrcode=(function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h=null,i=[],v={},_=function(a,f){r=n*4+17,t=(function(e){for(var u=new Array(e),o=0;o<e;o+=1){u[o]=new Array(e);for(var d=0;d<e;d+=1)u[o][d]=null}return u})(r),B(0,0),B(r-7,0),B(0,r-7),E(),T(),m(a,f),n>=7&&N(a),h==null&&(h=nr(n,s,i)),U(h,f)},B=function(a,f){for(var e=-1;e<=7;e+=1)if(!(a+e<=-1||r<=a+e))for(var u=-1;u<=7;u+=1)f+u<=-1||r<=f+u||(0<=e&&e<=6&&(u==0||u==6)||0<=u&&u<=6&&(e==0||e==6)||2<=e&&e<=4&&2<=u&&u<=4?t[a+e][f+u]=!0:t[a+e][f+u]=!1)},y=function(){for(var a=0,f=0,e=0;e<8;e+=1){_(!0,e);var u=k.getLostPoint(v);(e==0||a>u)&&(a=u,f=e)}return f},T=function(){for(var a=8;a<r-8;a+=1)t[a][6]==null&&(t[a][6]=a%2==0);for(var f=8;f<r-8;f+=1)t[6][f]==null&&(t[6][f]=f%2==0)},E=function(){for(var a=k.getPatternPosition(n),f=0;f<a.length;f+=1)for(var e=0;e<a.length;e+=1){var u=a[f],o=a[e];if(t[u][o]==null)for(var d=-2;d<=2;d+=1)for(var c=-2;c<=2;c+=1)d==-2||d==2||c==-2||c==2||d==0&&c==0?t[u+d][o+c]=!0:t[u+d][o+c]=!1}},N=function(a){for(var f=k.getBCHTypeNumber(n),e=0;e<18;e+=1){var u=!a&&(f>>e&1)==1;t[Math.floor(e/3)][e%3+r-8-3]=u}for(var e=0;e<18;e+=1){var u=!a&&(f>>e&1)==1;t[e%3+r-8-3][Math.floor(e/3)]=u}},m=function(a,f){for(var e=s<<3|f,u=k.getBCHTypeInfo(e),o=0;o<15;o+=1){var d=!a&&(u>>o&1)==1;o<6?t[o][8]=d:o<8?t[o+1][8]=d:t[r-15+o][8]=d}for(var o=0;o<15;o+=1){var d=!a&&(u>>o&1)==1;o<8?t[8][r-o-1]=d:o<9?t[8][15-o-1+1]=d:t[8][15-o-1]=d}t[r-8][8]=!a},U=function(a,f){for(var e=-1,u=r-1,o=7,d=0,c=k.getMaskFunction(f),p=r-1;p>0;p-=2)for(p==6&&(p-=1);;){for(var b=0;b<2;b+=1)if(t[u][p-b]==null){var C=!1;d<a.length&&(C=(a[d]>>>o&1)==1);var A=c(u,p-b);A&&(C=!C),t[u][p-b]=C,o-=1,o==-1&&(d+=1,o=7)}if(u+=e,u<0||r<=u){u-=e,e=-e;break}}},H=function(a,f){for(var e=0,u=0,o=0,d=new Array(f.length),c=new Array(f.length),p=0;p<f.length;p+=1){var b=f[p].dataCount,C=f[p].totalCount-b;u=Math.max(u,b),o=Math.max(o,C),d[p]=new Array(b);for(var A=0;A<d[p].length;A+=1)d[p][A]=255&a.getBuffer()[A+e];e+=b;var R=k.getErrorCorrectPolynomial(C),I=K(d[p],R.getLength()-1),S=I.mod(R);c[p]=new Array(R.getLength()-1);for(var A=0;A<c[p].length;A+=1){var X=A+S.getLength()-c[p].length;c[p][A]=X>=0?S.getAt(X):0}}for(var Z=0,A=0;A<f.length;A+=1)Z+=f[A].totalCount;for(var J=new Array(Z),Q=0,A=0;A<u;A+=1)for(var p=0;p<f.length;p+=1)A<d[p].length&&(J[Q]=d[p][A],Q+=1);for(var A=0;A<o;A+=1)for(var p=0;p<f.length;p+=1)A<c[p].length&&(J[Q]=c[p][A],Q+=1);return J},nr=function(a,f,e){for(var u=Y.getRSBlocks(a,f),o=G(),d=0;d<e.length;d+=1){var c=e[d];o.put(c.getMode(),4),o.put(c.getLength(),k.getLengthInBits(c.getMode(),a)),c.write(o)}for(var p=0,d=0;d<u.length;d+=1)p+=u[d].dataCount;if(o.getLengthInBits()>p*8)throw"code length overflow. ("+o.getLengthInBits()+">"+p*8+")";for(o.getLengthInBits()+4<=p*8&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=p*8||(o.put(g,8),o.getLengthInBits()>=p*8));)o.put(l,8);return H(o,u)};v.addData=function(a,f){f=f||"Byte";var e=null;switch(f){case"Numeric":e=$(a);break;case"Alphanumeric":e=W(a);break;case"Byte":e=V(a);break;case"Kanji":e=q(a);break;default:throw"mode:"+f}i.push(e),h=null},v.isDark=function(a,f){if(a<0||r<=a||f<0||r<=f)throw a+","+f;return t[a][f]},v.getModuleCount=function(){return r},v.make=function(){if(n<1){for(var a=1;a<40;a++){for(var f=Y.getRSBlocks(a,s),e=G(),u=0;u<i.length;u++){var o=i[u];e.put(o.getMode(),4),e.put(o.getLength(),k.getLengthInBits(o.getMode(),a)),o.write(e)}for(var d=0,u=0;u<f.length;u++)d+=f[u].dataCount;if(e.getLengthInBits()<=d*8)break}n=a}_(!1,y())},v.createTableTag=function(a,f){a=a||2,f=typeof f>"u"?a*4:f;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+f+"px;",e+='">',e+="<tbody>";for(var u=0;u<v.getModuleCount();u+=1){e+="<tr>";for(var o=0;o<v.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+a+"px;",e+=" height: "+a+"px;",e+=" background-color: ",e+=v.isDark(u,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>",e},v.createSvgTag=function(a,f,e,u){var o={};typeof arguments[0]=="object"&&(o=arguments[0],a=o.cellSize,f=o.margin,e=o.alt,u=o.title),a=a||2,f=typeof f>"u"?a*4:f,e=typeof e=="string"?{text:e}:e||{},e.text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,u=typeof u=="string"?{text:u}:u||{},u.text=u.text||null,u.id=u.text?u.id||"qrcode-title":null;var d=v.getModuleCount()*a+f*2,c,p,b,C,A="",R;for(R="l"+a+",0 0,"+a+" -"+a+",0 0,-"+a+"z ",A+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',A+=o.scalable?"":' width="'+d+'px" height="'+d+'px"',A+=' viewBox="0 0 '+d+" "+d+'" ',A+=' preserveAspectRatio="xMinYMin meet"',A+=u.text||e.text?' role="img" aria-labelledby="'+F([u.id,e.id].join(" ").trim())+'"':"",A+=">",A+=u.text?'<title id="'+F(u.id)+'">'+F(u.text)+"</title>":"",A+=e.text?'<description id="'+F(e.id)+'">'+F(e.text)+"</description>":"",A+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',A+='<path d="',b=0;b<v.getModuleCount();b+=1)for(C=b*a+f,c=0;c<v.getModuleCount();c+=1)v.isDark(b,c)&&(p=c*a+f,A+="M"+p+","+C+R);return A+='" stroke="transparent" fill="black"/>',A+="</svg>",A},v.createDataURL=function(a,f){a=a||2,f=typeof f>"u"?a*4:f;var e=v.getModuleCount()*a+f*2,u=f,o=e-f;return er(e,e,function(d,c){if(u<=d&&d<o&&u<=c&&c<o){var p=Math.floor((d-u)/a),b=Math.floor((c-u)/a);return v.isDark(b,p)?0:1}else return 1})},v.createImgTag=function(a,f,e){a=a||2,f=typeof f>"u"?a*4:f;var u=v.getModuleCount()*a+f*2,o="";return o+="<img",o+=' src="',o+=v.createDataURL(a,f),o+='"',o+=' width="',o+=u,o+='"',o+=' height="',o+=u,o+='"',e&&(o+=' alt="',o+=F(e),o+='"'),o+="/>",o};var F=function(a){for(var f="",e=0;e<a.length;e+=1){var u=a.charAt(e);switch(u){case"<":f+="&lt;";break;case">":f+="&gt;";break;case"&":f+="&amp;";break;case'"':f+="&quot;";break;default:f+=u;break}}return f},ar=function(a){var f=1;a=typeof a>"u"?f*2:a;var e=v.getModuleCount()*f+a*2,u=a,o=e-a,d,c,p,b,C,A={"\u2588\u2588":"\u2588","\u2588 ":"\u2580"," \u2588":"\u2584","  ":" "},R={"\u2588\u2588":"\u2580","\u2588 ":"\u2580"," \u2588":" ","  ":" "},I="";for(d=0;d<e;d+=2){for(p=Math.floor((d-u)/f),b=Math.floor((d+1-u)/f),c=0;c<e;c+=1)C="\u2588",u<=c&&c<o&&u<=d&&d<o&&v.isDark(p,Math.floor((c-u)/f))&&(C=" "),u<=c&&c<o&&u<=d+1&&d+1<o&&v.isDark(b,Math.floor((c-u)/f))?C+=" ":C+="\u2588",I+=a<1&&d+1>=o?R[C]:A[C];I+=`
+`}return e%2&&a>0?I.substring(0,I.length-e-1)+Array(e+1).join("\u2580"):I.substring(0,I.length-1)};return v.createASCII=function(a,f){if(a=a||1,a<2)return ar(f);a-=1,f=typeof f>"u"?a*2:f;var e=v.getModuleCount()*a+f*2,u=f,o=e-f,d,c,p,b,C=Array(a+1).join("\u2588\u2588"),A=Array(a+1).join("  "),R="",I="";for(d=0;d<e;d+=1){for(p=Math.floor((d-u)/a),I="",c=0;c<e;c+=1)b=1,u<=c&&c<o&&u<=d&&d<o&&v.isDark(p,Math.floor((c-u)/a))&&(b=0),I+=b?C:A;for(p=0;p<a;p+=1)R+=I+`
+`}return R.substring(0,R.length-1)},v.renderTo2dContext=function(a,f){f=f||2;for(var e=v.getModuleCount(),u=0;u<e;u++)for(var o=0;o<e;o++)a.fillStyle=v.isDark(u,o)?"black":"white",a.fillRect(o*f,u*f,f,f)},v};P.stringToBytesFuncs={default:function(x){for(var w=[],g=0;g<x.length;g+=1){var l=x.charCodeAt(g);w.push(l&255)}return w}},P.stringToBytes=P.stringToBytesFuncs.default,P.createStringToBytes=function(x,w){var g=(function(){for(var n=rr(x),s=function(){var T=n.read();if(T==-1)throw"eof";return T},t=0,r={};;){var h=n.read();if(h==-1)break;var i=s(),v=s(),_=s(),B=String.fromCharCode(h<<8|i),y=v<<8|_;r[B]=y,t+=1}if(t!=w)throw t+" != "+w;return r})(),l=63;return function(n){for(var s=[],t=0;t<n.length;t+=1){var r=n.charCodeAt(t);if(r<128)s.push(r);else{var h=g[n.charAt(t)];typeof h=="number"?(h&255)==h?s.push(h):(s.push(h>>>8),s.push(h&255)):s.push(l)}}return s}};var D={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},O={L:1,M:0,Q:3,H:2},L={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},k=(function(){var x=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],w=1335,g=7973,l=21522,n={},s=function(t){for(var r=0;t!=0;)r+=1,t>>>=1;return r};return n.getBCHTypeInfo=function(t){for(var r=t<<10;s(r)-s(w)>=0;)r^=w<<s(r)-s(w);return(t<<10|r)^l},n.getBCHTypeNumber=function(t){for(var r=t<<12;s(r)-s(g)>=0;)r^=g<<s(r)-s(g);return t<<12|r},n.getPatternPosition=function(t){return x[t-1]},n.getMaskFunction=function(t){switch(t){case L.PATTERN000:return function(r,h){return(r+h)%2==0};case L.PATTERN001:return function(r,h){return r%2==0};case L.PATTERN010:return function(r,h){return h%3==0};case L.PATTERN011:return function(r,h){return(r+h)%3==0};case L.PATTERN100:return function(r,h){return(Math.floor(r/2)+Math.floor(h/3))%2==0};case L.PATTERN101:return function(r,h){return r*h%2+r*h%3==0};case L.PATTERN110:return function(r,h){return(r*h%2+r*h%3)%2==0};case L.PATTERN111:return function(r,h){return(r*h%3+(r+h)%2)%2==0};default:throw"bad maskPattern:"+t}},n.getErrorCorrectPolynomial=function(t){for(var r=K([1],0),h=0;h<t;h+=1)r=r.multiply(K([1,M.gexp(h)],0));return r},n.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case D.MODE_NUMBER:return 10;case D.MODE_ALPHA_NUM:return 9;case D.MODE_8BIT_BYTE:return 8;case D.MODE_KANJI:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case D.MODE_NUMBER:return 12;case D.MODE_ALPHA_NUM:return 11;case D.MODE_8BIT_BYTE:return 16;case D.MODE_KANJI:return 10;default:throw"mode:"+t}else if(r<41)switch(t){case D.MODE_NUMBER:return 14;case D.MODE_ALPHA_NUM:return 13;case D.MODE_8BIT_BYTE:return 16;case D.MODE_KANJI:return 12;default:throw"mode:"+t}else throw"type:"+r},n.getLostPoint=function(t){for(var r=t.getModuleCount(),h=0,i=0;i<r;i+=1)for(var v=0;v<r;v+=1){for(var _=0,B=t.isDark(i,v),y=-1;y<=1;y+=1)if(!(i+y<0||r<=i+y))for(var T=-1;T<=1;T+=1)v+T<0||r<=v+T||y==0&&T==0||B==t.isDark(i+y,v+T)&&(_+=1);_>5&&(h+=3+_-5)}for(var i=0;i<r-1;i+=1)for(var v=0;v<r-1;v+=1){var E=0;t.isDark(i,v)&&(E+=1),t.isDark(i+1,v)&&(E+=1),t.isDark(i,v+1)&&(E+=1),t.isDark(i+1,v+1)&&(E+=1),(E==0||E==4)&&(h+=3)}for(var i=0;i<r;i+=1)for(var v=0;v<r-6;v+=1)t.isDark(i,v)&&!t.isDark(i,v+1)&&t.isDark(i,v+2)&&t.isDark(i,v+3)&&t.isDark(i,v+4)&&!t.isDark(i,v+5)&&t.isDark(i,v+6)&&(h+=40);for(var v=0;v<r;v+=1)for(var i=0;i<r-6;i+=1)t.isDark(i,v)&&!t.isDark(i+1,v)&&t.isDark(i+2,v)&&t.isDark(i+3,v)&&t.isDark(i+4,v)&&!t.isDark(i+5,v)&&t.isDark(i+6,v)&&(h+=40);for(var N=0,v=0;v<r;v+=1)for(var i=0;i<r;i+=1)t.isDark(i,v)&&(N+=1);var m=Math.abs(100*N/r/r-50)/5;return h+=m*10,h},n})(),M=(function(){for(var x=new Array(256),w=new Array(256),g=0;g<8;g+=1)x[g]=1<<g;for(var g=8;g<256;g+=1)x[g]=x[g-4]^x[g-5]^x[g-6]^x[g-8];for(var g=0;g<255;g+=1)w[x[g]]=g;var l={};return l.glog=function(n){if(n<1)throw"glog("+n+")";return w[n]},l.gexp=function(n){for(;n<0;)n+=255;for(;n>=256;)n-=255;return x[n]},l})();function K(x,w){if(typeof x.length>"u")throw x.length+"/"+w;var g=(function(){for(var n=0;n<x.length&&x[n]==0;)n+=1;for(var s=new Array(x.length-n+w),t=0;t<x.length-n;t+=1)s[t]=x[t+n];return s})(),l={};return l.getAt=function(n){return g[n]},l.getLength=function(){return g.length},l.multiply=function(n){for(var s=new Array(l.getLength()+n.getLength()-1),t=0;t<l.getLength();t+=1)for(var r=0;r<n.getLength();r+=1)s[t+r]^=M.gexp(M.glog(l.getAt(t))+M.glog(n.getAt(r)));return K(s,0)},l.mod=function(n){if(l.getLength()-n.getLength()<0)return l;for(var s=M.glog(l.getAt(0))-M.glog(n.getAt(0)),t=new Array(l.getLength()),r=0;r<l.getLength();r+=1)t[r]=l.getAt(r);for(var r=0;r<n.getLength();r+=1)t[r]^=M.gexp(M.glog(n.getAt(r))+s);return K(t,0).mod(n)},l}var Y=(function(){var x=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],w=function(n,s){var t={};return t.totalCount=n,t.dataCount=s,t},g={},l=function(n,s){switch(s){case O.L:return x[(n-1)*4+0];case O.M:return x[(n-1)*4+1];case O.Q:return x[(n-1)*4+2];case O.H:return x[(n-1)*4+3];default:return}};return g.getRSBlocks=function(n,s){var t=l(n,s);if(typeof t>"u")throw"bad rs block @ typeNumber:"+n+"/errorCorrectionLevel:"+s;for(var r=t.length/3,h=[],i=0;i<r;i+=1)for(var v=t[i*3+0],_=t[i*3+1],B=t[i*3+2],y=0;y<v;y+=1)h.push(w(_,B));return h},g})(),G=function(){var x=[],w=0,g={};return g.getBuffer=function(){return x},g.getAt=function(l){var n=Math.floor(l/8);return(x[n]>>>7-l%8&1)==1},g.put=function(l,n){for(var s=0;s<n;s+=1)g.putBit((l>>>n-s-1&1)==1)},g.getLengthInBits=function(){return w},g.putBit=function(l){var n=Math.floor(w/8);x.length<=n&&x.push(0),l&&(x[n]|=128>>>w%8),w+=1},g},$=function(x){var w=D.MODE_NUMBER,g=x,l={};l.getMode=function(){return w},l.getLength=function(t){return g.length},l.write=function(t){for(var r=g,h=0;h+2<r.length;)t.put(n(r.substring(h,h+3)),10),h+=3;h<r.length&&(r.length-h==1?t.put(n(r.substring(h,h+1)),4):r.length-h==2&&t.put(n(r.substring(h,h+2)),7))};var n=function(t){for(var r=0,h=0;h<t.length;h+=1)r=r*10+s(t.charAt(h));return r},s=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-48;throw"illegal char :"+t};return l},W=function(x){var w=D.MODE_ALPHA_NUM,g=x,l={};l.getMode=function(){return w},l.getLength=function(s){return g.length},l.write=function(s){for(var t=g,r=0;r+1<t.length;)s.put(n(t.charAt(r))*45+n(t.charAt(r+1)),11),r+=2;r<t.length&&s.put(n(t.charAt(r)),6)};var n=function(s){if("0"<=s&&s<="9")return s.charCodeAt(0)-48;if("A"<=s&&s<="Z")return s.charCodeAt(0)-65+10;switch(s){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+s}};return l},V=function(x){var w=D.MODE_8BIT_BYTE,g=x,l=P.stringToBytes(x),n={};return n.getMode=function(){return w},n.getLength=function(s){return l.length},n.write=function(s){for(var t=0;t<l.length;t+=1)s.put(l[t],8)},n},q=function(x){var w=D.MODE_KANJI,g=x,l=P.stringToBytesFuncs.SJIS;if(!l)throw"sjis not supported.";(function(t,r){var h=l(t);if(h.length!=2||(h[0]<<8|h[1])!=r)throw"sjis not supported."})("\u53CB",38726);var n=l(x),s={};return s.getMode=function(){return w},s.getLength=function(t){return~~(n.length/2)},s.write=function(t){for(var r=n,h=0;h+1<r.length;){var i=(255&r[h])<<8|255&r[h+1];if(33088<=i&&i<=40956)i-=33088;else if(57408<=i&&i<=60351)i-=49472;else throw"illegal char at "+(h+1)+"/"+i;i=(i>>>8&255)*192+(i&255),t.put(i,13),h+=2}if(h<r.length)throw"illegal char at "+(h+1)},s},j=function(){var x=[],w={};return w.writeByte=function(g){x.push(g&255)},w.writeShort=function(g){w.writeByte(g),w.writeByte(g>>>8)},w.writeBytes=function(g,l,n){l=l||0,n=n||g.length;for(var s=0;s<n;s+=1)w.writeByte(g[s+l])},w.writeString=function(g){for(var l=0;l<g.length;l+=1)w.writeByte(g.charCodeAt(l))},w.toByteArray=function(){return x},w.toString=function(){var g="";g+="[";for(var l=0;l<x.length;l+=1)l>0&&(g+=","),g+=x[l];return g+="]",g},w},z=function(){var x=0,w=0,g=0,l="",n={},s=function(r){l+=String.fromCharCode(t(r&63))},t=function(r){if(!(r<0)){if(r<26)return 65+r;if(r<52)return 97+(r-26);if(r<62)return 48+(r-52);if(r==62)return 43;if(r==63)return 47}throw"n:"+r};return n.writeByte=function(r){for(x=x<<8|r&255,w+=8,g+=1;w>=6;)s(x>>>w-6),w-=6},n.flush=function(){if(w>0&&(s(x<<6-w),x=0,w=0),g%3!=0)for(var r=3-g%3,h=0;h<r;h+=1)l+="="},n.toString=function(){return l},n},rr=function(x){var w=x,g=0,l=0,n=0,s={};s.read=function(){for(;n<8;){if(g>=w.length){if(n==0)return-1;throw"unexpected end of file./"+n}var r=w.charAt(g);if(g+=1,r=="=")return n=0,-1;if(r.match(/^\s$/))continue;l=l<<6|t(r.charCodeAt(0)),n+=6}var h=l>>>n-8&255;return n-=8,h};var t=function(r){if(65<=r&&r<=90)return r-65;if(97<=r&&r<=122)return r-97+26;if(48<=r&&r<=57)return r-48+52;if(r==43)return 62;if(r==47)return 63;throw"c:"+r};return s},tr=function(x,w){var g=x,l=w,n=new Array(x*w),s={};s.setPixel=function(i,v,_){n[v*g+i]=_},s.write=function(i){i.writeString("GIF87a"),i.writeShort(g),i.writeShort(l),i.writeByte(128),i.writeByte(0),i.writeByte(0),i.writeByte(0),i.writeByte(0),i.writeByte(0),i.writeByte(255),i.writeByte(255),i.writeByte(255),i.writeString(","),i.writeShort(0),i.writeShort(0),i.writeShort(g),i.writeShort(l),i.writeByte(0);var v=2,_=r(v);i.writeByte(v);for(var B=0;_.length-B>255;)i.writeByte(255),i.writeBytes(_,B,255),B+=255;i.writeByte(_.length-B),i.writeBytes(_,B,_.length-B),i.writeByte(0),i.writeString(";")};var t=function(i){var v=i,_=0,B=0,y={};return y.write=function(T,E){if(T>>>E)throw"length over";for(;_+E>=8;)v.writeByte(255&(T<<_|B)),E-=8-_,T>>>=8-_,B=0,_=0;B=T<<_|B,_=_+E},y.flush=function(){_>0&&v.writeByte(B)},y},r=function(i){for(var v=1<<i,_=(1<<i)+1,B=i+1,y=h(),T=0;T<v;T+=1)y.add(String.fromCharCode(T));y.add(String.fromCharCode(v)),y.add(String.fromCharCode(_));var E=j(),N=t(E);N.write(v,B);var m=0,U=String.fromCharCode(n[m]);for(m+=1;m<n.length;){var H=String.fromCharCode(n[m]);m+=1,y.contains(U+H)?U=U+H:(N.write(y.indexOf(U),B),y.size()<4095&&(y.size()==1<<B&&(B+=1),y.add(U+H)),U=H)}return N.write(y.indexOf(U),B),N.write(_,B),N.flush(),E.toByteArray()},h=function(){var i={},v=0,_={};return _.add=function(B){if(_.contains(B))throw"dup key:"+B;i[B]=v,v+=1},_.size=function(){return v},_.indexOf=function(B){return i[B]},_.contains=function(B){return typeof i[B]<"u"},_};return s},er=function(x,w,g){for(var l=tr(x,w),n=0;n<w;n+=1)for(var s=0;s<x;s+=1)l.setPixel(s,n,g(s,n));var t=j();l.write(t);for(var r=z(),h=t.toByteArray(),i=0;i<h.length;i+=1)r.writeByte(h[i]);return r.flush(),"data:image/gif;base64,"+r};return P})();(function(){qrcode.stringToBytesFuncs["UTF-8"]=function(P){function D(O){for(var L=[],k=0;k<O.length;k++){var M=O.charCodeAt(k);M<128?L.push(M):M<2048?L.push(192|M>>6,128|M&63):M<55296||M>=57344?L.push(224|M>>12,128|M>>6&63,128|M&63):(k++,M=65536+((M&1023)<<10|O.charCodeAt(k)&1023),L.push(240|M>>18,128|M>>12&63,128|M>>6&63,128|M&63))}return L}return D(P)}})(),(function(P){typeof define=="function"&&define.amd?define([],P):typeof exports=="object"&&(module.exports=P())})(function(){return qrcode});
+</script>
+<script>
 {
+  const g = (inner, w = 2) => `<g fill="none" stroke="C" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${inner}</g>`;
   const icons = {
-    schere: '<g fill="none" stroke="C" stroke-width="2.4" stroke-linecap="round"><circle cx="7" cy="18" r="3.4"/><circle cx="17" cy="18" r="3.4"/><path d="M8.8 15.1 16.5 3M15.2 15.1 7.5 3"/></g>',
-    kaffee: '<g fill="none" stroke="C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.5h1.5a2.7 2.7 0 0 1 0 5.4H16M8 3v2.5M12 3v2.5"/></g>',
+    schere: g('<circle cx="7" cy="18" r="3.4"/><circle cx="17" cy="18" r="3.4"/><path d="M8.8 15.1 16.5 3M15.2 15.1 7.5 3"/>', 2.4),
+    rasierer: g('<path d="M8 9h8v9.500a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3zM7 9V5h10v4M7 5V2.800M10.300 5V2.800M13.700 5V2.800M17 5V2.800M12 12.500v3"/>'),
+    bart: '<path fill="C" d="M12 9.200C10.700 7 7.400 6.700 6 9c-.9 1.500-2.300 2.200-4.200 1.700.5 4.400 7.400 6.600 10.200 2.600 2.800 4 9.700 1.800 10.200-2.600-1.900.5-3.300-.2-4.200-1.700-1.400-2.300-4.700-2-6 .2z"/>',
+    kamm: g('<path d="M3 6.500h18v4H3zM4.500 10.500V18M7.500 10.500V18M10.500 10.500V18M13.500 10.500V18M16.500 10.500V18M19.500 10.500V18"/>'),
+    foehn: g('<path d="M9 4h9l3-1v9l-3-1H9a3.500 3.500 0 0 1 0-7zM8 11l1.500 8.500h4L12.500 11"/><circle cx="9" cy="7.500" r=".6"/>'),
+    stange: g('<path d="M8 6h8v12H8zM7 6V4.500A1.500 1.500 0 0 1 8.500 3h7A1.500 1.500 0 0 1 17 4.500V6M7 18v1.500A1.500 1.500 0 0 0 8.500 21h7a1.500 1.500 0 0 0 1.500-1.500V18M8 11.500 16 7M8 16.500 16 12"/>'),
+    kaffee: g('<path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.5h1.5a2.7 2.7 0 0 1 0 5.4H16M8 3v2.5M12 3v2.5"/>', 2.4),
+    becher: g('<path d="M6.500 8.500h11L16 21.500H8zM5.500 8.500h13M7.500 8.500 8.500 4h7l1 4.500M7.300 13.500h9.400"/>'),
+    bohne: g('<ellipse cx="12" cy="12" rx="6.500" ry="9" transform="rotate(35 12 12)"/><path d="M16.500 5.300c-1.500 3.500-7 4.200-8.200 7.200-.8 2-.6 4-1 6"/>'),
+    croissant: g('<path d="M2.500 16.500C3 9.500 7 5.500 12 5.500s9 4 9.500 11c-2 1.300-4.300.6-5.200-1.500-.9-1.700-2.300-2.700-4.300-2.700S8.600 13.300 7.700 15c-.9 2.100-3.200 2.800-5.200 1.500zM9.700 5.900l.3 6.600M14.300 5.900l-.3 6.600M5 9.800l3.200 4.400M19 9.800l-3.200 4.400"/>'),
+    kuchen: g('<path d="M3 12 19 5.500a2 2 0 0 1 2 2V12zM3 12v7h18v-7M3 15.500h18"/><circle cx="12.500" cy="4.500" r="1.600"/>'),
     stern: '<path fill="C" d="m12 2.6 2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/>',
+    lack: g('<path d="M9.500 9.500 10 2.500h4l.5 7zM8.500 9.500h7l2 3v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7zM6.500 15.500h11"/>'),
+    lippen: g('<path d="M9 12V6.500l5-3.500q1 0 1 1v8M7.500 12h9v3.500h-9zM6.500 15.500h11V21.500h-11z"/>'),
+    auge: g('<path d="M2.500 9c3 5 6 7 9.500 7s6.500-2 9.500-7M12 16v4M7.500 14.800 5.800 18.300M16.500 14.800l1.700 3.500M4.300 11.700 2 14M19.700 11.700 22 14"/>', 2.2),
+    blume: g('<circle cx="12" cy="12" r="2.500"/><path d="M12 9.500c-3-2.500-2.500-7 0-7s3 4.500 0 7zM12 14.500c3 2.500 2.500 7 0 7s-3-4.500 0-7zM9.500 12c-2.500 3-7 2.500-7 0s4.500-3 7 0zM14.500 12c2.500-3 7-2.500 7 0s-4.500 3-7 0z"/>'),
+    spiegel: g('<circle cx="12" cy="8.500" r="6.500"/><path d="M12 15v6.500M9 9.500 13 5.500"/>', 2.2),
     auto: '<path d="M3 16.5v-3.700l2.300-1 2-4.600A2 2 0 0 1 9.100 6h5.800a2 2 0 0 1 1.800 1.200l2 4.600 2.300 1v3.700z" fill="none" stroke="C" stroke-width="2.200" stroke-linejoin="round"/><path d="M6 11.500h12" stroke="C" stroke-width="2"/><circle cx="7.300" cy="17" r="2.300" fill="C"/><circle cx="16.700" cy="17" r="2.300" fill="C"/>',
-    essen: '<g fill="none" stroke="C" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M17 21v-7h-3V8c0-3 1.500-5 3-5z"/></g>',
+    tropfen: '<path fill="C" d="M12 2c4 5 7 8.300 7 12.200A7 7 0 0 1 5 14.200C5 10.300 8 7 12 2z"/>',
+    schaum: g('<circle cx="8.500" cy="14.500" r="5.500"/><circle cx="17.500" cy="8" r="3.500"/><circle cx="18" cy="18" r="2"/><path d="M5.800 13.500a3 3 0 0 1 2.200-2"/>'),
+    felge: g('<circle cx="12" cy="12" r="9.300"/><circle cx="12" cy="12" r="2"/><path d="M12 10V5M13.900 11.400l4.700-1.600M13.200 13.600l2.900 4M10.800 13.600l-2.900 4M10.100 11.400 5.400 9.800"/>'),
+    glanz: '<path fill="C" d="M10 4c.9 5 2.500 6.600 7.500 7.500-5 .9-6.600 2.500-7.500 7.500-.9-5-2.500-6.600-7.500-7.500 5-.9 6.600-2.500 7.500-7.500zM18.500 2c.4 2.300 1.200 3.100 3.500 3.500-2.300.4-3.100 1.200-3.500 3.500-.4-2.300-1.200-3.100-3.500-3.500 2.300-.4 3.100-1.200 3.500-3.500zM18.500 15c.4 2.300 1.200 3.100 3.500 3.500-2.300.4-3.100 1.200-3.500 3.500-.4-2.300-1.200-3.100-3.500-3.500 2.300-.4 3.100-1.200 3.500-3.500z"/>',
+    essen: g('<path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M17 21v-7h-3V8c0-3 1.500-5 3-5z"/>', 2.2),
+    doener: g('<path d="M12 1.500v2M12 20.500v2M6 5.500a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2l-3 13a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2zM6.700 8.500c3 1.500 7.500 1.500 10.600 0M7.700 12.800c2.600 1.200 6 1.200 8.600 0"/>'),
+    burger: g('<path d="M3.500 10C3.500 6 7 4 12 4s8.500 2 8.500 6zM3 13.500c1.500 1.300 3 1.300 4.500 0s3-1.300 4.500 0 3 1.300 4.500 0 3-1.300 4.500 0M4 17h16v.5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/>'),
+    pommes: g('<path d="M4.500 10.500h15L17.500 21.500h-11zM7 10.500V4.500h3v6M10 10.500v-8h3.500v8M13.500 10.500V4.500h3v6"/>'),
+    pizza: g('<path d="M3 6.500C8.500 3 15.500 3 21 6.500L12 21.500zM4.800 9.500C9.300 7 14.700 7 19.200 9.500"/><circle cx="10" cy="12.300" r=".8"/><circle cx="13.800" cy="13.500" r=".8"/>'),
+    trinken: g('<path d="M6 8h12l-1.500 13.500h-9zM12 8l1.500-6H17M6.500 12.500h11"/>'),
     haken: '<path fill="none" stroke="C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="m5 12.8 4.6 4.7L19 7"/>'
   };
   const icon = (name, color) => (icons[name] || icons.haken).replaceAll('C"', color + '"');
-  const stampsSvg = ({ stamps, goal, symbol, color }) => {
-    const cols = goal <= 5 ? goal : Math.ceil(goal / 2), rows = goal <= 5 ? 1 : 2;
+  let nr = 0;
+  const stampsSvg = ({ stamps, goal, symbol, color, logo, banner }) => {
+    const cols = goal <= 5 ? goal : Math.ceil(goal / 2), rows = goal <= 5 ? 1 : 2, id = "sl" + nr++;
     const r = Math.min(24, (335 / cols - 10) / 2, rows === 1 ? 32 : 24);
     const gap = Math.min(18, (335 - cols * 2 * r) / Math.max(1, cols - 1));
-    let out = "";
+    let out = banner ? `<image href="${banner}" width="375" height="144" preserveAspectRatio="xMidYMid slice"/><path fill="#000" fill-opacity=".38" d="M0 0h375v144H0z"/>` : "";
+    if (symbol === "logo" && logo) out += `<clipPath id="${id}"><circle cx="12" cy="12" r="19"/></clipPath>`;
     for (let i = 0; i < goal; i++) {
       const row = Math.floor(i / cols), inRow = row === rows - 1 ? goal - cols * row : cols;
       const width = inRow * 2 * r + (inRow - 1) * gap;
@@ -329,12 +388,200 @@ if (!window.stammkarteGeprueft) {
       const cy = rows === 1 ? 72 : 72 + (row ? 1 : -1) * (r + 6);
       const on = i < stamps, s = r * 1.15 / 24;
       out += `<circle cx="${cx}" cy="${cy}" r="${r - 1}" fill="#fff" fill-opacity="${on ? 1 : 0.13}" stroke="#fff" stroke-opacity="${on ? 1 : 0.55}" stroke-width="1.5"/>`;
-      if (on) out += `<g transform="translate(${cx - 12 * s} ${cy - 12 * s}) scale(${s})">${icon(symbol, color)}</g>`;
+      if (on) out += `<g transform="translate(${cx - 12 * s} ${cy - 12 * s}) scale(${s})">${symbol === "logo" && logo ? `<image href="${logo}" x="-4" y="-4" width="32" height="32" clip-path="url(#${id})"/>` : icon(symbol, color)}</g>`;
     }
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 375 144" width="375" height="144">${out}</svg>`;
   };
   globalThis.Stamps = { stampsSvg, icon, names: Object.keys(icons) };
 }
+</script>
+<script>
+globalThis.Sprachen = {
+  en: {
+    "Heute": "Today",
+    "Morgen": "Tomorrow",
+    "heute": "today",
+    "morgen": "tomorrow",
+    "jetzt": "now",
+    "vorhin": "earlier",
+    "In der Nähe": "Nearby",
+    "Stempel": "Stamps",
+    "Abo": "Plan",
+    "Aktiv": "Active",
+    "Karte von": "Card holder",
+    "{0} gesammelt": "{0} collected",
+    "Jetzt einlösen": "Redeem now",
+    "Deine Prämie": "Your reward",
+    "Nächster Termin": "Next appointment",
+    "Angebot bis {0}": "Offer until {0}",
+    "Gültig bis {0}.": "Valid until {0}.",
+    "{0} in diesem Monat": "{0} this month",
+    "Läuft bis {0}": "Runs until {0}",
+    "Endet am {0}": "Ends on {0}",
+    "Besuch": "visit",
+    "Besuche": "visits",
+    "Wäsche": "wash",
+    "Wäschen": "washes",
+    "Zurück zur Karte": "Back to card",
+    "Zur Karte": "Go to card",
+    "Abbrechen": "Cancel",
+    "{0} im Monat": "{0} per month",
+    "im Monat": "per month",
+    "Preis": "Price",
+    "Endet am": "Ends on",
+    "Verlängert sich am": "Renews on",
+    "Doch behalten": "Keep plan",
+    "Abo kündigen": "Cancel plan",
+    "Gilt einmal am Tag": "Valid once a day",
+    "Jederzeit zum Monatsende kündbar": "Cancel any time, ends with the month",
+    "Deine Stempel bleiben erhalten": "You keep your stamps",
+    "Zahlungspflichtig abschließen": "Subscribe and pay",
+    "In der Demo wird nichts abgebucht.": "Nothing is charged in this demo.",
+    "Termin buchen": "Book appointment",
+    "Termin verschieben": "Move appointment",
+    "Bisher: {0}, {1}": "Currently: {0}, {1}",
+    "Deine Termine": "Your appointments",
+    "Verschieben": "Move",
+    "Absagen": "Cancel",
+    "Was brauchst du?": "What do you need?",
+    "Bei wem?": "With whom?",
+    "Egal wer": "Anyone",
+    "Wann?": "When?",
+    "{0} bei {1}": "{0} with {1}",
+    "{0} Min": "{0} min",
+    "An diesem Tag ist dafür nichts mehr frei.": "Nothing is free for this on that day.",
+    "Gerade ist kein Termin möglich.": "No appointments available right now.",
+    "Uhrzeit wählen": "Choose a time",
+    "{0}, {1} buchen": "Book {0}, {1}",
+    "{0}, {1} nehmen": "Take {0}, {1}",
+    "Termin verschoben": "Appointment moved",
+    "Termin steht": "You are booked",
+    "Dein Termin: {0}, {1}, {2}": "Your appointment: {0}, {1}, {2}",
+    "Dein Termin fällt aus: {0}, {1}": "Your appointment is cancelled: {0}, {1}",
+    "Morgen, {0}: {1}. Bis dann!": "Tomorrow, {0}: {1}. See you then!",
+    "Freund einladen": "Invite a friend",
+    "Ihr bekommt beide 1 Stempel extra, sobald dein Freund das erste Mal da war.": "You both get 1 extra stamp once your friend has visited for the first time.",
+    "Dein Freund scannt den Code und hat die Karte.": "Your friend scans the code and gets the card.",
+    "Freund meldet sich an": "Friend signs up",
+    "In der Demo spielt dieser Knopf deinen Freund nach.": "In this demo the button plays your friend.",
+    "Deine Freunde": "Your friends",
+    "War da: 1 Stempel extra für euch beide": "Visited: 1 extra stamp for you both",
+    "Hat die Karte, war noch nicht da": "Has the card, not visited yet",
+    "{0} war da! Du bekommst 1 Stempel extra: {1}/{2}": "{0} came by! You get 1 extra stamp: {1}/{2}",
+    "Hol dir deine Stempelkarte": "Get your stamp card",
+    "{0}: {1} Stempel, dann {2}.": "{0}: {1} stamps, then {2}.",
+    "Dein Name": "Your name",
+    "Geburtstag": "Birthday",
+    "freiwillig, ohne Jahr": "optional, no year",
+    "Tag": "Day",
+    "Monat": "Month",
+    "{0} darf mir Angebote und Erinnerungen über die Karte schicken. Das kann ich jederzeit abstellen.": "{0} may send me offers and reminders through the card. I can turn this off at any time.",
+    "Zu Apple Wallet hinzufügen": "Add to Apple Wallet",
+    "Zu Google Wallet hinzufügen": "Add to Google Wallet",
+    "Vorführung: Die Karte öffnet sich hier im Browser, noch nicht im echten Wallet.": "Demo: the card opens here in the browser, not in the real wallet yet.",
+    "Dein Stempelstand: {0}/{1}": "Your stamps: {0}/{1}",
+    "Karte voll! Deine Prämie: {0}": "Card full! Your reward: {0}",
+    "Prämie eingelöst: {0}": "Reward redeemed: {0}",
+    "{0}: gute Fahrt! {1} in diesem Monat.": "{0}: drive safely! {1} this month.",
+    "{0}: viel Spaß! {1} in diesem Monat.": "{0}: enjoy! {1} this month.",
+    "{0} ist beendet. Du sammelst wieder Stempel.": "{0} has ended. You are collecting stamps again.",
+    "Karte öffnen": "Open card",
+    "Sperrbildschirm": "Lock screen",
+    "Termine": "Appointments"
+  },
+  tr: {
+    "Heute": "Bugün",
+    "Morgen": "Yarın",
+    "heute": "bugün",
+    "morgen": "yarın",
+    "jetzt": "şimdi",
+    "vorhin": "az önce",
+    "In der Nähe": "Yakında",
+    "Stempel": "Damga",
+    "Abo": "Abonelik",
+    "Aktiv": "Aktif",
+    "Karte von": "Kart sahibi",
+    "{0} gesammelt": "{0} toplandı",
+    "Jetzt einlösen": "Şimdi kullan",
+    "Deine Prämie": "Ödülün",
+    "Nächster Termin": "Sonraki randevu",
+    "Angebot bis {0}": "Kampanya, son gün: {0}",
+    "Gültig bis {0}.": "Son gün: {0}.",
+    "{0} in diesem Monat": "Bu ay {0}",
+    "Läuft bis {0}": "Bitiş: {0}",
+    "Endet am {0}": "Bitiş: {0}",
+    "Besuch": "ziyaret",
+    "Besuche": "ziyaret",
+    "Wäsche": "yıkama",
+    "Wäschen": "yıkama",
+    "Zurück zur Karte": "Karta dön",
+    "Zur Karte": "Karta git",
+    "Abbrechen": "Vazgeç",
+    "{0} im Monat": "Ayda {0}",
+    "im Monat": "aylık",
+    "Preis": "Fiyat",
+    "Endet am": "Bitiş",
+    "Verlängert sich am": "Yenilenme",
+    "Doch behalten": "Devam ettir",
+    "Abo kündigen": "Aboneliği iptal et",
+    "Gilt einmal am Tag": "Günde bir kez geçerli",
+    "Jederzeit zum Monatsende kündbar": "Ay sonuna kadar istediğin zaman iptal",
+    "Deine Stempel bleiben erhalten": "Damgaların kalır",
+    "Zahlungspflichtig abschließen": "Ücretli olarak başlat",
+    "In der Demo wird nichts abgebucht.": "Demoda ücret alınmaz.",
+    "Termin buchen": "Randevu al",
+    "Termin verschieben": "Randevuyu değiştir",
+    "Bisher: {0}, {1}": "Şu an: {0}, {1}",
+    "Deine Termine": "Randevuların",
+    "Verschieben": "Değiştir",
+    "Absagen": "İptal et",
+    "Was brauchst du?": "Ne istersin?",
+    "Bei wem?": "Kimden?",
+    "Egal wer": "Fark etmez",
+    "Wann?": "Ne zaman?",
+    "{0} bei {1}": "{0}, {1}",
+    "{0} Min": "{0} dk",
+    "An diesem Tag ist dafür nichts mehr frei.": "Bu gün için boş saat kalmadı.",
+    "Gerade ist kein Termin möglich.": "Şu anda randevu alınamıyor.",
+    "Uhrzeit wählen": "Saat seç",
+    "{0}, {1} buchen": "{0}, {1} için randevu al",
+    "{0}, {1} nehmen": "{0}, {1} olarak değiştir",
+    "Termin verschoben": "Randevu değiştirildi",
+    "Termin steht": "Randevun hazır",
+    "Dein Termin: {0}, {1}, {2}": "Randevun: {0}, {1}, {2}",
+    "Dein Termin fällt aus: {0}, {1}": "Randevun iptal oldu: {0}, {1}",
+    "Morgen, {0}: {1}. Bis dann!": "Yarın, {0}: {1}. Görüşürüz!",
+    "Freund einladen": "Arkadaşını davet et",
+    "Ihr bekommt beide 1 Stempel extra, sobald dein Freund das erste Mal da war.": "Arkadaşın ilk kez geldiğinde ikiniz de 1 ekstra damga kazanırsınız.",
+    "Dein Freund scannt den Code und hat die Karte.": "Arkadaşın kodu okutur ve kartını alır.",
+    "Freund meldet sich an": "Arkadaş kaydoluyor",
+    "In der Demo spielt dieser Knopf deinen Freund nach.": "Demoda bu düğme arkadaşını canlandırır.",
+    "Deine Freunde": "Arkadaşların",
+    "War da: 1 Stempel extra für euch beide": "Geldi: ikinize de 1 ekstra damga",
+    "Hat die Karte, war noch nicht da": "Kartı var, henüz gelmedi",
+    "{0} war da! Du bekommst 1 Stempel extra: {1}/{2}": "{0} geldi! 1 ekstra damga kazandın: {1}/{2}",
+    "Hol dir deine Stempelkarte": "Damga kartını al",
+    "{0}: {1} Stempel, dann {2}.": "{0}: {1} damga topla, ödülün: {2}.",
+    "Dein Name": "Adın",
+    "Geburtstag": "Doğum günü",
+    "freiwillig, ohne Jahr": "isteğe bağlı, yıl olmadan",
+    "Tag": "Gün",
+    "Monat": "Ay",
+    "{0} darf mir Angebote und Erinnerungen über die Karte schicken. Das kann ich jederzeit abstellen.": "{0} bana kart üzerinden kampanya ve hatırlatma gönderebilir. Bunu istediğim zaman kapatabilirim.",
+    "Zu Apple Wallet hinzufügen": "Apple Cüzdan’a ekle",
+    "Zu Google Wallet hinzufügen": "Google Cüzdan’a ekle",
+    "Vorführung: Die Karte öffnet sich hier im Browser, noch nicht im echten Wallet.": "Demo: Kart şimdilik gerçek cüzdanda değil, burada tarayıcıda açılır.",
+    "Dein Stempelstand: {0}/{1}": "Damgaların: {0}/{1}",
+    "Karte voll! Deine Prämie: {0}": "Kartın doldu! Ödülün: {0}",
+    "Prämie eingelöst: {0}": "Ödül kullanıldı: {0}",
+    "{0}: gute Fahrt! {1} in diesem Monat.": "{0}: iyi yolculuklar! Bu ay {1}.",
+    "{0}: viel Spaß! {1} in diesem Monat.": "{0}: keyfini çıkar! Bu ay {1}.",
+    "{0} ist beendet. Du sammelst wieder Stempel.": "{0} sona erdi. Yeniden damga topluyorsun.",
+    "Karte öffnen": "Kartı aç",
+    "Sperrbildschirm": "Kilit ekranı",
+    "Termine": "Randevular"
+  }
+};
 </script>
 <script>
 {
@@ -385,6 +632,28 @@ if (!window.stammkarteGeprueft) {
         at += sv.min;
       }
     }));
+    const shopNow = { booking: p.booking, useStaff: p.useStaff, staff: p.staff, services, goal: p.goal }, used = {};
+    customers.forEach((c, i) => {
+      c.log = pastVisits({ shop: shopNow }, c, i);
+    });
+    const before = (c, d, sv, staff, miss) => {
+      const s0 = services.find((x2) => x2.name === sv) ?? services[0], o = p.hours[noon(d).getDay()][0], k = d + staff, at = used[k] ?? o + 60;
+      used[k] = at + Math.max(60, s0.min);
+      bookings.push({ id: "v" + bookings.length, d, t: at, len: s0.min, price: s0.price, staff, cid: c.id, name: c.name, service: s0.name, ...miss ? { miss: true } : {} });
+    };
+    if (p.booking) {
+      const back = [];
+      for (let i = 1; back.length < 5; i++) {
+        const d = addDays(dayKey(t), -i);
+        if (p.hours[noon(d).getDay()]) back.push(d);
+      }
+      customers.forEach((c) => {
+        const d = dayKey(c.last), e = c.log[c.log.length - 1];
+        if (back.includes(d) && e.sv) before(c, d, e.sv, e.st);
+      });
+      const soon = [...new Set(bookings.filter((b) => b.d > dayKey(t)).map((b) => b.cid))].map((id) => customers.find((c) => c.id === id)).filter((c) => !back.includes(dayKey(c.last)));
+      soon.slice(0, 2).forEach((c, i) => before(c, back[i ? 3 : 0], services[i].name, p.staff[i] ?? "", true));
+    }
     return upgrade({
       kind,
       seeded: dayKey(t),
@@ -418,14 +687,16 @@ if (!window.stammkarteGeprueft) {
       os: "iphone",
       nts: [],
       bk: { service: 0, staff: 0, day: 0, t: null },
-      join: { name: "", ok: false, d: "", m: "" }
+      join: { name: "", ok: false, d: "", m: "", lang: "de" }
     });
   }, shop2 = function() {
-    const v = $("#shop .view"), top = v && lastTab === S.tab ? v.scrollTop : 0, cs = $("#shop .chips")?.scrollLeft ?? 0;
+    const v = $("#shop .view"), top2 = v && lastTab === where() ? v.scrollTop : 0, cs = [...document.querySelectorAll("#shop .chips")].map((x) => x.scrollLeft);
     $("#shop").innerHTML = (APP ? `<div class="abar">${CHEF ? '<button class="zl" data-a="mhome">Meine Läden</button>' : ""}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? "<i></i>" : ""}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === "scan" ? "scan" : ""}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ""}>${ic(k)}${l}</button>`).join("")}</nav>${sheet()}`;
-    $("#shop .view").scrollTop = top;
-    if (lastTab === S.tab && $("#shop .chips")) $("#shop .chips").scrollLeft = cs;
-    lastTab = S.tab;
+    $("#shop .view").scrollTop = top2;
+    if (lastTab === where()) document.querySelectorAll("#shop .chips").forEach((x, i) => {
+      x.scrollLeft = cs[i] ?? 0;
+    });
+    lastTab = where();
     clock();
   }, kunde2 = function() {
     const c = me(), el = $("#kunde"), sy = el.querySelector(".bk,.wal")?.scrollTop ?? 0, cl = [...el.querySelectorAll(".chips")].map((x) => x.scrollLeft);
@@ -433,15 +704,22 @@ if (!window.stammkarteGeprueft) {
     el.style.setProperty("--card", S.shop.color);
     $("#shop").style.setProperty("--card", S.shop.color);
     if (S.phone === "book" && !S.shop.booking || S.phone === "abo" && !S.shop.abo.on && !aboOk(c) || S.phone === "invite" && !S.shop.invite) S.phone = "wallet";
-    if (S.phone === "lock") el.innerHTML = `<div class="lock">${APP ? "" : status}<div class="clock"><p>${today().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</p><b data-clock></b></div>
-    <div class="stack" aria-live="polite">${S.nts.slice(-4).map((n2, i, a) => `<button class="nt ${fresh && i === a.length - 1 ? "new" : ""}" ${n2.rev ? `data-a="review" data-v="${S.nts.indexOf(n2)}"` : 'data-a="phone" data-v="wallet"'}><span class="ic">${symb()}</span><span><b>${esc(S.shop.name)}<i>${esc(n2.when)}</i></b>${esc(n2.text)}</span></button>`).join("")}</div><div class="home"></div></div>`;
-    else el.innerHTML = (APP ? "" : status) + (S.phone === "wallet" ? `<div class="wal"><h2>Wallet</h2>${S.os === "iphone" ? '<div class="other" style="background:#3a3a42">Girokarte</div><div class="other" style="background:#0f7f74">Fitnessstudio</div>' : ""}${passV(c)}</div>` : S.phone === "book" ? bookV() : S.phone === "abo" ? aboV() : S.phone === "invite" ? inviteV() : joinV()) + '<div class="home" style="margin-top:8px"></div>';
+    const lang = el.lang = klang();
+    speak(() => {
+      if (S.phone === "lock") el.innerHTML = `<div class="lock">${APP ? "" : status}<div class="clock"><p>${today().toLocaleDateString(LOC[UL], { weekday: "long", day: "numeric", month: "long" })}</p><b data-clock></b></div>
+    <div class="stack" aria-live="polite">${S.nts.slice(-4).map((n2, i, a) => `<button class="nt ${fresh && i === a.length - 1 ? "new" : ""}" ${n2.rev ? `data-a="review" data-v="${S.nts.indexOf(n2)}"` : 'data-a="phone" data-v="wallet"'}><span class="ic">${symb()}</span><span><b>${esc(S.shop.name)}<i>${esc(L(n2.when))}</i></b>${esc(n2.text)}</span></button>`).join("")}</div><div class="home"></div></div>`;
+      else el.innerHTML = (APP ? "" : status) + (S.phone === "wallet" ? `<div class="wal"><h2>Wallet</h2>${S.os === "iphone" && !JOIN ? '<div class="other" style="background:#3a3a42">Girokarte</div><div class="other" style="background:#0f7f74">Fitnessstudio</div>' : ""}${passV(c)}</div>` : S.phone === "book" ? bookV() : S.phone === "abo" ? aboV() : S.phone === "invite" ? inviteV() : joinV()) + '<div class="home" style="margin-top:8px"></div>';
+    }, lang);
     const n = el.querySelector(".bk,.wal");
     if (n) n.scrollTop = sy;
     el.querySelectorAll(".chips").forEach((x, i) => {
       x.scrollLeft = cl[i] ?? 0;
     });
-    $("#acts").innerHTML = `${APP ? '<button class="on" data-a="side" data-v="shop">Zurück zur App</button>' : ""}<button data-a="near">Am Laden vorbeigehen</button><button data-a="phone" data-v="${S.phone === "lock" ? "wallet" : "lock"}">${S.phone === "lock" ? "Karte öffnen" : "Sperrbildschirm"}</button>${S.shop.booking ? '<button data-a="phone" data-v="book">Termine</button>' : ""}${S.shop.abo.on || aboOk(c) ? '<button data-a="phone" data-v="abo">Abo</button>' : ""}${S.shop.invite ? '<button data-a="phone" data-v="invite">Freund einladen</button>' : ""}<button data-a="phone" data-v="join">Neuer Kunde</button><button data-a="next">Nächster Tag</button><button data-a="os">${S.os === "iphone" ? "Android zeigen" : "iPhone zeigen"}</button>`;
+    const t = (x) => JOIN ? speak(() => L(x), lang) : x, next = { de: "en", en: "tr", tr: "de" }[lang];
+    const lock = `<button data-a="phone" data-v="${S.phone === "lock" ? "wallet" : "lock"}">${t(S.phone === "lock" ? "Karte öffnen" : "Sperrbildschirm")}</button>`;
+    const menu = `${S.shop.booking ? `<button data-a="phone" data-v="book">${t("Termine")}</button>` : ""}${S.shop.abo.on || aboOk(c) ? `<button data-a="phone" data-v="abo">${t("Abo")}</button>` : ""}${S.shop.invite ? `<button data-a="phone" data-v="invite">${t("Freund einladen")}</button>` : ""}`;
+    const lg = `<button data-a="lang" data-v="${next}">${JOIN ? LANGS[next] : "Sprache: " + LANGS[lang]}</button>`;
+    $("#acts").innerHTML = JOIN ? S.joined ? lock + menu + lg : "" : `${APP ? '<button class="on" data-a="side" data-v="shop">Zurück zur App</button>' : ""}<button data-a="near">Am Laden vorbeigehen</button>${lock}${menu}<button data-a="phone" data-v="join">Neuer Kunde</button>${lg}<button data-a="next">Nächster Tag</button><button data-a="os">${S.os === "iphone" ? "Android zeigen" : "iPhone zeigen"}</button>`;
     fresh = 0;
     clock();
   }, notify2 = function(text, when = "jetzt") {
@@ -482,6 +760,31 @@ if (!window.stammkarteGeprueft) {
     shop2();
     kunde2();
     save();
+  }, fromLink2 = function() {
+    document.body.dataset.side = "kunde";
+    document.body.setAttribute("data-join", "");
+    const s = load();
+    if (s?.link === JOIN) return s;
+    const [kind, name, color, goal, reward, symbol, bk] = JOIN.split("~").map((x) => {
+      try {
+        return decodeURIComponent(x);
+      } catch {
+        return "";
+      }
+    }), l = (navigator.language || "").slice(0, 2);
+    S = seed2(kind);
+    S.link = JOIN;
+    const o = S.shop;
+    o.name = (name || o.name).slice(0, 40);
+    if (/^[0-9a-f]{6}$/i.test(color)) o.color = "#" + color;
+    if (+goal >= 3 && +goal <= 12) o.goal = Math.round(+goal);
+    o.reward = (reward || o.reward).slice(0, 40);
+    if (Stamps.names.includes(symbol)) o.symbol = symbol;
+    o.booking = bk === "1";
+    S.phone = "join";
+    S.os = /android/i.test(navigator.userAgent) ? "android" : "iphone";
+    S.join.lang = LANGS[l] ? l : "de";
+    return S;
   }, start2 = function(old) {
     if (APP && /#neu$/.test(location.hash)) {
       try {
@@ -492,7 +795,8 @@ if (!window.stammkarteGeprueft) {
     }
     if (CHEF) M = mLoad();
     window.addEventListener("hashchange", () => location.reload());
-    S = old?.S?.seeded === dayKey(Date.now()) ? old.S : load() ?? (APP && !CHEF ? null : seed2("barber"));
+    S = JOIN ? fromLink2() : old?.S?.seeded === dayKey(Date.now()) ? old.S : load() ?? (APP && !CHEF ? null : seed2("barber"));
+    if (S && !JOIN) runPlan(now());
     document.addEventListener("click", (e) => {
       const t = e.target.closest("[data-a]");
       if (!t || t.disabled || t.hasAttribute("data-self") && e.target !== t) return;
@@ -501,7 +805,7 @@ if (!window.stammkarteGeprueft) {
       const host = t.closest(".phone")?.id;
       all2();
       (S?.sheet && host === "shop" && ($("#shop .sheet " + sel) || $("#shop .sheet button")) || $((host ? "#" + host + " " : "") + sel))?.focus({ preventScroll: true });
-      if (msg) toast2(msg);
+      if (msg && !JOIN) toast2(msg);
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && e.target.id === "bn") $("#bsave").click();
@@ -510,8 +814,28 @@ if (!window.stammkarteGeprueft) {
         all2();
       }
     });
+    document.addEventListener("change", (e) => {
+      const k = e.target.dataset.up, f = e.target.files?.[0];
+      if (!k || !f) return;
+      shrink(f, ...k === "logo" ? [256, 256, false] : [750, 288, true]).then((d) => {
+        const first = k === "logo" && !S.shop.logo;
+        S.shop[k] = d;
+        if (first) S.shop.symbol = "logo";
+        all2();
+        toast2(k === "logo" ? "Logo ist auf der Karte" : "Titelbild ist auf der Karte");
+      }, () => toast2("Dieses Bild geht nicht. Nimm bitte ein JPG oder PNG."));
+    });
     document.addEventListener("input", (e) => {
       const t = e.target;
+      if (t.dataset.up) return;
+      if (t.dataset.comp) {
+        const c = S.comp, k = t.dataset.comp;
+        c[k] = k === "h" ? +t.value : t.value;
+        if (c.later && c.until && c.until < c.d) c.until = c.d;
+        all2();
+        $("#" + t.id)?.focus();
+        return;
+      }
       if (t.dataset.mf) {
         mf[t.dataset.mf] = t.value;
         $("#mgo").disabled = !mOk();
@@ -544,7 +868,9 @@ if (!window.stammkarteGeprueft) {
       } else if (t.id === "draft") {
         S.draft = t.value;
         $("#cnt").textContent = S.draft.length + "/160";
-        $("#send").disabled = !(S.draft.trim() && reach().length);
+        $("#send").disabled = !canSend();
+        $("#hint").textContent = sendHint();
+        $("#hint").hidden = !sendHint();
       } else if (t.id === "jn") {
         S.join.name = t.value;
         const ok = !!t.value.trim();
@@ -596,14 +922,33 @@ if (!window.stammkarteGeprueft) {
     window.claude?.hot?.snapshot?.(() => ({ S }));
     sideBtns();
     all2();
-    setInterval(clock, 15e3);
+    setInterval(() => {
+      clock();
+      if (S && !JOIN && !mv.open && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && S.plan.some((p) => p.at <= now())) {
+        runPlan(now());
+        all2();
+      }
+    }, 15e3);
   };
-  var seed = seed2, shop = shop2, kunde = kunde2, notify = notify2, toast = toast2, all = all2, start = start2;
+  var seed = seed2, shop = shop2, kunde = kunde2, notify = notify2, toast = toast2, all = all2, fromLink = fromLink2, start = start2;
   const QR = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h25v25H0z"/><path stroke="#000000" d="M0 0.5h7m2 0h1m1 0h5m2 0h7M0 1.5h1m5 0h1m5 0h5m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h4m1 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h2m4 0h2m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h2m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m2 0h1m6 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m2 0h2m1 0h1m1 0h1M0 8.5h1m1 0h5m3 0h2m6 0h5M2 9.5h2m4 0h4m1 0h3m3 0h1m1 0h1M0 10.5h1m1 0h1m1 0h1m1 0h2m1 0h2m2 0h6m4 0h2M0 11.5h1m1 0h2m3 0h1m3 0h1m1 0h1m2 0h4m4 0h1M0 12.5h2m3 0h2m2 0h1m1 0h2m1 0h1m3 0h7M0 13.5h1m1 0h1m5 0h2m6 0h1m2 0h1m2 0h2M0 14.5h1m1 0h1m1 0h3m3 0h3m2 0h2m1 0h1m1 0h1m2 0h2M0 15.5h1m2 0h1m4 0h1m1 0h2m2 0h3m1 0h1m4 0h1M0 16.5h1m2 0h2m1 0h4m1 0h1m4 0h7m1 0h1M8 17.5h1m1 0h1m1 0h5m3 0h1m1 0h3M0 18.5h7m3 0h1m2 0h2m1 0h1m1 0h1m1 0h1m2 0h2M0 19.5h1m5 0h1m1 0h1m3 0h2m2 0h1m3 0h1m2 0h1M0 20.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h10M0 21.5h1m1 0h3m1 0h1m1 0h3m6 0h6m1 0h1M0 22.5h1m1 0h3m1 0h1m1 0h5m5 0h2m2 0h1m1 0h1M0 23.5h1m5 0h1m4 0h1m2 0h6m4 0h1M0 24.5h7m1 0h4m6 0h1m2 0h4"/></svg>`;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const DAY = 864e5, APP = document.body.hasAttribute("data-app"), CHEF = APP && location.hash === "#chef";
-  const KEY = CHEF ? "stammkarte-chef-1" : APP ? "stammkarte-laden-1" : "stammkarte-demo-2";
+  const JOIN = APP && /^#karte=(barber|cafe|kosmetik|wasch|imbiss)~/.test(location.hash) ? location.hash.slice(7) : "";
+  const KEY = JOIN ? "stammkarte-karte-1" : CHEF ? "stammkarte-chef-1" : APP ? "stammkarte-laden-1" : "stammkarte-demo-2";
+  let UL = "de";
+  const LOC = { de: "de-DE", en: "en-GB", tr: "tr-TR" }, LANGS = { de: "Deutsch", en: "English", tr: "Türkçe" };
+  const L = (t, ...a) => (UL === "de" ? t : Sprachen[UL][t] ?? t).replace(/\{(\d)\}/g, (_, i) => a[i]);
+  const klang = () => (S.phone === "join" ? S.join.lang : me()?.lang) ?? "de";
+  const speak = (f, l = me()?.lang ?? "de") => {
+    UL = l;
+    try {
+      return f();
+    } finally {
+      UL = "de";
+    }
+  };
   const paths = {
     heute: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.5V6M16 2.5V6"/>',
     kunden: '<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.4 3.4 0 0 1 0 6.4M18.5 14.6c1.900.8 3 2.700 3 5.400"/>',
@@ -719,12 +1064,13 @@ if (!window.stammkarteGeprueft) {
     return dayKey(d);
   };
   const hm = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+  const uhr = (t) => UL === "de" ? hm(t) + " Uhr" : hm(t);
   const hShort = (t) => t % 60 ? hm(t) : String(t / 60);
   const euro = (n) => n.toLocaleString("de-DE", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";
   const minNow = () => today().getHours() * 60 + today().getMinutes();
   const mkDay = (key, hours) => {
-    const d = noon(key), i = Math.round((d - noon(dayKey(now()))) / DAY), h = hours[d.getDay()], short = d.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" });
-    return { key, i, open: h?.[0], close: h?.[1], name: i === 0 ? "Heute" : i === 1 ? "Morgen" : d.toLocaleDateString("de-DE", { weekday: "long" }), short: i === 0 ? "Heute" : i === 1 ? "Morgen" : short, long: d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) };
+    const d = noon(key), i = Math.round((d - noon(dayKey(now()))) / DAY), h = hours[d.getDay()], loc = LOC[UL], short = d.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "numeric" }), rel = i === 0 ? L("Heute") : i === 1 ? L("Morgen") : "";
+    return { key, i, open: h?.[0], close: h?.[1], name: rel || d.toLocaleDateString(loc, { weekday: "long" }), short: rel || short, long: d.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" }) };
   };
   const openDays = (n = 6, hours = S.shop.hours) => {
     const out = [], t0 = dayKey(now());
@@ -739,14 +1085,49 @@ if (!window.stammkarteGeprueft) {
     const d = mkDay(key, S.shop.hours);
     return d.i === 0 || d.i === 1 ? d.name : d.long;
   };
+  const STICK = { barber: ["schere", "rasierer", "bart", "kamm", "foehn", "stange"], cafe: ["kaffee", "becher", "bohne", "croissant", "kuchen"], kosmetik: ["stern", "lack", "lippen", "auge", "blume", "spiegel"], wasch: ["auto", "tropfen", "schaum", "felge", "glanz"], imbiss: ["essen", "doener", "burger", "pommes", "pizza", "trinken"] };
+  const STNAME = { logo: "Dein Logo", schere: "Schere", rasierer: "Rasierer", bart: "Bart", kamm: "Kamm", foehn: "Föhn", stange: "Barberstange", kaffee: "Tasse", becher: "Becher", bohne: "Kaffeebohne", croissant: "Croissant", kuchen: "Kuchen", stern: "Stern", lack: "Nagellack", lippen: "Lippenstift", auge: "Wimpern", blume: "Blume", spiegel: "Spiegel", auto: "Auto", tropfen: "Tropfen", schaum: "Schaum", felge: "Felge", glanz: "Glanz", essen: "Besteck", doener: "Döner", burger: "Burger", pommes: "Pommes", pizza: "Pizza", trinken: "Getränk", haken: "Haken" };
+  const OFFERS = { barber: ["20 % auf jeden Haarschnitt.", "Bart gratis zu jedem Haarschnitt."], cafe: ["Stück Kuchen zum Kaffee für 2 €.", "2 Kaffee zum Preis von einem."], kosmetik: ["20 % auf die Gesichtspflege.", "Maniküre für 29 € statt 35 €."], wasch: ["Glanzwäsche zum Preis der Basiswäsche.", "20 % auf die Innenreinigung."], imbiss: ["Getränk gratis zu jedem Essen.", "Heute und morgen: Döner für 5 €."] };
+  const vorlagen = () => {
+    const bk = S.shop.booking;
+    return {
+      Allgemein: S.shop.tpl,
+      Angebote: OFFERS[S.kind],
+      ...bk ? { "Freie Termine": ["Heute ist kurzfristig ein Termin frei. Wer mag?", "Morgen sind noch Zeiten frei. Such dir eine aus.", "Diese Woche haben wir länger offen für dich."] } : {},
+      Feiertage: [...bk ? ["Vor den Feiertagen wird es voll. Sichere dir jetzt deinen Termin."] : [], "Frohe Weihnachten und danke für deine Treue!", "Guten Rutsch! Ab dem __ sind wir wieder für dich da.", "Frohe Ostern wünscht dir dein Team.", "Wir wünschen dir ein schönes Zuckerfest!"],
+      Urlaub: ["Wir machen Urlaub vom __ bis zum __. Danach sind wir wieder für dich da.", "Am __ haben wir geschlossen.", "Wir sind zurück aus dem Urlaub. Komm vorbei!"],
+      Neues: ["Wir haben jetzt länger offen: bis __ Uhr.", "Neu im Team: __. Schau vorbei!", "Wir haben renoviert. Komm gucken!"]
+    };
+  };
   const AVG = { barber: 30, cafe: 7, kosmetik: 55, wasch: 14, imbiss: 11 };
   const REVIEW = "Wie war es bei uns? Über eine ehrliche Bewertung bei Google freuen wir uns.";
+  const pastVisits = (s, c, i) => {
+    if (!c.last) return [];
+    if (c.id[0] !== "k") return [{ at: c.last, k: "s" }];
+    const sv = s.shop.services, st = s.shop.useStaff ? s.shop.staff : [], n = Math.max(1, c.rewards * s.shop.goal + c.stamps), log = [];
+    for (let j = 0; j < Math.min(n, 24); j++) {
+      const at = c.last - Math.round(j * c.cycle + (j ? (i + j * 5) % 3 : 0)) * DAY;
+      log.unshift({ at, k: "s", ...s.shop.booking ? { sv: sv[(j % 4 === 3 ? i + 1 : i) % sv.length].name, st: st[(j % 5 === 4 ? i + 1 : i) % st.length] ?? "" } : {} });
+      if (c.rewards && j === c.stamps) log.splice(1, 0, { at, k: "p" });
+    }
+    return log;
+  };
   const upgrade = (s) => {
     s.shop.avg ??= AVG[s.kind];
     s.shop.invite ??= true;
     s.shop.reviewUrl ??= "";
     s.shop.auto.review ??= { on: true, text: REVIEW };
     s.rev ??= { asked: 0, taps: 0 };
+    s.shop.logo ??= "";
+    s.shop.banner ??= "";
+    s.plan ??= [];
+    s.offer ??= null;
+    s.tg ??= "Allgemein";
+    s.comp ??= { later: false, d: "", h: 600, until: "" };
+    s.join.lang ??= "de";
+    s.customers.forEach((c, i) => {
+      c.log ??= pastVisits(s, c, i);
+    });
     return s;
   };
   const load = () => {
@@ -773,12 +1154,15 @@ if (!window.stammkarteGeprueft) {
     const d = daysOff(c);
     return d === null ? "neu dabei" : d === 0 ? "heute da" : d === 1 ? "gestern da" : `vor ${d} Tagen da`;
   };
-  const target = () => S.to === "all" ? S.customers : S.to === "late" ? S.customers.filter(isLate) : S.customers.filter((c) => c.id === S.to);
+  const audience = (to) => to === "all" ? S.customers : to === "late" ? S.customers.filter(isLate) : S.customers.filter((c) => c.id === to);
+  const target = () => audience(S.to);
   const reach = () => target().filter((c) => c.consent);
   const people = (n) => n === 1 ? "1 Kunde" : n + " Kunden";
   const initials = (n) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
-  const stampSvg = (c) => Stamps.stampsSvg({ stamps: c.stamps, goal: S.shop.goal, symbol: S.shop.symbol, color: S.shop.color });
-  const symb = (color = "#fff") => `<svg viewBox="0 0 24 24" aria-hidden="true">${Stamps.icon(S.shop.symbol, color)}</svg>`;
+  const look = () => ({ symbol: S.shop.symbol, color: S.shop.color, logo: S.shop.logo, banner: S.shop.banner });
+  const stampSvg = (c) => Stamps.stampsSvg({ stamps: c.stamps, goal: S.shop.goal, ...look() });
+  const sticker = (n, color) => n === "logo" && S.shop.logo ? `<img class="lg" src="${S.shop.logo}" alt="">` : `<svg viewBox="0 0 24 24" aria-hidden="true">${Stamps.icon(n === "logo" ? B[S.kind].symbol : n, color)}</svg>`;
+  const symb = (color = "#fff") => sticker(S.shop.logo ? "logo" : S.shop.symbol, color);
   const aboOk = (c) => !!c.abo && c.abo.until >= dayKey(now());
   const aboToday = (c) => aboOk(c) && c.abo.day === dayKey(now());
   const nextMonth = (key) => {
@@ -788,9 +1172,9 @@ if (!window.stammkarteGeprueft) {
     d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
     return dayKey(d);
   };
-  const dateS = (key) => noon(key).toLocaleDateString("de-DE", { day: "numeric", month: "long" });
-  const units = (n) => `${n} ${n === 1 ? S.shop.unit : S.shop.units}`;
-  const cardV = (c) => aboOk(c) ? `<div class="abo">${symb()}<div><b>${esc(S.shop.abo.name)}</b>${units(c.abo.used)} in diesem Monat<br>${c.abo.stop ? "Endet am" : "Läuft bis"} ${dateS(c.abo.until)}</div></div>` : stampSvg(c);
+  const dateS = (key) => noon(key).toLocaleDateString(LOC[UL], { day: "numeric", month: "long" });
+  const units = (n) => `${n} ${L(n === 1 ? S.shop.unit : S.shop.units)}`;
+  const cardV = (c) => aboOk(c) ? `<div class="abo" ${S.shop.banner ? `style="background:linear-gradient(#0007,#0007),url(${S.shop.banner}) center/cover"` : ""}>${symb()}<div><b>${esc(S.shop.abo.name)}</b>${L("{0} in diesem Monat", units(c.abo.used))}<br>${L(c.abo.stop ? "Endet am {0}" : "Läuft bis {0}", dateS(c.abo.until))}</div></div>` : stampSvg(c);
   const crew = () => S.shop.useStaff && S.shop.staff.length ? S.shop.staff : [""];
   const dayBookings = (day) => S.bookings.filter((b) => b.d === day.key).sort((a, b) => a.t - b.t);
   const freeOf = (day, staff, except) => {
@@ -854,7 +1238,7 @@ if (!window.stammkarteGeprueft) {
     c.refDone = true;
     extra(c);
     extra(by);
-    if (by.id === S.me) notify2(`${c.name.split(" ")[0]} war da! Du bekommst 1 Stempel extra: ${by.stamps}/${S.shop.goal}`);
+    if (by.id === S.me) notify2(speak(() => L("{0} war da! Du bekommst 1 Stempel extra: {1}/{2}", c.name.split(" ")[0], by.stamps, S.shop.goal)));
     return by.id;
   };
   const money = (m) => (m.came.length - m.free.length) * S.shop.avg;
@@ -863,6 +1247,92 @@ if (!window.stammkarteGeprueft) {
     const l = recent();
     return { n: l.reduce((a, m) => a + m.came.length, 0), eur: l.reduce((a, m) => a + money(m), 0) };
   };
+  const past = (b) => b.d < dayKey(now()) || b.d === dayKey(now()) && b.t <= minNow();
+  const missed = (cid) => cid && S.shop.booking ? S.bookings.filter((b) => b.cid === cid && b.miss).length : 0;
+  const missT = (n) => n + "× nicht erschienen";
+  const timeline = (c) => {
+    const m = {}, at = (k) => m[k] ??= { d: k, sv: "", st: "" };
+    c.log.forEach((e) => {
+      const x = at(dayKey(e.at));
+      if (e.k === "p") x.gift = true;
+      else {
+        x.was = true;
+        if (e.sv) {
+          x.sv = e.sv;
+          x.st = e.st;
+        }
+      }
+    });
+    if (S.shop.booking) S.bookings.filter((b) => b.cid === c.id && past(b)).forEach((b) => {
+      const x = at(b.d);
+      x.sv = b.service;
+      x.st = b.staff;
+      if (b.miss) x.miss = true;
+    });
+    return Object.values(m).sort((a, b) => b.d.localeCompare(a.d));
+  };
+  const top = (l) => {
+    const n = {};
+    l.filter(Boolean).forEach((x) => {
+      n[x] = (n[x] ?? 0) + 1;
+    });
+    const e = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+    return e && e[1] > 1 ? e[0] : "";
+  };
+  const favorite = (c) => {
+    const l = timeline(c).filter((x) => !x.miss), sv = top(l.map((x) => x.sv));
+    if (sv) {
+      const st = S.shop.useStaff ? top(l.filter((x) => x.sv === sv).map((x) => x.st)) : "";
+      return ["Bucht meistens", sv + (st ? " bei " + st : "")];
+    }
+    const wd = top(l.filter((x) => x.was).map((x) => noon(x.d).toLocaleDateString("de-DE", { weekday: "long" })));
+    return wd ? ["Kommt meistens am", wd] : null;
+  };
+  const dShort = (key) => {
+    const d = noon(key);
+    return key === dayKey(now()) ? "heute" : d.toLocaleDateString("de-DE", { day: "numeric", month: "short", ...d.getFullYear() !== today().getFullYear() ? { year: "numeric" } : {} });
+  };
+  const verlauf = (c, all3) => {
+    const l = timeline(c);
+    return l.length ? `<div class="list" style="margin-top:12px">${l.slice(0, all3 ? 99 : 6).map((x) => `<div class="row"><span class="g"><b>${esc(x.sv || "Besuch")}</b><small class="${x.miss ? "late" : ""}">${[x.miss ? "Nicht erschienen" : x.was ? "War da" : "Termin", x.st && S.shop.useStaff ? "bei " + esc(x.st) : "", x.gift ? "Prämie eingelöst" : ""].filter(Boolean).join(", ")}</small></span><span class="sub">${dShort(x.d)}</span></div>`).join("")}</div>${l.length > 6 && !all3 ? `<button class="btn soft" data-a="logall">Alle ${l.length} zeigen</button>` : ""}` : '<p class="note">Noch kein Besuch.</p>';
+  };
+  const till = (key) => {
+    const d = mkDay(key, S.shop.hours);
+    return d.i <= 0 ? L("heute") : d.i === 1 ? L("morgen") : d.i < 7 ? d.name : dateS(key);
+  };
+  const offerOn = () => S.offer && S.offer.until >= dayKey(now()) ? S.offer : null;
+  const offerFor = (c) => {
+    const o = offerOn();
+    return o && (o.ids.includes(c.id) || o.to === "all" && c.consent) ? o : null;
+  };
+  const deliver = ({ text, to, until }) => {
+    const l = audience(to).filter((c) => c.consent);
+    if (!l.length) return 0;
+    l.forEach((c) => {
+      c.msg = text;
+    });
+    logSent(text, to === "all" ? "Alle" : to === "late" ? "Lange nicht da" : l[0].name, l);
+    if (until) {
+      S.offer = { text, until, to, ids: l.map((c) => c.id) };
+      S.sent[0].until = until;
+    }
+    if (l.some((c) => c.id === S.me)) notify2(until ? text + " " + speak(() => L("Gültig bis {0}.", till(until))) : text);
+    return l.length;
+  };
+  const runPlan = (limit) => {
+    const l = S.plan.filter((p) => p.at <= limit).sort((a, b) => a.at - b.at);
+    S.plan = S.plan.filter((p) => !l.includes(p));
+    return l.map(deliver).filter(Boolean);
+  };
+  const planAt = () => {
+    const d = noon(S.comp.d || dayKey(now()));
+    d.setHours(0, S.comp.h, 0, 0);
+    return +d;
+  };
+  const canSend = () => !!S.draft.trim() && !S.draft.includes("__") && reach().length > 0 && (!S.comp.later || planAt() > now());
+  const inS = (key) => mkDay(key, S.shop.hours).short.replace(/^(Heute|Morgen)$/, (x) => x.toLowerCase());
+  const sendLabel = () => S.comp.later ? `Für ${inS(S.comp.d)}, ${hShort(S.comp.h)} Uhr planen` : `An ${people(reach().length)} senden`;
+  const sendHint = () => S.draft.includes("__") ? "Ersetze zuerst die Lücken __ im Text." : S.comp.later && planAt() <= now() ? "Diese Uhrzeit ist schon vorbei." : "";
   const agoD = (at) => {
     const d = Math.round((noon(dayKey(now())) - noon(dayKey(at))) / DAY);
     return d <= 0 ? "heute" : d === 1 ? "gestern" : `vor ${d} Tagen`;
@@ -876,10 +1346,24 @@ if (!window.stammkarteGeprueft) {
   const vErfolg = () => `<button class="back" data-a="tab" data-v="heute">Zurück</button><h2>Erfolg</h2><p class="sub">Letzte 30 Tage</p><div id="erf">${erfH()}</div>
   <h3>So wird gerechnet</h3><div class="list"><div class="f"><label for="avg">Umsatz pro Besuch in €</label><input type="text" inputmode="decimal" id="avg" maxlength="7" value="${String(S.shop.avg).replace(".", ",")}"></div></div>
   <p class="note">Gezählt wird, wer bis zu 7 Tage nach einer Nachricht einen Stempel bekommt. Ob er nur deswegen kam, weiß die App nicht. Besuche mit Abo zählen mit 0 €.</p>`;
+  const nextUp = (days) => {
+    const real = (b) => !b.pause && !b.miss, left = S.bookings.filter((b) => real(b) && b.d === dayKey(now()) && b.t + b.len > minNow());
+    const day = left.length ? days[0]?.i === 0 ? days[0] : mkDay(dayKey(now()), S.shop.hours) : days.find((d) => d.i > 0 && dayBookings(d).some(real));
+    const l = left.length ? left.sort((a, b) => a.t - b.t) : day ? dayBookings(day).filter(real) : [];
+    return `<h3 class="nx">${left.length ? "Heute" : day ? day.name : "Termine"}<small>${l.length ? (left.length ? "noch " : "") + (l.length === 1 ? "1 Termin" : l.length + " Termine") : ""}</small></h3><div class="list">${l.slice(0, 3).map((b) => `<button class="row" data-a="bopen" data-v="${b.id}"><time>${hm(b.t)}</time><span class="g"><b>${esc(b.name)}</b><small>${esc([b.service, S.shop.useStaff && b.staff ? "bei " + b.staff : ""].filter(Boolean).join(" "))}${left.length && b.t <= minNow() ? ", läuft gerade" : ""}</small></span>${missed(b.cid) ? `<span class="mi">${missed(b.cid)}× verpasst</span>` : ""}</button>`).join("") || '<p class="row sub">Noch keine Termine.</p>'}<button class="row" data-a="tab" data-v="vorbei"><span class="g">Letzte Termine<small>Wer war nicht da?</small></span><span class="sub">${ic("vor")}</span></button></div>`;
+  };
+  const cameToday = () => {
+    const l = S.customers.filter((c) => c.last && dayKey(c.last) === dayKey(now())).sort((a, b) => b.last - a.last);
+    return `<h3 class="nx">Heute</h3><div class="list">${l.length ? `<button class="row" data-a="open" data-v="${l[0].id}"><b class="cnt">${l.length}</b><span class="g"><b>${l.length === 1 ? "Kunde war da" : "Kunden waren da"}</b><small>Zuletzt ${esc(l[0].name)}</small></span><span class="sub">${ic("vor")}</span></button>` : '<p class="row sub">Heute war noch kein Kunde mit Karte da.</p>'}</div>`;
+  };
+  const vVorbei = () => {
+    const l = S.bookings.filter((b) => !b.pause && past(b) && b.d >= addDays(dayKey(now()), -7)).sort((a, b) => b.d.localeCompare(a.d) || b.t - a.t), days = [...new Set(l.map((b) => b.d))];
+    return `<button class="back" data-a="tab" data-v="heute">Zurück</button><h2>Letzte Termine</h2><p class="sub">War jemand nicht da? Tippe den Termin an.</p>${days.map((d) => `<h3>${mkDay(d, S.shop.hours).i === 0 ? "Heute" : noon(d).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</h3><div class="list">${l.filter((b) => b.d === d).map((b) => `<button class="row" data-a="bopen" data-v="${b.id}"><time>${hm(b.t)}</time><span class="g"><b>${esc(b.name)}</b><small>${esc(b.service)}${S.shop.useStaff && b.staff ? " bei " + esc(b.staff) : ""}</small></span>${b.miss ? '<span class="mi">nicht da</span>' : ""}</button>`).join("")}</div>`).join("") || '<p class="note">In den letzten 7 Tagen gab es keine Termine.</p>'}`;
+  };
   const vHeute = () => {
     const days = openDays(), late = S.customers.filter(isLate).length;
     const week = S.customers.filter((c) => c.last && daysOff(c) < 7).length;
-    let h = `<h2>${esc(S.shop.name)}</h2><p class="sub">${today().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</p>
+    let h = `<h2>${esc(S.shop.name)}</h2><p class="sub">${today().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</p>${S.shop.booking ? nextUp(days) : cameToday()}
   <div class="stats"><button data-a="tab" data-v="kunden" data-late="0"><b>${S.customers.length}</b><span>Karten</span></button><button data-a="tab" data-v="kunden" data-late="0"><b>${week}</b><span>in 7 Tagen da</span></button><button class="${late ? "late" : ""}" data-a="tab" data-v="kunden" data-late="1"><b>${late}</b><span>lange nicht da</span></button></div>`;
     const er = total();
     h += `<div class="list" style="margin-top:12px"><button class="row" data-a="tab" data-v="erfolg"><span class="g"><b>Erfolg</b><small>${er.n === 1 ? "1 Kunde kam" : er.n + " Kunden kamen"} nach Nachrichten</small></span><span class="res"><b>${euro(er.eur)}</b></span><span class="sub">${ic("vor")}</span></button></div>`;
@@ -889,7 +1373,7 @@ if (!window.stammkarteGeprueft) {
       const day = days[S.day] ?? days[0];
       if (!day) h += `<h3>Termine</h3><p class="note">Kein Tag ist geöffnet. Trage deine Öffnungszeiten unter „Laden“ ein.</p>`;
       else {
-        const g = gap(day), list = dayBookings(day), real = list.filter((b) => !b.pause), sum = real.reduce((a, b) => a + b.price, 0);
+        const g = gap(day), list = dayBookings(day), real = list.filter((b) => !b.pause && !b.miss), sum = real.reduce((a, b) => a + b.price, 0);
         const free = crew().flatMap((st) => freeOf(day, st).flatMap(([a, z]) => {
           const o = [];
           while (a < z) {
@@ -902,7 +1386,7 @@ if (!window.stammkarteGeprueft) {
         const rows = [...new Set([...list, ...free].map((x) => x.t))].sort((a, b) => a - b);
         h += `<h3>Termine</h3><div class="chips">${days.map((d, i) => `<button data-a="day" data-v="${i}" aria-pressed="${d === day}">${d.short}</button>`).join("")}</div>`;
         if (g) h += `<button class="btn" data-a="fill">Freie Zeit anbieten: ${hShort(g[0])}–${hShort(g[1])} Uhr</button>`;
-        h += `<p class="note">${real.length === 1 ? "1 Termin" : real.length + " Termine"}${sum ? ", " + euro(sum) : ""}. Tippe auf eine freie Zeit, um selbst einzutragen.</p><div class="list" style="margin-top:8px">${rows.map((t) => `<div class="slot"><time>${hm(t)}</time><div>${list.filter((b) => b.t === t).map((b) => `<button class="${b.pause ? "pause" : ""}" data-a="bopen" data-v="${b.id}"><b>${esc(b.name)}</b>${[b.service, S.shop.useStaff ? b.staff : ""].filter(Boolean).map(esc).join(" · ")}<br>bis ${hm(b.t + b.len)}</button>`).join("")}${free.filter((f) => f.t === t).map((f) => `<button class="free" data-a="slot" data-t="${t}" data-end="${f.end}" data-v="${esc(f.staff)}"><b>+ Frei</b>${esc(f.staff)}</button>`).join("")}</div></div>`).join("")}</div>`;
+        h += `<p class="note">${real.length === 1 ? "1 Termin" : real.length + " Termine"}${sum ? ", " + euro(sum) : ""}. Tippe auf eine freie Zeit, um selbst einzutragen.</p><div class="list" style="margin-top:8px">${rows.map((t) => `<div class="slot"><time>${hm(t)}</time><div>${list.filter((b) => b.t === t).map((b) => `<button class="${b.pause ? "pause" : ""}" data-a="bopen" data-v="${b.id}"><b>${esc(b.name)}</b>${[b.service, S.shop.useStaff ? b.staff : ""].filter(Boolean).map(esc).join(" · ")}<br>bis ${hm(b.t + b.len)}${b.miss ? '<i class="mi">nicht da</i>' : missed(b.cid) ? `<i class="mi">${missed(b.cid)}× verpasst</i>` : ""}</button>`).join("")}${free.filter((f) => f.t === t).map((f) => `<button class="free" data-a="slot" data-t="${t}" data-end="${f.end}" data-v="${esc(f.staff)}"><b>+ Frei</b>${esc(f.staff)}</button>`).join("")}</div></div>`).join("")}</div>`;
       }
     } else {
       h += `<h3>Schnell verschicken</h3><div class="list">${S.shop.tpl.map((t, i) => `<button class="row" data-a="tpl" data-v="${i}"><span class="g">${esc(t)}</span></button>`).join("")}</div>`;
@@ -936,16 +1420,23 @@ if (!window.stammkarteGeprueft) {
   };
   const sentList = () => S.sent.length ? `<h3>Verschickt</h3><div class="list">${S.sent.map((m) => {
     const d = new Date(m.at), old = dayKey(d) !== dayKey(now());
-    return `<div class="row"><span class="g">${esc(m.text)}<small>${esc(m.to)}, ${people(m.n)}${m.ids ? `, ${m.came.length} ${m.came.length === 1 ? "kam" : "kamen"}` : ""}, ${old ? d.toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }) + " " : ""}${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr</small></span></div>`;
+    return `<div class="row"><span class="g">${esc(m.text)}<small>${esc(m.to)}, ${people(m.n)}${m.until ? `, Angebot bis ${noon(m.until).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}` : ""}${m.ids ? `, ${m.came.length} ${m.came.length === 1 ? "kam" : "kamen"}` : ""}, ${old ? d.toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }) + " " : ""}${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr</small></span></div>`;
   }).join("")}</div>` : "";
   const vNachricht = () => `<h2>Nachricht</h2><div class="seg"><button data-a="msgtab" data-v="self" aria-pressed="${S.msgTab === "self"}">Schreiben</button><button data-a="msgtab" data-v="auto" aria-pressed="${S.msgTab === "auto"}">Automatisch</button></div>${S.msgTab === "auto" ? vAuto() : vSelf()}${sentList()}`;
   const vSelf = () => {
-    const n = reach().length, one = cust(S.to), off = target().length - n;
+    const n = reach().length, one = cust(S.to), off = target().length - n, o = offerOn(), c = S.comp;
+    const soon = Array.from({ length: 15 }, (_, i) => mkDay(addDays(dayKey(now()), i), S.shop.hours)), dn = (x) => soon.find((d) => d.key === x)?.short ?? dateS(x);
+    const groups = vorlagen(), tg = groups[S.tg] ? S.tg : "Allgemein";
     return `<div class="chips" style="margin-bottom:12px"><button data-a="to" data-v="all" aria-pressed="${S.to === "all"}">Alle</button><button data-a="to" data-v="late" aria-pressed="${S.to === "late"}">Lange nicht da</button>${one ? `<button data-a="to" data-v="${one.id}" aria-pressed="true">${esc(one.name.split(" ")[0])}</button>` : ""}</div>
   <textarea class="in" id="draft" maxlength="160" placeholder="Was sollen deine Kunden lesen?" aria-label="Nachricht">${esc(S.draft)}</textarea><p class="count" id="cnt">${S.draft.length}/160</p>
-  <div class="chips">${S.shop.tpl.map((t, i) => `<button data-a="tpl" data-v="${i}">${esc(t)}</button>`).join("")}</div>
-  <button class="btn" id="send" data-a="send" ${S.draft.trim() && n ? "" : "disabled"}>An ${people(n)} senden</button>
-  ${off ? `<p class="note">${off === 1 ? "1 Kunde hat" : off + " Kunden haben"} Nachrichten nicht erlaubt und ${off === 1 ? "bekommt" : "bekommen"} nichts.</p>` : ""}`;
+  <div class="list"><div class="f"><label for="c-until">Angebot gilt bis</label><span class="r"><select id="c-until" data-comp="until"><option value="">kein Angebot</option>${opt(soon.filter((d) => !c.later || d.key >= c.d).map((d) => d.key), c.until, dn)}</select></span></div>
+  <div class="f"><span class="l">Später verschicken</span><button class="sw" role="switch" aria-checked="${c.later}" aria-label="Später verschicken" data-a="later"></button></div>${c.later ? `<div class="f"><span class="l">Wann</span><span class="r"><select id="c-d" data-comp="d" aria-label="Tag">${opt(soon.map((d) => d.key), c.d, dn)}</select><select id="c-h" data-comp="h" aria-label="Uhrzeit">${opt(TIMES.filter((t) => t >= 480 && t <= 1260), c.h, hm)}</select></span></div>` : ""}</div>
+  <p class="note late" id="hint" ${sendHint() ? "" : "hidden"}>${sendHint()}</p><button class="btn" id="send" data-a="send" ${canSend() ? "" : "disabled"}>${sendLabel()}</button>
+  ${off ? `<p class="note">${off === 1 ? "1 Kunde hat" : off + " Kunden haben"} Nachrichten nicht erlaubt und ${off === 1 ? "bekommt" : "bekommen"} nichts.</p>` : ""}
+  ${o ? `<h3>Angebot läuft</h3><div class="list"><div class="row"><span class="g">${esc(o.text)}<small>Steht auf der Karte bis ${till(o.until)}</small></span><button class="link red" data-a="offend">Beenden</button></div></div>` : ""}
+  ${S.plan.length ? `<h3>Geplant</h3><div class="list">${[...S.plan].sort((a, b) => a.at - b.at).map((p) => `<div class="row"><span class="g">${esc(p.text)}<small>${mkDay(dayKey(p.at), S.shop.hours).short}, ${new Date(p.at).toLocaleTimeString("de-DE", { hour: "numeric", minute: "2-digit" })} Uhr, ${p.to === "all" ? "Alle" : p.to === "late" ? "Lange nicht da" : esc(cust(p.to)?.name ?? "")}</small></span><button class="link red" data-a="plandel" data-v="${p.id}">Löschen</button></div>`).join("")}</div>` : ""}
+  <h3>Vorlagen</h3><div class="chips">${Object.keys(groups).map((k) => `<button data-a="tg" data-v="${k}" aria-pressed="${k === tg}">${k}</button>`).join("")}</div>
+  <div class="list" style="margin-top:10px">${groups[tg].map((t, i) => `<button class="row" data-a="tpl" data-v="${i}" data-k="${tg}"><span class="g">${esc(t)}</span></button>`).join("")}</div>`;
   };
   const txt = (k, label) => `<div class="f"><label for="s-${k}">${label}</label><input type="text" id="s-${k}" data-k="${k}" maxlength="40" value="${esc(S.shop[k])}"></div>`;
   const step = (k, label, unit) => `<div class="f"><span class="l">${label}</span><span class="r"><button class="step" data-a="step" data-k="${k}" data-v="-1" aria-label="${label} weniger">−</button><b class="num">${S.shop[k]}${unit}</b><button class="step" data-a="step" data-k="${k}" data-v="1" aria-label="${label} mehr">+</button></span></div>`;
@@ -953,11 +1444,42 @@ if (!window.stammkarteGeprueft) {
   const TIMES = Array.from({ length: 37 }, (_, i) => 300 + i * 30);
   const opt = (list, v, f) => list.map((x) => `<option value="${x}" ${x === v ? "selected" : ""}>${f(x)}</option>`).join("");
   const WD = [[1, "Montag"], [2, "Dienstag"], [3, "Mittwoch"], [4, "Donnerstag"], [5, "Freitag"], [6, "Samstag"], [0, "Sonntag"]];
+  const joinUrl = () => location.href.split("#")[0] + "#karte=" + [S.kind, S.shop.name, S.shop.color.slice(1), S.shop.goal, S.shop.reward, S.shop.symbol === "logo" ? B[S.kind].symbol : S.shop.symbol, S.shop.booking ? 1 : 0].map((x) => encodeURIComponent(String(x).replace(/~/g, "-")).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16))).join("~");
+  let qrOld = ["", null];
+  const qrPath = () => {
+    const u = joinUrl();
+    if (qrOld[0] !== u) {
+      const q = qrcode(0, "M");
+      q.addData(u, "Byte");
+      q.make();
+      const n = q.getModuleCount();
+      let d = "";
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+      qrOld = [u, { n, d }];
+    }
+    return qrOld[1];
+  };
+  const joinQR = () => {
+    const { n, d } = qrPath();
+    return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><path fill="#fff" d="M-2-2h${n + 4}v${n + 4}h-${n + 4}z"/><path d="${d}"/></svg>`;
+  };
+  const poster = () => {
+    const s = S.shop, { n, d } = qrPath(), fit = (t, w, max) => Math.min(max, w / (Math.max(1, t.length) * 0.56)).toFixed(1), line = `${s.goal} Stempel sammeln, dann:`;
+    const tx = (y, size, t, fill, w = 700) => `<text x="105" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${w}" fill="${fill}">${esc(t)}</text>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" role="img" aria-label="Plakat für ${esc(s.name)}" font-family="-apple-system,Inter,system-ui,sans-serif"><path fill="#fff" d="M0 0h210v297H0z"/><path fill="${s.color}" d="M0 0h210v128H0z"/>${s.banner ? `<svg width="210" height="128" viewBox="0 0 210 128"><image href="${s.banner}" width="210" height="128" preserveAspectRatio="xMidYMid slice"/><path fill="${s.color}" fill-opacity=".45" d="M0 0h210v128H0z"/><path fill="#000" fill-opacity=".25" d="M0 0h210v128H0z"/></svg>` : ""}
+  <circle cx="105" cy="33" r="19" fill="#fff"/>${s.logo ? `<clipPath id="plk"><circle cx="105" cy="33" r="18"/></clipPath><image href="${s.logo}" x="87" y="15" width="36" height="36" clip-path="url(#plk)"/>` : `<g transform="translate(91.800 19.800) scale(1.100)">${Stamps.icon(s.symbol === "logo" ? B[S.kind].symbol : s.symbol, s.color)}</g>`}
+  ${tx(72, fit(s.name, 180, 17), s.name, "#fff")}${tx(91, 9, line, "#fff", 500)}${tx(110, fit(s.reward, 184, 15), s.reward, "#fff")}
+  <svg x="60" y="142" width="90" height="90" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}" fill="#111114"/></svg>
+  ${tx(251, 10.5, "Kamera öffnen und Code scannen", "#111114")}${tx(264, 7.5, "Deine Stempelkarte liegt dann im Handy.", "#55555d", 400)}${tx(274, 7.5, "Keine App nötig. Für iPhone und Android.", "#55555d", 400)}</svg>`;
+  };
   const SUBS = {
-    karte: ["Karte gestalten", () => S.shop.reward, () => `<div class="mini" id="mini">${stampSvg(me())}</div>
-    <div class="list" style="margin-top:12px">${txt("name", "Name")}${txt("reward", "Prämie")}${step("goal", "Stempel", "")}
-    <div class="cols">${COLORS.map((c, i) => `<button data-a="color" data-v="${c}" aria-label="Farbe ${i + 1}" aria-pressed="${S.shop.color === c}" style="background:${c}"></button>`).join("")}</div>
-    <div class="cols">${[.../* @__PURE__ */ new Set([B[S.kind].symbol, "stern", "haken"])].map((n) => `<button data-a="symbol" data-v="${n}" aria-label="Symbol ${n}" aria-pressed="${S.shop.symbol === n}"><svg viewBox="0 0 24 24">${Stamps.icon(n, "#111114")}</svg></button>`).join("")}</div></div>`],
+    karte: ["Karte gestalten", () => S.shop.reward, () => {
+      const up = (k, t, sub) => `<div class="upl"><label><input type="file" accept="image/*" data-up="${k}" aria-label="${t} hochladen">${S.shop[k] ? `<img src="${S.shop[k]}" alt="">` : `<span class="plus">+</span>`}<b>${t}</b><small>${S.shop[k] ? "Ändern" : sub}</small></label>${S.shop[k] ? `<button class="link red" data-a="updel" data-v="${k}" aria-label="${t} entfernen">Entfernen</button>` : ""}</div>`;
+      return `<div class="mini" id="mini">${stampSvg(me())}</div><div class="ups">${up("logo", "Dein Logo", "Bild auswählen")}${up("banner", "Titelbild", "Foto vom Laden")}</div>
+    <h3>Sticker</h3><div class="list"><div class="cols">${[...S.shop.logo ? ["logo"] : [], .../* @__PURE__ */ new Set([...STICK[S.kind], "stern", "haken"])].map((n) => `<button data-a="symbol" data-v="${n}" aria-label="${STNAME[n]}" title="${STNAME[n]}" aria-pressed="${S.shop.symbol === n}">${sticker(n, "#111114")}</button>`).join("")}</div></div>
+    <h3>Farbe</h3><div class="list"><div class="cols">${COLORS.map((c, i) => `<button data-a="color" data-v="${c}" aria-label="Farbe ${i + 1}" aria-pressed="${S.shop.color === c}" style="background:${c}"></button>`).join("")}</div></div>
+    <h3>Text</h3><div class="list">${txt("name", "Name")}${txt("reward", "Prämie")}${step("goal", "Stempel", "")}</div>`;
+    }],
     zeiten: ["Öffnungszeiten", () => {
       const n = S.shop.hours.filter(Boolean).length;
       return n === 1 ? "1 Tag offen" : n + " Tage offen";
@@ -977,16 +1499,17 @@ if (!window.stammkarteGeprueft) {
     kunden: ["Stammkunden und Ladennähe", () => `alle ${S.shop.cycle} Tage`, () => `<div class="list">${step("cycle", "Kommen alle", " Tage")}</div><p class="note">Gilt für neue Kunden. Danach lernt die App den Rhythmus jedes Kunden selbst.</p><h3>Hinweis in Ladennähe</h3><input class="in" id="s-near" data-k="near" maxlength="80" aria-label="Text in Ladennähe" value="${esc(S.shop.near)}">`],
     freunde: ["Freunde werben", () => S.shop.invite ? "an" : "aus", () => `<div class="list">${sw("invite", "Kunden können Freunde einladen")}</div><p class="note">Kommt der Freund das erste Mal, bekommen beide 1 Stempel extra. Nur anmelden reicht nicht.</p>`],
     google: ["Google-Bewertung", () => S.shop.auto.review.on ? "an" : "aus", () => `${reviewCard()}<h3>Link zu deiner Google-Seite</h3><input class="in" type="url" id="s-reviewUrl" data-k="reviewUrl" maxlength="200" placeholder="https://" aria-label="Link zu deiner Google-Seite" value="${esc(S.shop.reviewUrl)}"><p class="note">Alle Kunden bekommen dieselbe Bitte. Eine Belohnung für Bewertungen verbietet Google.</p>`],
-    neu: ["Neue Kunden", () => "Code", () => `<div class="finder" style="background:#fff">${QR}</div><p class="note">Diesen Code an die Kasse stellen. Kunden scannen ihn und haben die Karte.</p>`]
+    neu: ["Neue Kunden", () => "Plakat und Link", () => `<div class="plakat">${poster()}</div><button class="btn" data-a="print">Plakat drucken</button><p class="note">Für die Kasse oder das Schaufenster, Größe A4. Kunden scannen den Code und holen sich die Karte.</p>
+    <h3>Link für Instagram</h3><div class="list"><div class="f"><span class="lnk">${esc(joinUrl())}</span></div></div><button class="btn soft" data-a="joinlink">Link kopieren</button><p class="note">Bei Instagram: Profil bearbeiten, dann „Links“. Derselbe Link geht auch für WhatsApp und deine Internetseite.</p><p class="note">Vorführung: Der Code funktioniert wirklich und öffnet die Karte im Browser. Neue Kunden kommen aber noch nicht in deiner Liste an, dafür fehlt der Server. Nach Änderungen an Name oder Karte gilt ein neuer Code.</p>`]
   };
   const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}` : `<h2 style="margin-bottom:14px">Laden</h2><div class="list">${Object.entries(SUBS).filter(([k]) => k !== "leistungen" || S.shop.booking).map(([k, [t, v]]) => `<button class="row" data-a="sub" data-v="${k}"><span class="g"><b>${t}</b><small>${esc(v())}</small></span><span class="sub">${ic("vor")}</span></button>`).join("")}</div>${APP ? `
   ${CHEF ? `<h3>Nur für dich</h3><div class="chips wrap" role="group" aria-label="Branche">${kinds()}</div><button class="btn soft" data-a="share">Zugang für einen Laden kopieren</button><p class="note">Der Laden wählt beim ersten Öffnen seine Branche und sieht danach nur noch diese.</p>` : ""}
-  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 28.12., 21:33 Uhr</p>` : ""}`;
+  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 28.12., 22:22 Uhr</p>` : ""}`;
   const hits = () => {
     const q = S.sheet.name.trim().toLowerCase();
     if (!q) return "";
     const l = S.customers.filter((c) => c.name.toLowerCase().includes(q) && c.name !== S.sheet.name).slice(0, 3);
-    return l.length ? `<div class="list" style="margin-top:8px">${l.map((c) => `<button class="row" data-a="pick" data-v="${c.id}"><span class="av">${esc(initials(c.name))}</span><span class="g"><b>${esc(c.name)}</b><small>${ago(c)}</small></span></button>`).join("")}</div>` : "";
+    return l.length ? `<div class="list" style="margin-top:8px">${l.map((c) => `<button class="row" data-a="pick" data-v="${c.id}"><span class="av">${esc(initials(c.name))}</span><span class="g"><b>${esc(c.name)}</b><small class="${missed(c.id) ? "late" : ""}">${missed(c.id) ? missT(missed(c.id)) : ago(c)}</small></span></button>`).join("")}</div>` : "";
   };
   const slotRoom = (s) => {
     const f = freeOf(mkDay(s.d, S.shop.hours), s.staff).find(([a, z]) => s.t >= a && s.t < z);
@@ -996,9 +1519,9 @@ if (!window.stammkarteGeprueft) {
   const dl = (x) => `<div class="f">${x[0]}<span class="r sub">${esc(x[1])}</span></div>`;
   const slotSheet = (s) => {
     const b = s.type === "booking" ? S.bookings.find((x) => x.id === s.id) : s;
-    const top = `<div class="top"><div><h2>${dayName(b.d)}, ${hm(b.t)} Uhr</h2>${b.staff && S.shop.useStaff ? `<p class="sub">bei ${esc(b.staff)}</p>` : ""}</div><button class="x" data-a="close" aria-label="Schließen">${ic("x")}</button></div>`;
+    const top2 = `<div class="top"><div><h2>${dayName(b.d)}, ${hm(b.t)} Uhr</h2>${b.staff && S.shop.useStaff ? `<p class="sub">bei ${esc(b.staff)}</p>` : ""}</div><button class="x" data-a="close" aria-label="Schließen">${ic("x")}</button></div>`;
     let h;
-    if (s.type === "booking") h = `<div class="list">${[[b.pause ? "Blockiert" : "Kunde", b.name], b.service && ["Leistung", b.service], ["Dauer", b.len + " Min"], b.price && ["Preis", euro(b.price)]].filter(Boolean).map(dl).join("")}</div><button class="btn del" data-a="bdel">${b.pause ? "Zeit wieder freigeben" : "Termin löschen"}</button>`;
+    if (s.type === "booking") h = `<div class="list">${[[b.pause ? "Blockiert" : "Kunde", b.name], b.service && ["Leistung", b.service], ["Dauer", b.len + " Min"], b.price && ["Preis", euro(b.price)]].filter(Boolean).map(dl).join("")}${!b.pause && missed(b.cid) - (b.miss ? 1 : 0) > 0 ? `<div class="f">Achtung<span class="r late">${missT(missed(b.cid) - (b.miss ? 1 : 0))}</span></div>` : ""}</div>${!b.pause && past(b) ? `<button class="btn ${b.miss ? "soft" : ""}" data-a="miss">${b.miss ? "War doch da" : "Nicht erschienen"}</button>` : ""}<button class="btn del" data-a="bdel">${b.pause ? "Zeit wieder freigeben" : "Termin löschen"}</button>`;
     else {
       const room = slotRoom(s), sv = S.shop.services[s.service], t2 = [];
       for (let t = s.from; t < s.end; t += 15) t2.push(t);
@@ -1008,9 +1531,10 @@ if (!window.stammkarteGeprueft) {
       ${sv.min > room ? `<p class="note" style="color:var(--red)">Passt nicht: Hier sind nur ${room} Minuten frei.</p>` : ""}
       <button class="btn" id="bsave" data-a="bsave" ${slotOk(s) ? "" : "disabled"}>Termin eintragen</button><button class="btn plain" data-a="bpause">Als Pause blockieren</button>`;
     }
-    return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${top}${h}</div></div>`;
+    return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${top2}${h}</div></div>`;
   };
   const bdayText = (b) => (/* @__PURE__ */ new Date(`2024-${b}T12:00`)).toLocaleDateString("de-DE", { day: "numeric", month: "long" });
+  const soonOf = (c) => S.shop.booking && S.bookings.filter((b) => b.cid === c.id && !past(b)).sort((a, b) => a.d.localeCompare(b.d) || a.t - b.t)[0];
   const sheet = () => {
     const s = S.sheet;
     if (!s) return "";
@@ -1021,53 +1545,55 @@ if (!window.stammkarteGeprueft) {
     if (s.type === "abo") h = `<div class="ok"><span class="c ${s.no ? "no" : ""}">${ic(s.no ? "x" : "ok")}</span><h2>${s.no ? "Heute schon benutzt" : "Abo ist gültig"}</h2><p class="sub">${esc(c.name)}, ${s.no ? "das Abo gilt einmal am Tag" : `${units(c.abo.used)} in diesem Monat`}</p></div><div class="mini">${cardV(c)}</div><button class="btn" data-a="close">Fertig</button>${s.no ? "" : '<button class="btn plain" data-a="undo">Zurücknehmen</button>'}`;
     else if (s.type === "done") h = `<div class="ok"><span class="c">${ic("ok")}</span><h2>${s.redeemed ? "Prämie eingelöst" : "Stempel für " + esc(c.name.split(" ")[0])}</h2><p class="sub">${s.redeemed ? esc(S.shop.reward) : full ? "Karte ist voll: " + esc(S.shop.reward) : `Noch ${S.shop.goal - c.stamps} bis zur Prämie`}${s.by ? `<br>Geworben von ${esc(cust(s.by).name)}: beide haben 1 Stempel extra` : ""}</p></div><div class="mini">${stampSvg(c)}</div>
     ${full ? '<button class="btn" data-a="redeem">Prämie jetzt einlösen</button>' : ""}<button class="btn ${full ? "plain" : ""}" data-a="close">Fertig</button>${s.redeemed ? "" : '<button class="btn plain" data-a="undo">Stempel zurücknehmen</button>'}`;
-    else h = head(esc(c.name)) + `<div class="mini">${cardV(c)}</div><div class="list" style="margin-top:12px"><div class="f">Letzter Besuch<span class="r sub">${ago(c)}</span></div><div class="f">Kommt etwa alle<span class="r sub">${c.cycle} Tage</span></div><div class="f">Prämien bisher<span class="r sub">${c.rewards}</span></div>${c.bday ? `<div class="f">Geburtstag<span class="r sub">${bdayText(c.bday)}</span></div>` : ""}${c.ref && cust(c.ref) ? `<div class="f">Geworben von<span class="r sub">${esc(cust(c.ref).name)}</span></div>` : ""}<div class="f">Nachrichten<span class="r sub">${c.consent ? "erlaubt" : "nicht erlaubt"}</span></div></div>
+    else h = head(esc(c.name)) + `<div class="seg"><button data-a="cv" data-v="" aria-pressed="${!s.v}">Überblick</button><button data-a="cv" data-v="log" aria-pressed="${s.v === "log"}">Verlauf</button></div>` + (s.v === "log" ? verlauf(c, s.all) : `<div class="mini" style="margin-top:12px">${cardV(c)}</div><div class="list" style="margin-top:12px">${favorite(c) ? dl(favorite(c)) : ""}${soonOf(c) ? dl(["Nächster Termin", `${mkDay(soonOf(c).d, S.shop.hours).short}, ${hm(soonOf(c).t)} Uhr`]) : ""}${missed(c.id) ? `<div class="f">Termin verpasst<span class="r late">${missT(missed(c.id))}</span></div>` : ""}<div class="f">Letzter Besuch<span class="r sub">${ago(c)}</span></div><div class="f">Kommt etwa alle<span class="r sub">${c.cycle} Tage</span></div><div class="f">Prämien bisher<span class="r sub">${c.rewards}</span></div>${c.bday ? `<div class="f">Geburtstag<span class="r sub">${bdayText(c.bday)}</span></div>` : ""}${c.ref && cust(c.ref) ? `<div class="f">Geworben von<span class="r sub">${esc(cust(c.ref).name)}</span></div>` : ""}<div class="f">Nachrichten<span class="r sub">${c.consent ? "erlaubt" : "nicht erlaubt"}</span></div></div>`) + `
     ${aboOk(c) ? `<button class="btn" data-a="stamp">${esc(S.shop.unit)} eintragen</button>` : full ? '<button class="btn" data-a="redeem">Prämie einlösen</button>' : '<button class="btn" data-a="stamp">Stempel geben</button>'}<button class="btn soft" data-a="write" ${c.consent ? "" : "disabled"}>Nachricht schreiben</button>`;
     return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`;
   };
   const TABS = [["heute", "Heute"], ["kunden", "Kunden"], ["scan", "Scannen"], ["nachricht", "Nachricht"], ["laden", "Laden"]];
-  const VIEWS = { erfolg: vErfolg, heute: vHeute, kunden: vKunden, scan: vScan, nachricht: vNachricht, laden: vLaden };
+  const VIEWS = { vorbei: vVorbei, erfolg: vErfolg, heute: vHeute, kunden: vKunden, scan: vScan, nachricht: vNachricht, laden: vLaden };
   let lastTab;
+  const where = () => S.tab + S.sub + (S.tab === "nachricht" ? S.msgTab : "");
   const passV = (c) => {
-    const full = c.stamps >= S.shop.goal, a = aboOk(c), two = (l, v) => `<div><span class="lab">${l}</span>${esc(v)}</div>`;
-    return `<div class="pass"><div class="h">${symb()}<span class="g">${esc(S.shop.name)}</span><span style="text-align:right">${a ? '<span class="lab">Abo</span>Aktiv' : `<span class="lab">Stempel</span>${c.stamps}/${S.shop.goal}`}</span></div>
-  ${a ? `<div class="strip">${cardV(c)}</div>` : stampSvg(c).replace("<svg ", '<svg class="strip" ')}<div class="two">${two("Karte von", c.name)}${a ? two("Stempel", `${c.stamps} gesammelt`) : two(full ? "Jetzt einlösen" : "Deine Prämie", S.shop.reward)}</div>${S.shop.booking && mine()[0] ? `<div class="two" style="padding-top:0"><div><span class="lab">Nächster Termin</span>${dayName(mine()[0].d)}, ${hm(mine()[0].t)} Uhr</div></div>` : ""}<span class="qr">${QR}</span></div>`;
+    const full = c.stamps >= S.shop.goal, a = aboOk(c), o = offerFor(c), two = (l, v) => `<div><span class="lab">${l}</span>${esc(v)}</div>`;
+    return `<div class="pass"><div class="h">${symb()}<span class="g">${esc(S.shop.name)}</span><span style="text-align:right">${a ? `<span class="lab">${L("Abo")}</span>${L("Aktiv")}` : `<span class="lab">${L("Stempel")}</span>${c.stamps}/${S.shop.goal}`}</span></div>
+  ${a ? `<div class="strip">${cardV(c)}</div>` : stampSvg(c).replace("<svg ", '<svg class="strip" ')}${o ? `<div class="offer"><span class="lab">${L("Angebot bis {0}", till(o.until))}</span>${esc(o.text)}</div>` : ""}<div class="two">${two(L("Karte von"), c.name)}${a ? two(L("Stempel"), L("{0} gesammelt", c.stamps)) : two(L(full ? "Jetzt einlösen" : "Deine Prämie"), S.shop.reward)}</div>${S.shop.booking && mine()[0] ? `<div class="two" style="padding-top:0"><div><span class="lab">${L("Nächster Termin")}</span>${dayName(mine()[0].d)}, ${uhr(mine()[0].t)}</div></div>` : ""}<span class="qr">${QR}</span></div>`;
   };
+  const backB = () => `<button class="back" data-a="phone" data-v="wallet">${L("Zurück zur Karte")}</button>`;
   const aboV = () => {
-    const c = me(), a = S.shop.abo, back = '<button class="back" data-a="phone" data-v="wallet">Zurück zur Karte</button>';
-    if (aboOk(c)) return `<div class="bk">${back}<h2>${esc(a.name)}</h2><p class="sub">${esc(S.shop.name)}</p><div class="mini" style="margin:14px 0">${cardV(c)}</div><div class="list"><div class="f">Preis<span class="r sub">${euro(c.abo.price)} im Monat</span></div><div class="f">${c.abo.stop ? "Endet am" : "Verlängert sich am"}<span class="r sub">${dateS(c.abo.stop ? c.abo.until : addDays(c.abo.until, 1))}</span></div></div><button class="btn ${c.abo.stop ? "" : "del"}" data-a="abostop">${c.abo.stop ? "Doch behalten" : "Abo kündigen"}</button></div>`;
-    return `<div class="bk">${back}<h2>${esc(a.name)}</h2><p class="sub">${esc(S.shop.name)}</p><div class="mini price"><b>${euro(a.price)}</b><span>im Monat</span></div><div class="list">${[a.text, "Gilt einmal am Tag", "Jederzeit zum Monatsende kündbar", "Deine Stempel bleiben erhalten"].map((x) => `<div class="f chk">${ic("ok")}<span>${esc(x)}</span></div>`).join("")}</div><button class="btn" data-a="abobuy" style="background:#111114">Zahlungspflichtig abschließen</button><p class="note">In der Demo wird nichts abgebucht.</p></div>`;
+    const c = me(), a = S.shop.abo;
+    if (aboOk(c)) return `<div class="bk">${backB()}<h2>${esc(a.name)}</h2><p class="sub">${esc(S.shop.name)}</p><div class="mini" style="margin:14px 0">${cardV(c)}</div><div class="list"><div class="f">${L("Preis")}<span class="r sub">${L("{0} im Monat", euro(c.abo.price))}</span></div><div class="f">${L(c.abo.stop ? "Endet am" : "Verlängert sich am")}<span class="r sub">${dateS(c.abo.stop ? c.abo.until : addDays(c.abo.until, 1))}</span></div></div><button class="btn ${c.abo.stop ? "" : "del"}" data-a="abostop">${L(c.abo.stop ? "Doch behalten" : "Abo kündigen")}</button></div>`;
+    return `<div class="bk">${backB()}<h2>${esc(a.name)}</h2><p class="sub">${esc(S.shop.name)}</p><div class="mini price"><b>${euro(a.price)}</b><span>${L("im Monat")}</span></div><div class="list">${[a.text, L("Gilt einmal am Tag"), L("Jederzeit zum Monatsende kündbar"), L("Deine Stempel bleiben erhalten")].map((x) => `<div class="f chk">${ic("ok")}<span>${esc(x)}</span></div>`).join("")}</div><button class="btn" data-a="abobuy" style="background:#111114">${L("Zahlungspflichtig abschließen")}</button><p class="note">${L("In der Demo wird nichts abgebucht.")}</p></div>`;
   };
   const bookV = () => {
-    const b = S.bk, back = '<button class="back" data-a="phone" data-v="wallet">Zurück zur Karte</button>';
-    if (b.done) return `<div class="bk"><div class="ok" style="padding-top:90px"><span class="c">${ic("ok")}</span><h2>${b.title}</h2><p class="sub">${esc(b.done)}</p></div><button class="btn" data-a="phone" data-v="wallet">Zur Karte</button></div>`;
-    const days = openDays(), day = days[b.day] ?? days[0], staffed = crew()[0] !== "", opts = staffed ? ["Egal wer", ...crew()] : [], sv = S.shop.services[b.service], old = S.bookings.find((x) => x.id === b.move);
+    const b = S.bk;
+    if (b.done) return `<div class="bk"><div class="ok" style="padding-top:90px"><span class="c">${ic("ok")}</span><h2>${b.title}</h2><p class="sub">${esc(b.done)}</p></div><button class="btn" data-a="phone" data-v="wallet">${L("Zur Karte")}</button></div>`;
+    const days = openDays(), day = days[b.day] ?? days[0], staffed = crew()[0] !== "", opts = staffed ? [L("Egal wer"), ...crew()] : [], sv = S.shop.services[b.service], old = S.bookings.find((x) => x.id === b.move);
     const list = day ? starts(day, staffed && b.staff > 0 ? [opts[b.staff]] : crew(), sv.min, b.move) : [];
     if (!list.includes(b.t)) b.t = null;
-    return `<div class="bk">${back}<h2>${old ? "Termin verschieben" : "Termin buchen"}</h2><p class="sub">${old ? `Bisher: ${dayName(old.d)}, ${hm(old.t)} Uhr` : esc(S.shop.name)}</p>
-  ${!old && mine().length ? `<h3>Deine Termine</h3>${mine().map((x) => `<div class="list" style="margin-bottom:8px"><div class="row"><span class="g"><b>${dayName(x.d)}, ${hm(x.t)} Uhr</b><small>${esc(x.service)}${x.staff && S.shop.useStaff ? " bei " + esc(x.staff) : ""}</small></span></div><div class="duo"><button data-a="move" data-v="${x.id}">Verschieben</button><button class="red" data-a="cancel" data-v="${x.id}">Absagen</button></div></div>`).join("")}` : ""}
-  <h3>Was brauchst du?</h3><div class="list">${S.shop.services.map((x, i) => `<button class="row pick" data-a="bk" data-k="service" data-v="${i}" aria-pressed="${b.service === i}"><span class="g"><b>${esc(x.name)}</b><small>${x.min} Min</small></span>${x.price ? `<span class="num">${euro(x.price)}</span>` : ""}<i></i></button>`).join("")}</div>
-  ${staffed ? `<h3>Bei wem?</h3><div class="chips">${opts.map((x, i) => `<button data-a="bk" data-k="staff" data-v="${i}" aria-pressed="${b.staff === i}">${esc(x)}</button>`).join("")}</div>` : ""}
-  <h3>Wann?</h3>${day ? `<div class="chips">${days.map((d, i) => `<button data-a="bk" data-k="day" data-v="${i}" aria-pressed="${d === day}">${d.short}</button>`).join("")}</div>
-  ${list.length ? `<div class="times" style="margin-top:10px">${list.map((t) => `<button data-a="bk" data-k="t" data-v="${t}" aria-pressed="${b.t === t}">${hm(t)}</button>`).join("")}</div>` : '<p class="note">An diesem Tag ist dafür nichts mehr frei.</p>'}` : '<p class="note">Gerade ist kein Termin möglich.</p>'}
-  <button class="btn" data-a="book" ${b.t === null ? "disabled" : ""}>${b.t === null ? "Uhrzeit wählen" : `${day.name}, ${hm(b.t)} Uhr ${old ? "nehmen" : "buchen"}`}</button></div>`;
+    return `<div class="bk">${backB()}<h2>${L(old ? "Termin verschieben" : "Termin buchen")}</h2><p class="sub">${old ? L("Bisher: {0}, {1}", dayName(old.d), uhr(old.t)) : esc(S.shop.name)}</p>
+  ${!old && mine().length ? `<h3>${L("Deine Termine")}</h3>${mine().map((x) => `<div class="list" style="margin-bottom:8px"><div class="row"><span class="g"><b>${dayName(x.d)}, ${uhr(x.t)}</b><small>${x.staff && S.shop.useStaff ? L("{0} bei {1}", esc(x.service), esc(x.staff)) : esc(x.service)}</small></span></div><div class="duo"><button data-a="move" data-v="${x.id}">${L("Verschieben")}</button><button class="red" data-a="cancel" data-v="${x.id}">${L("Absagen")}</button></div></div>`).join("")}` : ""}
+  <h3>${L("Was brauchst du?")}</h3><div class="list">${S.shop.services.map((x, i) => `<button class="row pick" data-a="bk" data-k="service" data-v="${i}" aria-pressed="${b.service === i}"><span class="g"><b>${esc(x.name)}</b><small>${L("{0} Min", x.min)}</small></span>${x.price ? `<span class="num">${euro(x.price)}</span>` : ""}<i></i></button>`).join("")}</div>
+  ${staffed ? `<h3>${L("Bei wem?")}</h3><div class="chips">${opts.map((x, i) => `<button data-a="bk" data-k="staff" data-v="${i}" aria-pressed="${b.staff === i}">${esc(x)}</button>`).join("")}</div>` : ""}
+  <h3>${L("Wann?")}</h3>${day ? `<div class="chips">${days.map((d, i) => `<button data-a="bk" data-k="day" data-v="${i}" aria-pressed="${d === day}">${d.short}</button>`).join("")}</div>
+  ${list.length ? `<div class="times" style="margin-top:10px">${list.map((t) => `<button data-a="bk" data-k="t" data-v="${t}" aria-pressed="${b.t === t}">${hm(t)}</button>`).join("")}</div>` : `<p class="note">${L("An diesem Tag ist dafür nichts mehr frei.")}</p>`}` : `<p class="note">${L("Gerade ist kein Termin möglich.")}</p>`}
+  <button class="btn" data-a="book" ${b.t === null ? "disabled" : ""}>${b.t === null ? L("Uhrzeit wählen") : L(old ? "{0}, {1} nehmen" : "{0}, {1} buchen", day.name, uhr(b.t))}</button></div>`;
   };
   const FRIENDS = ["Mara Vogt", "Deniz Kurt", "Paul Richter", "Sofia Marino", "Nils Berger", "Aylin Kaya"];
   const inviteV = () => {
     const l = S.customers.filter((c) => c.ref === S.me);
-    return `<div class="bk"><button class="back" data-a="phone" data-v="wallet">Zurück zur Karte</button><h2>Freund einladen</h2><p class="sub">Ihr bekommt beide 1 Stempel extra, sobald dein Freund das erste Mal da war.</p>
-  <div class="iqr">${QR}</div><p class="note">Dein Freund scannt den Code und hat die Karte.</p><button class="btn" data-a="friend" style="background:#111114">Freund meldet sich an</button><p class="note">In der Demo spielt dieser Knopf deinen Freund nach.</p>
-  ${l.length ? `<h3>Deine Freunde</h3><div class="list">${l.map((c) => `<div class="row"><span class="av">${esc(initials(c.name))}</span><span class="g"><b>${esc(c.name)}</b><small>${c.refDone ? "War da: 1 Stempel extra für euch beide" : "Hat die Karte, war noch nicht da"}</small></span></div>`).join("")}</div>` : ""}</div>`;
+    return `<div class="bk">${backB()}<h2>${L("Freund einladen")}</h2><p class="sub">${L("Ihr bekommt beide 1 Stempel extra, sobald dein Freund das erste Mal da war.")}</p>
+  <div class="iqr">${joinQR()}</div><p class="note">${L("Dein Freund scannt den Code und hat die Karte.")}</p>${JOIN ? "" : `<button class="btn" data-a="friend" style="background:#111114">${L("Freund meldet sich an")}</button><p class="note">${L("In der Demo spielt dieser Knopf deinen Freund nach.")}</p>`}
+  ${l.length ? `<h3>${L("Deine Freunde")}</h3><div class="list">${l.map((c) => `<div class="row"><span class="av">${esc(initials(c.name))}</span><span class="g"><b>${esc(c.name)}</b><small>${L(c.refDone ? "War da: 1 Stempel extra für euch beide" : "Hat die Karte, war noch nicht da")}</small></span></div>`).join("")}</div>` : ""}</div>`;
   };
-  const joinV = () => `<div class="bk"><button class="back" data-a="phone" data-v="lock">Abbrechen</button><h2>Hol dir deine Stempelkarte</h2><p class="sub">${esc(S.shop.name)}: ${S.shop.goal} Stempel, dann ${esc(S.shop.reward)}.</p>
-  <div class="mini" style="margin:14px 0">${stampSvg({ stamps: 0 })}</div><input class="in" id="jn" maxlength="40" placeholder="Dein Name" aria-label="Dein Name" autocomplete="off" value="${esc(S.join.name)}">
-  <div class="list" style="margin-top:10px"><div class="f"><span class="l">Geburtstag<small class="sub" style="display:block">freiwillig, ohne Jahr</small></span><span class="r"><select id="jd" aria-label="Tag"><option value="">Tag</option>${opt(Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0")), S.join.d, (x) => +x + ".")}</select><select id="jm" aria-label="Monat"><option value="">Monat</option>${opt(Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0")), S.join.m, (x) => new Date(2024, x - 1, 1).toLocaleDateString("de-DE", { month: "short" }))}</select></span></div></div>
-  <label class="ck"><input type="checkbox" id="jc" ${S.join.ok ? "checked" : ""}><span>${esc(S.shop.name)} darf mir Angebote und Erinnerungen über die Karte schicken. Das kann ich jederzeit abstellen.</span></label>
-  <button class="btn" id="jb" data-a="join" ${S.join.name.trim() ? "" : "disabled"} style="background:${S.join.name.trim() ? "#111114" : ""}">${S.os === "iphone" ? "Zu Apple Wallet hinzufügen" : "Zu Google Wallet hinzufügen"}</button></div>`;
+  const joinV = () => `<div class="bk">${JOIN ? "" : `<button class="back" data-a="phone" data-v="lock">${L("Abbrechen")}</button>`}<div class="seg lng">${Object.entries(LANGS).map(([k, n]) => `<button data-a="lang" data-v="${k}" lang="${k}" aria-pressed="${UL === k}">${n}</button>`).join("")}</div><h2>${L("Hol dir deine Stempelkarte")}</h2><p class="sub">${esc(L("{0}: {1} Stempel, dann {2}.", S.shop.name, S.shop.goal, S.shop.reward))}</p>
+  <div class="mini" style="margin:14px 0">${stampSvg({ stamps: 0 })}</div><input class="in" id="jn" maxlength="40" placeholder="${L("Dein Name")}" aria-label="${L("Dein Name")}" autocomplete="off" value="${esc(S.join.name)}">
+  <div class="list" style="margin-top:10px"><div class="f"><span class="l">${L("Geburtstag")}<small class="sub" style="display:block">${L("freiwillig, ohne Jahr")}</small></span><span class="r"><select id="jd" aria-label="${L("Tag")}"><option value="">${L("Tag")}</option>${opt(Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0")), S.join.d, (x) => +x + (UL === "de" ? "." : ""))}</select><select id="jm" aria-label="${L("Monat")}"><option value="">${L("Monat")}</option>${opt(Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0")), S.join.m, (x) => new Date(2024, x - 1, 1).toLocaleDateString(LOC[UL], { month: "short" }))}</select></span></div></div>
+  <label class="ck"><input type="checkbox" id="jc" ${S.join.ok ? "checked" : ""}><span>${esc(L("{0} darf mir Angebote und Erinnerungen über die Karte schicken. Das kann ich jederzeit abstellen.", S.shop.name))}</span></label>
+  <button class="btn" id="jb" data-a="join" ${S.join.name.trim() ? "" : "disabled"} style="background:${S.join.name.trim() ? "#111114" : ""}">${L(S.os === "iphone" ? "Zu Apple Wallet hinzufügen" : "Zu Google Wallet hinzufügen")}</button>${JOIN ? `<p class="note">${L("Vorführung: Die Karte öffnet sich hier im Browser, noch nicht im echten Wallet.")}</p>` : ""}</div>`;
   const clock = () => document.querySelectorAll("[data-clock]").forEach((e) => {
     e.textContent = today().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
   });
-  const sideOnly = () => matchMedia(APP ? "(max-width:899px)" : "(max-width:699px)").matches;
+  const sideOnly = () => !!JOIN || matchMedia(APP ? "(max-width:899px)" : "(max-width:699px)").matches;
   let pick = "";
   const given = (() => {
     try {
@@ -1117,7 +1643,7 @@ if (!window.stammkarteGeprueft) {
       return `<h2>Meine Läden</h2><div class="m3"><div><b>${M.list.length}</b><span>${M.list.length === 1 ? "Laden" : "Läden"}</span></div><div><b>${euro(paid.reduce((a, x) => a + x.price, 0))}</b><span>im Monat</span></div><div><b class="${due ? "late" : ""}">${due}</b><span>nicht bezahlt</span></div></div>
     <div class="list">${M.list.map((x) => `<button class="row" data-a="mopen" data-v="${x.id}">${mTile(x)}<span class="g"><b>${esc(x.name)}</b><small>${mInfo(x)}</small></span><span class="pl ${x.state}">${MS[x.state]}</span></button>`).join("")}</div>
     <button class="btn" data-a="mpage" data-v="new">Neuen Laden anlegen</button><button class="btn plain" data-a="mreset">Beispiel zurücksetzen</button>
-    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 28.12., 21:33 Uhr</p>`;
+    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 28.12., 22:22 Uhr</p>`;
     },
     new: () => `<button class="back" data-a="mhome">Zurück</button><h2>Neuer Laden</h2><div class="list" style="margin-top:14px">
     <div class="f"><label for="mf-name">Name</label><input type="text" id="mf-name" data-mf="name" maxlength="30" placeholder="Name vom Laden" autocomplete="off" value="${esc(mf.name)}"></div>
@@ -1139,6 +1665,11 @@ if (!window.stammkarteGeprueft) {
   };
   const vStart = () => `<div class="st"><h1>Willkommen${given ? ",<br>" + esc(given) : ""}</h1><p>Was für einen Laden hast du?</p><div class="list">${Object.entries(B).map(([k, b]) => `<button class="row pick" data-a="choose" data-v="${k}" aria-pressed="${pick === k}"><span class="ti" style="background:${b.color}"><svg viewBox="0 0 24 24">${Stamps.icon(b.symbol, "#fff")}</svg></span><span class="g"><b>${b.label}</b></span><i></i></button>`).join("")}</div><button class="btn" data-a="begin" ${pick ? "" : "disabled"}>${pick ? "Als " + B[pick].label + " starten" : "Branche wählen"}</button></div>`;
   const kinds = () => Object.entries(B).map(([k, b]) => `<button data-a="kind" data-v="${k}" aria-pressed="${S.kind === k}">${b.label}</button>`).join("");
+  const visit = (c) => {
+    const b = S.bookings.find((b2) => b2.cid === c.id && b2.d === dayKey(now()));
+    if (b) b.miss = false;
+    c.log.push({ at: now(), k: "s", ...b ? { sv: b.service, st: b.staff } : {} });
+  };
   const stamp = (c) => {
     if (aboToday(c)) {
       S.sheet = { type: "abo", id: c.id, no: true };
@@ -1149,24 +1680,60 @@ if (!window.stammkarteGeprueft) {
       c.last = now();
       c.abo.used++;
       c.abo.day = dayKey(now());
-      if (c.id === S.me) notify2(`${S.shop.abo.name}: gute Fahrt! ${units(c.abo.used)} in diesem Monat.`.replace("gute Fahrt", S.kind === "wasch" ? "gute Fahrt" : "viel Spaß"));
+      visit(c);
+      if (c.id === S.me) notify2(speak(() => L(S.kind === "wasch" ? "{0}: gute Fahrt! {1} in diesem Monat." : "{0}: viel Spaß! {1} in diesem Monat.", S.shop.abo.name, units(c.abo.used))));
       S.sheet = { type: "abo", id: c.id, cr: credit(c) };
       return;
     }
     c.prev = c.last;
     c.last = now();
     c.stamps++;
-    if (c.id === S.me) notify2(c.stamps >= S.shop.goal ? `Karte voll! Deine Prämie: ${S.shop.reward}` : `Dein Stempelstand: ${c.stamps}/${S.shop.goal}`);
+    visit(c);
+    if (c.id === S.me) notify2(speak(() => c.stamps >= S.shop.goal ? L("Karte voll! Deine Prämie: {0}", S.shop.reward) : L("Dein Stempelstand: {0}/{1}", c.stamps, S.shop.goal)));
     const cr = credit(c);
     S.sheet = { type: "done", id: c.id, cr, by: friendCame(c) };
   };
   const write = (text, to) => {
+    S.comp.until = "";
     S.msgTab = "self";
     S.draft = text;
     if (to) S.to = to;
     S.tab = "nachricht";
     S.sheet = null;
   };
+  const copy = (url, title, done) => {
+    if (sideOnly() && navigator.share) {
+      navigator.share({ title, url }).catch(() => {
+      });
+      return;
+    }
+    if (!navigator.clipboard) return prompt("Diesen Link verschicken:", url) && "";
+    navigator.clipboard.writeText(url).then(() => toast2(done), () => prompt("Diesen Link verschicken:", url));
+  };
+  const shrink = (file, w, h, cover) => new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), i = new Image();
+    i.onerror = () => {
+      URL.revokeObjectURL(u);
+      no();
+    };
+    i.onload = () => {
+      const iw = i.naturalWidth || w, ih = i.naturalHeight || h, f = (cover ? Math.max : Math.min)(w / iw, h / ih), c = document.createElement("canvas"), g = c.getContext("2d");
+      c.width = w;
+      c.height = h;
+      const paint = () => g.drawImage(i, (w - iw * f) / 2, (h - ih * f) / 2, iw * f, ih * f);
+      paint();
+      URL.revokeObjectURL(u);
+      let d = cover ? c.toDataURL("image/jpeg", 0.8) : c.toDataURL("image/png");
+      if (d.length > 2e5) {
+        g.globalCompositeOperation = "destination-over";
+        g.fillStyle = "#fff";
+        g.fillRect(0, 0, w, h);
+        d = c.toDataURL("image/jpeg", 0.8);
+      }
+      ok(d);
+    };
+    i.src = u;
+  });
   const A = {
     kind: (d) => {
       S = seed2(d.v);
@@ -1247,14 +1814,7 @@ if (!window.stammkarteGeprueft) {
       lastTab = null;
     },
     share: () => {
-      const url = accessUrl(mv.open && mv.page === "shop" ? mShop().name : "");
-      if (sideOnly() && navigator.share) {
-        navigator.share({ title: "Stammkarte", url }).catch(() => {
-        });
-        return;
-      }
-      if (!navigator.clipboard) return prompt("Diesen Link verschicken:", url) && "";
-      navigator.clipboard.writeText(url).then(() => toast2("Link kopiert. Jetzt an den Laden schicken."), () => prompt("Diesen Link verschicken:", url));
+      return copy(accessUrl(mv.open && mv.page === "shop" ? mShop().name : ""), "Stammkarte", "Link kopiert. Jetzt an den Laden schicken.");
     },
     side: (d) => {
       document.body.dataset.side = d.v;
@@ -1305,7 +1865,7 @@ if (!window.stammkarteGeprueft) {
       if (!slotOk(s)) return;
       const name = s.name.trim(), sv = S.shop.services[s.service], c = S.customers.find((x) => x.name === name);
       S.bookings.push({ id: "b" + Date.now(), d: s.d, t: s.t, len: sv.min, price: sv.price, staff: s.staff, cid: c?.id, name, service: sv.name });
-      if (c?.id === S.me) notify2(`Dein Termin: ${sv.name}, ${dayName(s.d)}, ${hm(s.t)} Uhr`);
+      if (c?.id === S.me) notify2(speak(() => L("Dein Termin: {0}, {1}, {2}", sv.name, dayName(s.d), uhr(s.t))));
       S.sheet = null;
       return `Eingetragen: ${name}, ${hm(s.t)} Uhr`;
     },
@@ -1319,7 +1879,7 @@ if (!window.stammkarteGeprueft) {
       const b = S.bookings.find((x) => x.id === S.sheet.id);
       S.bookings = S.bookings.filter((x) => x !== b);
       S.sheet = null;
-      if (b.cid === S.me) notify2(`Dein Termin fällt aus: ${dayName(b.d)}, ${hm(b.t)} Uhr`);
+      if (b.cid === S.me && !past(b)) notify2(speak(() => L("Dein Termin fällt aus: {0}, {1}", dayName(b.d), uhr(b.t))));
       return b.pause ? "Zeit ist wieder frei" : "Termin gelöscht";
     },
     sub: (d) => {
@@ -1403,14 +1963,17 @@ if (!window.stammkarteGeprueft) {
       for (const c of S.customers) if (c.abo && c.abo.until < key) {
         if (c.abo.stop || !S.shop.abo.on) {
           c.abo = null;
-          if (c.id === S.me) notify2(`${S.shop.abo.name} ist beendet. Du sammelst wieder Stempel.`);
+          if (c.id === S.me) notify2(speak(() => L("{0} ist beendet. Du sammelst wieder Stempel.", S.shop.abo.name)));
         } else c.abo = { ...c.abo, until: nextMonth(c.abo.until), used: 0 };
       }
       if (S.shop.booking && a.remind.on) {
         const l = S.bookings.filter((b) => b.d === addDays(key, 1) && b.cid);
-        l.filter((b) => b.cid === S.me).forEach((b) => notify2(`Morgen, ${hm(b.t)} Uhr: ${b.service}${b.staff && S.shop.useStaff ? " bei " + b.staff : ""}. Bis dann!`));
+        l.filter((b) => b.cid === S.me).forEach((b) => notify2(speak(() => L("Morgen, {0}: {1}. Bis dann!", uhr(b.t), b.staff && S.shop.useStaff ? L("{0} bei {1}", b.service, b.staff) : b.service))));
         log("Erinnerung an den Termin morgen", "Termin", [...new Set(l.map((b) => b.cid))].map(cust).filter(Boolean), false);
       }
+      const end = today();
+      end.setHours(23, 59, 59);
+      out.push(...runPlan(+end));
       let came = 0;
       S.customers.forEach((c, i) => {
         const m = S.sent.find((m2) => m2.ids?.includes(c.id) && now() - m2.at <= 7 * DAY);
@@ -1425,7 +1988,9 @@ if (!window.stammkarteGeprueft) {
           c.stamps = Math.min(c.extra ?? 0, S.shop.goal);
           c.extra = 0;
           c.rewards++;
+          c.log.push({ at: now(), k: "p" });
         } else c.stamps++;
+        visit(c);
         friendCame(c);
       });
       const n = out.reduce((x, y) => x + y, 0);
@@ -1476,6 +2041,7 @@ if (!window.stammkarteGeprueft) {
         c.abo.day = "";
       } else c.stamps--;
       c.last = c.prev ?? null;
+      c.log.pop();
       uncredit(S.sheet.cr, c);
       if (S.sheet.by) {
         const by = cust(S.sheet.by);
@@ -1493,11 +2059,65 @@ if (!window.stammkarteGeprueft) {
       c.stamps = Math.min(c.extra ?? 0, S.shop.goal);
       c.extra = 0;
       c.rewards++;
-      if (c.id === S.me) notify2(`Prämie eingelöst: ${S.shop.reward}`);
+      c.log.push({ at: now(), k: "p" });
+      if (c.id === S.me) notify2(speak(() => L("Prämie eingelöst: {0}", S.shop.reward)));
       S.sheet = { type: "done", id: c.id, redeemed: true };
     },
     write: () => write("", S.sheet.id),
-    tpl: (d) => write(S.shop.tpl[d.v]),
+    tpl: (d) => {
+      const g = vorlagen(), sun = (7 - today().getDay()) % 7 || 7;
+      write((g[d.k] ?? S.shop.tpl)[d.v]);
+      S.comp.until = d.k === "Angebote" ? addDays(dayKey(now()), sun) : "";
+    },
+    tg: (d) => {
+      S.tg = d.v;
+    },
+    later: () => {
+      const c = S.comp;
+      c.later = !c.later;
+      if (c.later && c.d <= dayKey(now())) c.d = addDays(dayKey(now()), 1);
+      if (c.later && c.until && c.until < c.d) c.until = c.d;
+    },
+    plandel: (d) => {
+      S.plan = S.plan.filter((p) => p.id !== d.v);
+      return "Geplante Nachricht gelöscht";
+    },
+    offend: () => {
+      S.offer = null;
+      return "Angebot ist von der Karte runter";
+    },
+    miss: () => {
+      const b = S.bookings.find((x) => x.id === S.sheet.id);
+      b.miss = !b.miss;
+      return b.miss ? `${b.name} war nicht da. Beim nächsten Termin siehst du das.` : "Zurückgenommen";
+    },
+    cv: (d) => {
+      S.sheet.v = d.v;
+      S.sheet.all = false;
+    },
+    logall: () => {
+      S.sheet.all = true;
+    },
+    updel: (d) => {
+      S.shop[d.v] = "";
+      if (d.v === "logo" && S.shop.symbol === "logo") S.shop.symbol = B[S.kind].symbol;
+      return d.v === "logo" ? "Logo entfernt" : "Titelbild entfernt";
+    },
+    print: () => {
+      let e = $("#druck");
+      if (!e) {
+        e = document.createElement("div");
+        e.id = "druck";
+        document.body.append(e);
+      }
+      e.innerHTML = poster();
+      setTimeout(() => window.print(), 150);
+    },
+    joinlink: () => copy(joinUrl(), S.shop.name, "Link kopiert. Jetzt bei Instagram einfügen."),
+    lang: (d) => {
+      if (S.phone === "join") S.join.lang = d.v;
+      else me().lang = d.v;
+    },
     fill: () => {
       const day = openDays()[S.day] ?? openDays()[0], g = gap(day);
       write(`${day.i > 1 ? "Am " : ""}${day.name} ${hShort(g[0])} bis ${hShort(g[1])} Uhr noch frei. Kommst du vorbei?`, "all");
@@ -1506,15 +2126,19 @@ if (!window.stammkarteGeprueft) {
       S.to = d.v;
     },
     send: () => {
-      const text = S.draft.trim(), l = reach();
-      if (!text || !l.length) return;
-      if (l.some((c) => c.msg === text)) return "Dieser Text kam zuletzt schon. Ändere ihn leicht, sonst zeigt das Handy nichts an.";
-      l.forEach((c) => {
-        c.msg = text;
-      });
-      logSent(text, S.to === "all" ? "Alle" : S.to === "late" ? "Lange nicht da" : l[0].name, l);
+      const text = S.draft.trim(), l = reach(), c = S.comp;
+      if (!canSend()) return;
+      if (c.later) {
+        const at = planAt();
+        S.plan.push({ id: "p" + Date.now() + S.plan.length, text, to: S.to, at, until: c.until });
+        S.draft = "";
+        S.comp = { later: false, d: "", h: 600, until: "" };
+        return `Geplant für ${inS(dayKey(at))}, ${hShort(new Date(at).getHours() * 60 + new Date(at).getMinutes())} Uhr`;
+      }
+      if (l.some((x) => x.msg === text)) return "Dieser Text kam zuletzt schon. Ändere ihn leicht, sonst zeigt das Handy nichts an.";
+      deliver({ text, to: S.to, until: c.until });
       S.draft = "";
-      if (l.some((c) => c.id === S.me)) notify2(text);
+      c.until = "";
       return `Verschickt an ${people(l.length)}`;
     },
     color: (d) => {
@@ -1561,8 +2185,10 @@ if (!window.stammkarteGeprueft) {
       if (staff === void 0 || !fits(day, staff, b.t, sv.min, b.move)) return "Diese Zeit ist gerade weg";
       S.bookings = S.bookings.filter((x) => x !== old);
       S.bookings.push({ id: "b" + Date.now(), d: day.key, t: b.t, len: sv.min, price: sv.price, staff, cid: c.id, name: c.name, service: sv.name });
-      b.title = old ? "Termin verschoben" : "Termin steht";
-      b.done = `${sv.name}${staff ? " bei " + staff : ""}, ${day.long}, ${hm(b.t)} Uhr`;
+      speak(() => {
+        b.title = L(old ? "Termin verschoben" : "Termin steht");
+        b.done = `${staff ? L("{0} bei {1}", sv.name, staff) : sv.name}, ${mkDay(day.key, S.shop.hours).long}, ${uhr(b.t)}`;
+      });
       S.tab = "heute";
       S.day = openDays().findIndex((x) => x.key === day.key);
       S.sheet = null;
@@ -1570,7 +2196,7 @@ if (!window.stammkarteGeprueft) {
     },
     friend: () => {
       const used = S.customers.map((c2) => c2.name), name = FRIENDS.find((x) => !used.includes(x)) ?? `Freund ${S.customers.length}`;
-      const c = { id: "n" + Date.now(), name, bday: "", stamps: 0, rewards: 0, last: null, cycle: S.shop.cycle, consent: true, msg: "", abo: null, ref: S.me, refDone: false };
+      const c = { id: "n" + Date.now(), name, bday: "", stamps: 0, rewards: 0, last: null, cycle: S.shop.cycle, consent: true, msg: "", abo: null, log: [], ref: S.me, refDone: false };
       S.customers.push(c);
       S.tab = "kunden";
       S.only = false;
@@ -1589,11 +2215,12 @@ if (!window.stammkarteGeprueft) {
     join: () => {
       const name = S.join.name.trim();
       if (!name) return;
-      const c = { id: "n" + Date.now(), name, bday: S.join.d && S.join.m && +S.join.d <= new Date(2024, +S.join.m, 0).getDate() ? `${S.join.m}-${S.join.d}` : "", stamps: 0, rewards: 0, last: null, cycle: S.shop.cycle, consent: S.join.ok, msg: "", abo: null };
+      const c = { id: "n" + Date.now(), name, bday: S.join.d && S.join.m && +S.join.d <= new Date(2024, +S.join.m, 0).getDate() ? `${S.join.m}-${S.join.d}` : "", stamps: 0, rewards: 0, last: null, cycle: S.shop.cycle, consent: S.join.ok, msg: "", abo: null, log: [], lang: S.join.lang };
       S.customers.push(c);
       S.me = c.id;
       S.nts = [];
-      S.join = { name: "", ok: false, d: "", m: "" };
+      S.join = { name: "", ok: false, d: "", m: "", lang: S.join.lang };
+      S.joined = true;
       S.phone = "wallet";
       S.tab = "kunden";
       S.only = false;

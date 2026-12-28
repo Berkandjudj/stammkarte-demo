@@ -238,3 +238,7 @@ select{appearance:none;-webkit-appearance:none;border:0;background:#ececf1;borde
 .pl{display:inline-block;font-size:13px;font-weight:600;border-radius:9px;padding:5px 10px;white-space:nowrap}.pl.aktiv{background:#e2f5e8;color:#14702f}.pl.test{background:#e6eeff;color:#0650cf}.pl.offen{background:#fde8e6;color:#b3231a}.pl.zu{background:#e4e4ea;color:#4a4a52}
 #chef .toast{position:fixed;left:50%;right:auto;transform:translateX(-50%);width:min(440px,calc(100vw - 32px));bottom:24px;top:auto}
 .abar .zl{margin-left:0}.top5 .zl{background:#e0eaff;color:#0650cf}
+/* Erfolg */
+.big{background:var(--blue);color:#fff;border-radius:18px;padding:20px 16px;margin-top:14px;text-align:center}.big b{display:block;font-size:44px;line-height:1.1;letter-spacing:-.025em}.big span{font-size:15px}
+.res{flex:none;text-align:right;font-size:14px;color:var(--sub)}.res b{display:block;color:#14702f;font-size:16px}
+.iqr{background:#fff;border-radius:18px;padding:18px;margin-top:14px;display:grid;place-items:center}.iqr svg{width:150px;height:150px}

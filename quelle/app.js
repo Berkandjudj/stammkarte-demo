@@ -67,6 +67,14 @@ const openDays = (n = 6, hours = S.shop.hours) => {
 }
 const dayName = key => { const d = mkDay(key, S.shop.hours); return d.i === 0 || d.i === 1 ? d.name : d.long }
 
+// Üblicher Umsatz pro Besuch, der Laden kann ihn unter „Erfolg“ ändern
+const AVG = { barber: 30, cafe: 7, kosmetik: 55, wasch: 14, imbiss: 11 }
+const REVIEW = 'Wie war es bei uns? Über eine ehrliche Bewertung bei Google freuen wir uns.'
+// Ältere gespeicherte Stände um neue Felder ergänzen
+const upgrade = s => {
+  s.shop.avg ??= AVG[s.kind]; s.shop.invite ??= true; s.shop.reviewUrl ??= ''; s.shop.auto.review ??= { on: true, text: REVIEW }; s.rev ??= { asked: 0, taps: 0 }
+  return s
+}
 function seed(kind) {
   S = null
   const p = B[kind], t = Date.now()
@@ -78,6 +86,12 @@ function seed(kind) {
     return { id: 'k' + i, name, bday, stamps: i === 0 ? p.goal - 2 : i === 5 ? p.goal : (i * 7 + 3) % p.goal, rewards: i % 4 === 0 ? 1 : 0, last: t - days * DAY, cycle, consent: i % 8 !== 3, msg: '',
       abo: p.abo && i % 3 === 1 ? { until: addDays(dayKey(t), 3 + i), used: 1 + i % 5, day: '', price: p.abo.price, stop: false } : null }
   })
+  ;[[4, 13], [9, 17], [14, 22]].forEach(([a, b]) => { customers[b].ref = 'k' + a; customers[b].refDone = true })
+  customers.forEach((c, i) => { c.asked = i % 3 !== 0 })
+  // Frühere Nachrichten: wer danach kam, hat innerhalb von 7 Tagen einen Stempel bekommen
+  const ok = customers.filter(c => c.consent), old = (id, text, to, days, ids, came) => ({ id, text, to, at: t - days * DAY, n: ids.length, ids: ids.map(c => c.id), came: came.map(c => c.id), free: came.filter(c => c.abo).map(c => c.id) })
+  const some = ok.filter((c, i) => i % 4 === 1)
+  const sent = [old('s1', p.tpl[0], 'Alle', 3, ok, ok.filter(c => c.id !== 'k0' && t - c.last < 3.5 * DAY).slice(0, 7)), old('s2', p.late, 'Automatisch: Lange nicht da', 10, some, some.slice(0, 2)), old('s3', p.tpl[1], 'Alle', 18, ok, ok.filter((c, i) => i % 2).slice(0, 9))]
   const services = p.services.map(([name, price, min]) => ({ name, price, min }))
   const bookings = []
   let x = 7, who = 0
@@ -90,21 +104,21 @@ function seed(kind) {
       bookings.push({ id: 'b' + bookings.length, d: d.key, t: at, len: sv.min, price: sv.price, staff, cid: c.id, name: c.name, service: sv.name }); at += sv.min
     }
   }))
-  return {
-    kind, seeded: dayKey(t), skip: 0, customers, bookings, sent: [], me: 'k0',
+  return upgrade({
+    kind, seeded: dayKey(t), skip: 0, customers, bookings, sent, rev: { asked: 38, taps: 11 }, me: 'k0',
     shop: { ...p, services, hours: p.hours.map(h => h && [...h]), staff: [...p.staff], near: p.near ?? 'In der Nähe? Komm kurz rein.', abo: { on: false, name: 'Monats-Flat', price: 29, text: 'So oft kommen, wie du willst', ...p.abo }, unit: p.unit ?? 'Besuch', units: p.units ?? 'Besuche',
       auto: { ...JSON.parse(JSON.stringify(p.auto ?? {})), remind: { on: true }, late: { on: true, text: p.late }, bday: { on: true, text: 'Alles Gute zum Geburtstag! Komm vorbei, wir haben etwas für dich.' } } },
     tab: 'heute', sub: '', msgTab: 'self', day: 0, q: '', only: false, to: 'all', draft: '', sheet: null,
     phone: 'lock', os: 'iphone', nts: [], bk: { service: 0, staff: 0, day: 0, t: null }, join: { name: '', ok: false, d: '', m: '' }
-  }
+  })
 }
 
 const load = () => { try {
   const s = JSON.parse(localStorage.getItem(KEY)), t = dayKey(Date.now())
   if (!s?.shop || !B[s.kind]) return
-  if (s.seeded === t) return s
+  if (s.seeded === t) return upgrade(s)
   // Vorführen beginnt jeden Tag frisch. Im Laden bleibt alles, was eingetragen wurde.
-  if (APP && !CHEF) return { ...s, seeded: t, day: 0, sheet: null, tab: 'heute', sub: '', bk: { service: 0, staff: 0, day: 0, t: null } }
+  if (APP && !CHEF) return upgrade({ ...s, seeded: t, day: 0, sheet: null, tab: 'heute', sub: '', bk: { service: 0, staff: 0, day: 0, t: null } })
 } catch {} }
 let S, toastTimer, fresh = 0
 const save = () => { if (S) try { localStorage.setItem(KEY, JSON.stringify(S)) } catch {} }
@@ -166,11 +180,42 @@ const mine = () => S.bookings.filter(b => b.cid === S.me && (b.d > dayKey(now())
 /* ---------- Laden-App ---------- */
 const status = `<div class="bar"><span data-clock></span><svg viewBox="0 0 54 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="26.500" y=".5" width="23" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="28" y="2" width="17" height="8" rx="1.800"/><path d="M51 4v4c1.300-.4 1.300-3.600 0-4z"/></svg></div>`
 
+/* ---------- Erfolg und Freunde */
+const logSent = (text, to, l, track = true) => { S.sent.unshift({ id: 's' + Date.now() + S.sent.length, text, to, n: l.length, at: now(), ...(track ? { ids: l.map(c => c.id), came: [], free: [] } : {}) }); S.sent = S.sent.slice(0, 60) }
+// Ein Besuch zählt nur für die letzte Nachricht, höchstens 7 Tage danach
+const credit = c => {
+  const m = S.sent.find(m => m.ids?.includes(c.id) && now() - m.at <= 7 * DAY)
+  if (!m || m.came.includes(c.id)) return ''
+  m.came.push(c.id); if (aboOk(c)) m.free.push(c.id); return m.id
+}
+const uncredit = (id, c) => { const m = S.sent.find(m => m.id === id); if (m) for (const k of ['came', 'free']) m[k] = m[k].filter(x => x !== c.id) }
+const extra = c => { if (c.stamps < S.shop.goal) c.stamps++; else c.extra = (c.extra ?? 0) + 1 }
+const unextra = c => { if (c.extra) c.extra--; else c.stamps = Math.max(0, c.stamps - 1) }
+// Erster Besuch eines geworbenen Kunden: beide bekommen einen Stempel extra
+const friendCame = c => {
+  const by = c.ref && !c.refDone && S.shop.invite && cust(c.ref); if (!by) return ''
+  c.refDone = true; extra(c); extra(by)
+  if (by.id === S.me) notify(`${c.name.split(' ')[0]} war da! Du bekommst 1 Stempel extra: ${by.stamps}/${S.shop.goal}`)
+  return by.id
+}
+const money = m => (m.came.length - m.free.length) * S.shop.avg
+const recent = () => S.sent.filter(m => m.ids && now() - m.at < 30 * DAY)
+const total = () => { const l = recent(); return { n: l.reduce((a, m) => a + m.came.length, 0), eur: l.reduce((a, m) => a + money(m), 0) } }
+const agoD = at => { const d = Math.round((noon(dayKey(now())) - noon(dayKey(at))) / DAY); return d <= 0 ? 'heute' : d === 1 ? 'gestern' : `vor ${d} Tagen` }
+const erfH = () => { const t = total(), l = recent(), fr = S.customers.filter(c => c.ref && c.refDone).length
+  return `<div class="big"><b>${euro(t.eur)}</b><span>etwa, von ${people(t.n)} nach einer Nachricht</span></div>
+  <h3>Nachrichten</h3>${l.length ? `<div class="list">${l.map(m => `<div class="row"><span class="g">${esc(m.text)}<small>${esc(m.to)}, ${people(m.n)}, ${agoD(m.at)}</small></span><span class="res"><b>${m.came.length === 1 ? '1 kam' : m.came.length + ' kamen'}</b>${euro(money(m))}</span></div>`).join('')}</div>` : '<p class="note">In den letzten 30 Tagen hast du nichts verschickt.</p>'}
+  <h3>Neue Kunden und Bewertungen</h3><div class="list"><div class="f">Durch Freunde gekommen<span class="r"><b class="num">${fr}</b></span></div><div class="f">Um Google-Bewertung gebeten<span class="r"><b class="num">${S.rev.asked}</b></span></div><div class="f">Davon Google geöffnet<span class="r"><b class="num">${S.rev.taps}</b></span></div></div>` }
+const vErfolg = () => `<button class="back" data-a="tab" data-v="heute">Zurück</button><h2>Erfolg</h2><p class="sub">Letzte 30 Tage</p><div id="erf">${erfH()}</div>
+  <h3>So wird gerechnet</h3><div class="list"><div class="f"><label for="avg">Umsatz pro Besuch in €</label><input type="text" inputmode="decimal" id="avg" maxlength="7" value="${String(S.shop.avg).replace('.', ',')}"></div></div>
+  <p class="note">Gezählt wird, wer bis zu 7 Tage nach einer Nachricht einen Stempel bekommt. Ob er nur deswegen kam, weiß die App nicht. Besuche mit Abo zählen mit 0 €.</p>`
 const vHeute = () => {
   const days = openDays(), late = S.customers.filter(isLate).length
   const week = S.customers.filter(c => c.last && daysOff(c) < 7).length
   let h = `<h2>${esc(S.shop.name)}</h2><p class="sub">${today().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
   <div class="stats"><button data-a="tab" data-v="kunden" data-late="0"><b>${S.customers.length}</b><span>Karten</span></button><button data-a="tab" data-v="kunden" data-late="0"><b>${week}</b><span>in 7 Tagen da</span></button><button class="${late ? 'late' : ''}" data-a="tab" data-v="kunden" data-late="1"><b>${late}</b><span>lange nicht da</span></button></div>`
+  const er = total()
+  h += `<div class="list" style="margin-top:12px"><button class="row" data-a="tab" data-v="erfolg"><span class="g"><b>Erfolg</b><small>${er.n === 1 ? '1 Kunde kam' : er.n + ' Kunden kamen'} nach Nachrichten</small></span><span class="res"><b>${euro(er.eur)}</b></span><span class="sub">${ic('vor')}</span></button></div>`
   const abos = S.customers.filter(aboOk)
   if (S.shop.abo.on || abos.length) h += `<div class="list" style="margin-top:12px"><button class="row" data-a="tab" data-v="kunden" data-late="abo"><span class="g"><b>${abos.length === 1 ? '1 Abo' : abos.length + ' Abos'}</b><small>${esc(S.shop.abo.name)}</small></span><span class="num">${euro(abos.reduce((a, c) => a + c.abo.price, 0))} im Monat</span></button></div>`
   if (S.shop.booking) {
@@ -204,13 +249,14 @@ const vKunden = () => `<h2>Kunden</h2><div class="seg" style="margin:12px 0 10px
 const vScan = () => { const c = me(), full = !aboOk(c) && c.stamps >= S.shop.goal
   return `<h2>Scannen</h2><p class="sub">Code auf der Karte vom Kunden vor die Kamera halten.</p><div class="finder">${QR}</div>
   <button class="btn" data-a="scan">${full ? 'Volle Karte' : 'Karte'} von ${esc(c.name.split(' ')[0])} scannen</button><p class="note">In der Demo ist die Kamera nachgestellt.</p>` }
-const vAuto = () => {
-  const a = S.shop.auto, card = (k, title, sub, field) => `<div class="list" style="margin-top:12px"><div class="f"><span><b>${title}</b><small class="sub" style="display:block">${sub}</small></span><button class="sw" role="switch" aria-checked="${a[k].on}" aria-label="${title}" data-a="auto" data-v="${k}"></button></div>${field && a[k].on && a[k].days ? `<div class="wd">${WD.map(([d, n]) => `<button data-a="lday" data-v="${d}" aria-label="${n}" aria-pressed="${a[k].days.includes(d)}">${n.slice(0, 2)}</button>`).join('')}</div>` : ''}${field && a[k].on ? `<textarea class="in" id="auto-${k}" data-auto="${k}" maxlength="160" aria-label="Text: ${title}" style="min-height:76px;border-radius:0">${esc(a[k].text)}</textarea>` : ''}</div>`
-  return `${S.shop.booking ? card('remind', 'Termin-Erinnerung', 'Einen Tag vor dem Termin') : ''}${card('late', 'Lange nicht da', 'Einmal, wenn ein Stammkunde ausbleibt', true)}${card('bday', 'Geburtstag', 'Am Tag selbst', true)}${a.lunch ? card('lunch', 'Mittagsangebot', 'Um 11 Uhr an diesen Tagen', true) : ''}${a.sun ? card('sun', 'Gutes Wetter', 'Wenn es trocken bleibt, höchstens einmal pro Woche', true) : ''}
+const autoCard = (k, title, sub, field) => { const a = S.shop.auto; return `<div class="list" style="margin-top:12px"><div class="f"><span><b>${title}</b><small class="sub" style="display:block">${sub}</small></span><button class="sw" role="switch" aria-checked="${a[k].on}" aria-label="${title}" data-a="auto" data-v="${k}"></button></div>${field && a[k].on && a[k].days ? `<div class="wd">${WD.map(([d, n]) => `<button data-a="lday" data-v="${d}" aria-label="${n}" aria-pressed="${a[k].days.includes(d)}">${n.slice(0, 2)}</button>`).join('')}</div>` : ''}${field && a[k].on ? `<textarea class="in" id="auto-${k}" data-auto="${k}" maxlength="160" aria-label="Text: ${title}" style="min-height:76px;border-radius:0">${esc(a[k].text)}</textarea>` : ''}</div>` }
+const reviewCard = () => autoCard('review', 'Google-Bewertung', 'Am Tag nach dem Besuch, einmal pro Kunde', true)
+const vAuto = () => { const a = S.shop.auto, card = autoCard
+  return `${S.shop.booking ? card('remind', 'Termin-Erinnerung', 'Einen Tag vor dem Termin') : ''}${card('late', 'Lange nicht da', 'Einmal, wenn ein Stammkunde ausbleibt', true)}${card('bday', 'Geburtstag', 'Am Tag selbst', true)}${reviewCard()}${a.lunch ? card('lunch', 'Mittagsangebot', 'Um 11 Uhr an diesen Tagen', true) : ''}${a.sun ? card('sun', 'Gutes Wetter', 'Wenn es trocken bleibt, höchstens einmal pro Woche', true) : ''}
   <button class="btn soft" data-a="next">Nächsten Tag abspielen</button><p class="note">Nur in der Demo: So siehst du, was die App von allein verschickt.</p>`
 }
 const sentList = () => S.sent.length ? `<h3>Verschickt</h3><div class="list">${S.sent.map(m => { const d = new Date(m.at), old = dayKey(d) !== dayKey(now())
-  return `<div class="row"><span class="g">${esc(m.text)}<small>${esc(m.to)}, ${people(m.n)}, ${old ? d.toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' }) + ' ' : ''}${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr</small></span></div>` }).join('')}</div>` : ''
+  return `<div class="row"><span class="g">${esc(m.text)}<small>${esc(m.to)}, ${people(m.n)}${m.ids ? `, ${m.came.length} ${m.came.length === 1 ? 'kam' : 'kamen'}` : ''}, ${old ? d.toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' }) + ' ' : ''}${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr</small></span></div>` }).join('')}</div>` : ''
 const vNachricht = () => `<h2>Nachricht</h2><div class="seg"><button data-a="msgtab" data-v="self" aria-pressed="${S.msgTab === 'self'}">Schreiben</button><button data-a="msgtab" data-v="auto" aria-pressed="${S.msgTab === 'auto'}">Automatisch</button></div>${S.msgTab === 'auto' ? vAuto() : vSelf()}${sentList()}`
 const vSelf = () => {
   const n = reach().length, one = cust(S.to), off = target().length - n
@@ -243,6 +289,8 @@ const SUBS = {
     <div class="f"><label for="abo-price">Preis im Monat in €</label><input type="text" inputmode="decimal" id="abo-price" data-abo="price" maxlength="7" value="${String(S.shop.abo.price).replace('.', ',')}"></div>
     <div class="f"><label for="abo-text">Vorteil</label><input type="text" id="abo-text" data-abo="text" maxlength="40" value="${esc(S.shop.abo.text)}"></div>` : ''}</div><p class="note">Ein Abo gilt einmal am Tag. Beim Scannen siehst du sofort, ob es gültig ist. Ein neuer Preis gilt nur für neue Abos.</p>`],
   kunden: ['Stammkunden und Ladennähe', () => `alle ${S.shop.cycle} Tage`, () => `<div class="list">${step('cycle', 'Kommen alle', ' Tage')}</div><p class="note">Gilt für neue Kunden. Danach lernt die App den Rhythmus jedes Kunden selbst.</p><h3>Hinweis in Ladennähe</h3><input class="in" id="s-near" data-k="near" maxlength="80" aria-label="Text in Ladennähe" value="${esc(S.shop.near)}">`],
+  freunde: ['Freunde werben', () => S.shop.invite ? 'an' : 'aus', () => `<div class="list">${sw('invite', 'Kunden können Freunde einladen')}</div><p class="note">Kommt der Freund das erste Mal, bekommen beide 1 Stempel extra. Nur anmelden reicht nicht.</p>`],
+  google: ['Google-Bewertung', () => S.shop.auto.review.on ? 'an' : 'aus', () => `${reviewCard()}<h3>Link zu deiner Google-Seite</h3><input class="in" type="url" id="s-reviewUrl" data-k="reviewUrl" maxlength="200" placeholder="https://" aria-label="Link zu deiner Google-Seite" value="${esc(S.shop.reviewUrl)}"><p class="note">Alle Kunden bekommen dieselbe Bitte. Eine Belohnung für Bewertungen verbietet Google.</p>`],
   neu: ['Neue Kunden', () => 'Code', () => `<div class="finder" style="background:#fff">${QR}</div><p class="note">Diesen Code an die Kasse stellen. Kunden scannen ihn und haben die Karte.</p>`]
 }
 const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}`
@@ -283,14 +331,14 @@ const sheet = () => {
   const head = t => `<div class="top"><h2>${t}</h2><button class="x" data-a="close" aria-label="Schließen">${ic('x')}</button></div>`
   let h
   if (s.type === 'abo') h = `<div class="ok"><span class="c ${s.no ? 'no' : ''}">${ic(s.no ? 'x' : 'ok')}</span><h2>${s.no ? 'Heute schon benutzt' : 'Abo ist gültig'}</h2><p class="sub">${esc(c.name)}, ${s.no ? 'das Abo gilt einmal am Tag' : `${units(c.abo.used)} in diesem Monat`}</p></div><div class="mini">${cardV(c)}</div><button class="btn" data-a="close">Fertig</button>${s.no ? '' : '<button class="btn plain" data-a="undo">Zurücknehmen</button>'}`
-  else if (s.type === 'done') h = `<div class="ok"><span class="c">${ic('ok')}</span><h2>${s.redeemed ? 'Prämie eingelöst' : 'Stempel für ' + esc(c.name.split(' ')[0])}</h2><p class="sub">${s.redeemed ? esc(S.shop.reward) : full ? 'Karte ist voll: ' + esc(S.shop.reward) : `Noch ${S.shop.goal - c.stamps} bis zur Prämie`}</p></div><div class="mini">${stampSvg(c)}</div>
+  else if (s.type === 'done') h = `<div class="ok"><span class="c">${ic('ok')}</span><h2>${s.redeemed ? 'Prämie eingelöst' : 'Stempel für ' + esc(c.name.split(' ')[0])}</h2><p class="sub">${s.redeemed ? esc(S.shop.reward) : full ? 'Karte ist voll: ' + esc(S.shop.reward) : `Noch ${S.shop.goal - c.stamps} bis zur Prämie`}${s.by ? `<br>Geworben von ${esc(cust(s.by).name)}: beide haben 1 Stempel extra` : ''}</p></div><div class="mini">${stampSvg(c)}</div>
     ${full ? '<button class="btn" data-a="redeem">Prämie jetzt einlösen</button>' : ''}<button class="btn ${full ? 'plain' : ''}" data-a="close">Fertig</button>${s.redeemed ? '' : '<button class="btn plain" data-a="undo">Stempel zurücknehmen</button>'}`
-  else h = head(esc(c.name)) + `<div class="mini">${cardV(c)}</div><div class="list" style="margin-top:12px"><div class="f">Letzter Besuch<span class="r sub">${ago(c)}</span></div><div class="f">Kommt etwa alle<span class="r sub">${c.cycle} Tage</span></div><div class="f">Prämien bisher<span class="r sub">${c.rewards}</span></div>${c.bday ? `<div class="f">Geburtstag<span class="r sub">${bdayText(c.bday)}</span></div>` : ''}<div class="f">Nachrichten<span class="r sub">${c.consent ? 'erlaubt' : 'nicht erlaubt'}</span></div></div>
+  else h = head(esc(c.name)) + `<div class="mini">${cardV(c)}</div><div class="list" style="margin-top:12px"><div class="f">Letzter Besuch<span class="r sub">${ago(c)}</span></div><div class="f">Kommt etwa alle<span class="r sub">${c.cycle} Tage</span></div><div class="f">Prämien bisher<span class="r sub">${c.rewards}</span></div>${c.bday ? `<div class="f">Geburtstag<span class="r sub">${bdayText(c.bday)}</span></div>` : ''}${c.ref && cust(c.ref) ? `<div class="f">Geworben von<span class="r sub">${esc(cust(c.ref).name)}</span></div>` : ''}<div class="f">Nachrichten<span class="r sub">${c.consent ? 'erlaubt' : 'nicht erlaubt'}</span></div></div>
     ${aboOk(c) ? `<button class="btn" data-a="stamp">${esc(S.shop.unit)} eintragen</button>` : full ? '<button class="btn" data-a="redeem">Prämie einlösen</button>' : '<button class="btn" data-a="stamp">Stempel geben</button>'}<button class="btn soft" data-a="write" ${c.consent ? '' : 'disabled'}>Nachricht schreiben</button>`
   return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`
 }
 const TABS = [['heute', 'Heute'], ['kunden', 'Kunden'], ['scan', 'Scannen'], ['nachricht', 'Nachricht'], ['laden', 'Laden']]
-const VIEWS = { heute: vHeute, kunden: vKunden, scan: vScan, nachricht: vNachricht, laden: vLaden }
+const VIEWS = { erfolg: vErfolg, heute: vHeute, kunden: vKunden, scan: vScan, nachricht: vNachricht, laden: vLaden }
 let lastTab
 function shop() {
   const v = $('#shop .view'), top = v && lastTab === S.tab ? v.scrollTop : 0, cs = $('#shop .chips')?.scrollLeft ?? 0
@@ -322,6 +370,11 @@ const bookV = () => {
   ${list.length ? `<div class="times" style="margin-top:10px">${list.map(t => `<button data-a="bk" data-k="t" data-v="${t}" aria-pressed="${b.t === t}">${hm(t)}</button>`).join('')}</div>` : '<p class="note">An diesem Tag ist dafür nichts mehr frei.</p>'}` : '<p class="note">Gerade ist kein Termin möglich.</p>'}
   <button class="btn" data-a="book" ${b.t === null ? 'disabled' : ''}>${b.t === null ? 'Uhrzeit wählen' : `${day.name}, ${hm(b.t)} Uhr ${old ? 'nehmen' : 'buchen'}`}</button></div>`
 }
+const FRIENDS = ['Mara Vogt', 'Deniz Kurt', 'Paul Richter', 'Sofia Marino', 'Nils Berger', 'Aylin Kaya']
+const inviteV = () => { const l = S.customers.filter(c => c.ref === S.me)
+  return `<div class="bk"><button class="back" data-a="phone" data-v="wallet">Zurück zur Karte</button><h2>Freund einladen</h2><p class="sub">Ihr bekommt beide 1 Stempel extra, sobald dein Freund das erste Mal da war.</p>
+  <div class="iqr">${QR}</div><p class="note">Dein Freund scannt den Code und hat die Karte.</p><button class="btn" data-a="friend" style="background:#111114">Freund meldet sich an</button><p class="note">In der Demo spielt dieser Knopf deinen Freund nach.</p>
+  ${l.length ? `<h3>Deine Freunde</h3><div class="list">${l.map(c => `<div class="row"><span class="av">${esc(initials(c.name))}</span><span class="g"><b>${esc(c.name)}</b><small>${c.refDone ? 'War da: 1 Stempel extra für euch beide' : 'Hat die Karte, war noch nicht da'}</small></span></div>`).join('')}</div>` : ''}</div>` }
 const joinV = () => `<div class="bk"><button class="back" data-a="phone" data-v="lock">Abbrechen</button><h2>Hol dir deine Stempelkarte</h2><p class="sub">${esc(S.shop.name)}: ${S.shop.goal} Stempel, dann ${esc(S.shop.reward)}.</p>
   <div class="mini" style="margin:14px 0">${stampSvg({ stamps: 0 })}</div><input class="in" id="jn" maxlength="40" placeholder="Dein Name" aria-label="Dein Name" autocomplete="off" value="${esc(S.join.name)}">
   <div class="list" style="margin-top:10px"><div class="f"><span class="l">Geburtstag<small class="sub" style="display:block">freiwillig, ohne Jahr</small></span><span class="r"><select id="jd" aria-label="Tag"><option value="">Tag</option>${opt(Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0')), S.join.d, x => +x + '.')}</select><select id="jm" aria-label="Monat"><option value="">Monat</option>${opt(Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0')), S.join.m, x => new Date(2024, x - 1, 1).toLocaleDateString('de-DE', { month: 'short' }))}</select></span></div></div>
@@ -331,13 +384,13 @@ function kunde() {
   const c = me(), el = $('#kunde'), sy = el.querySelector('.bk,.wal')?.scrollTop ?? 0, cl = [...el.querySelectorAll('.chips')].map(x => x.scrollLeft)
   el.className = 'phone ' + S.os
   el.style.setProperty('--card', S.shop.color); $('#shop').style.setProperty('--card', S.shop.color)
-  if ((S.phone === 'book' && !S.shop.booking) || (S.phone === 'abo' && !S.shop.abo.on && !aboOk(c))) S.phone = 'wallet'
+  if ((S.phone === 'book' && !S.shop.booking) || (S.phone === 'abo' && !S.shop.abo.on && !aboOk(c)) || (S.phone === 'invite' && !S.shop.invite)) S.phone = 'wallet'
   if (S.phone === 'lock') el.innerHTML = `<div class="lock">${APP ? '' : status}<div class="clock"><p>${today().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p><b data-clock></b></div>
-    <div class="stack" aria-live="polite">${S.nts.slice(-4).map((n, i, a) => `<button class="nt ${fresh && i === a.length - 1 ? 'new' : ''}" data-a="phone" data-v="wallet"><span class="ic">${symb()}</span><span><b>${esc(S.shop.name)}<i>${esc(n.when)}</i></b>${esc(n.text)}</span></button>`).join('')}</div><div class="home"></div></div>`
-  else el.innerHTML = (APP ? '' : status) + (S.phone === 'wallet' ? `<div class="wal"><h2>Wallet</h2>${S.os === 'iphone' ? '<div class="other" style="background:#3a3a42">Girokarte</div><div class="other" style="background:#0f7f74">Fitnessstudio</div>' : ''}${passV(c)}</div>` : S.phone === 'book' ? bookV() : S.phone === 'abo' ? aboV() : joinV()) + '<div class="home" style="margin-top:8px"></div>'
+    <div class="stack" aria-live="polite">${S.nts.slice(-4).map((n, i, a) => `<button class="nt ${fresh && i === a.length - 1 ? 'new' : ''}" ${n.rev ? `data-a="review" data-v="${S.nts.indexOf(n)}"` : 'data-a="phone" data-v="wallet"'}><span class="ic">${symb()}</span><span><b>${esc(S.shop.name)}<i>${esc(n.when)}</i></b>${esc(n.text)}</span></button>`).join('')}</div><div class="home"></div></div>`
+  else el.innerHTML = (APP ? '' : status) + (S.phone === 'wallet' ? `<div class="wal"><h2>Wallet</h2>${S.os === 'iphone' ? '<div class="other" style="background:#3a3a42">Girokarte</div><div class="other" style="background:#0f7f74">Fitnessstudio</div>' : ''}${passV(c)}</div>` : S.phone === 'book' ? bookV() : S.phone === 'abo' ? aboV() : S.phone === 'invite' ? inviteV() : joinV()) + '<div class="home" style="margin-top:8px"></div>'
   const n = el.querySelector('.bk,.wal'); if (n) n.scrollTop = sy
   el.querySelectorAll('.chips').forEach((x, i) => { x.scrollLeft = cl[i] ?? 0 })
-  $('#acts').innerHTML = `${APP ? '<button class="on" data-a="side" data-v="shop">Zurück zur App</button>' : ''}<button data-a="near">Am Laden vorbeigehen</button><button data-a="phone" data-v="${S.phone === 'lock' ? 'wallet' : 'lock'}">${S.phone === 'lock' ? 'Karte öffnen' : 'Sperrbildschirm'}</button>${S.shop.booking ? '<button data-a="phone" data-v="book">Termine</button>' : ''}${S.shop.abo.on || aboOk(c) ? '<button data-a="phone" data-v="abo">Abo</button>' : ''}<button data-a="phone" data-v="join">Neuer Kunde</button><button data-a="next">Nächster Tag</button><button data-a="os">${S.os === 'iphone' ? 'Android zeigen' : 'iPhone zeigen'}</button>`
+  $('#acts').innerHTML = `${APP ? '<button class="on" data-a="side" data-v="shop">Zurück zur App</button>' : ''}<button data-a="near">Am Laden vorbeigehen</button><button data-a="phone" data-v="${S.phone === 'lock' ? 'wallet' : 'lock'}">${S.phone === 'lock' ? 'Karte öffnen' : 'Sperrbildschirm'}</button>${S.shop.booking ? '<button data-a="phone" data-v="book">Termine</button>' : ''}${S.shop.abo.on || aboOk(c) ? '<button data-a="phone" data-v="abo">Abo</button>' : ''}${S.shop.invite ? '<button data-a="phone" data-v="invite">Freund einladen</button>' : ''}<button data-a="phone" data-v="join">Neuer Kunde</button><button data-a="next">Nächster Tag</button><button data-a="os">${S.os === 'iphone' ? 'Android zeigen' : 'iPhone zeigen'}</button>`
   fresh = 0; clock()
 }
 const clock = () => document.querySelectorAll('[data-clock]').forEach(e => { e.textContent = today().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) })
@@ -415,11 +468,12 @@ const stamp = c => {
   if (aboOk(c)) {
     c.prev = c.last; c.last = now(); c.abo.used++; c.abo.day = dayKey(now())
     if (c.id === S.me) notify(`${S.shop.abo.name}: gute Fahrt! ${units(c.abo.used)} in diesem Monat.`.replace('gute Fahrt', S.kind === 'wasch' ? 'gute Fahrt' : 'viel Spaß'))
-    S.sheet = { type: 'abo', id: c.id }; return
+    S.sheet = { type: 'abo', id: c.id, cr: credit(c) }; return
   }
   c.prev = c.last; c.last = now(); c.stamps++
   if (c.id === S.me) notify(c.stamps >= S.shop.goal ? `Karte voll! Deine Prämie: ${S.shop.reward}` : `Dein Stempelstand: ${c.stamps}/${S.shop.goal}`)
-  S.sheet = { type: 'done', id: c.id }
+  const cr = credit(c)
+  S.sheet = { type: 'done', id: c.id, cr, by: friendCame(c) }
 }
 const write = (text, to) => { S.msgTab = 'self'; S.draft = text; if (to) S.to = to; S.tab = 'nachricht'; S.sheet = null }
 const A = {
@@ -483,16 +537,20 @@ const A = {
   // Demo: springt einen Tag weiter und verschickt, was die Automatik an diesem Morgen verschicken würde.
   next: () => {
     S.skip++; S.day = 0; S.bk.day = 0; S.sheet = null; S.tab = 'nachricht'; S.msgTab = 'auto'
-    const a = S.shop.auto, key = dayKey(now()), out = [], log = (text, to, n) => { if (n) { S.sent.unshift({ text, to: 'Automatisch: ' + to, n, at: now() }); out.push(n) } }
+    const a = S.shop.auto, key = dayKey(now()), out = [], log = (text, to, l, track) => { if (l.length) { logSent(text, 'Automatisch: ' + to, l, track); out.push(l.length) } }
+    if (a.review.on && a.review.text.trim()) {
+      const l = S.customers.filter(c => c.consent && !c.asked && c.last && dayKey(c.last) === addDays(key, -1))
+      l.forEach(c => { c.asked = true; c.msg = a.review.text; if (c.id === S.me) { notify(a.review.text); S.nts[S.nts.length - 1].rev = true } }); S.rev.asked += l.length; log(a.review.text, 'Google-Bewertung', l, false)
+    }
     if (a.late.on && a.late.text.trim()) {
       const l = S.customers.filter(c => c.consent && isLate(c) && c.lateSent !== c.last)
-      l.forEach(c => { c.lateSent = c.last; c.msg = a.late.text; if (c.id === S.me) notify(a.late.text) }); log(a.late.text, 'Lange nicht da', l.length)
+      l.forEach(c => { c.lateSent = c.last; c.msg = a.late.text; if (c.id === S.me) notify(a.late.text) }); log(a.late.text, 'Lange nicht da', l)
     }
     if (a.bday.on && a.bday.text.trim()) {
       const l = S.customers.filter(c => c.consent && c.bday === key.slice(5))
-      l.forEach(c => { c.msg = a.bday.text; if (c.id === S.me) notify(a.bday.text) }); log(a.bday.text, 'Geburtstag', l.length)
+      l.forEach(c => { c.msg = a.bday.text; if (c.id === S.me) notify(a.bday.text) }); log(a.bday.text, 'Geburtstag', l)
     }
-    const all1 = (k, name) => { const l = S.customers.filter(c => c.consent); l.forEach(c => { c.msg = a[k].text; if (c.id === S.me) notify(a[k].text) }); log(a[k].text, name, l.length) }
+    const all1 = (k, name) => { const l = S.customers.filter(c => c.consent); l.forEach(c => { c.msg = a[k].text; if (c.id === S.me) notify(a[k].text) }); log(a[k].text, name, l) }
     if (a.lunch?.on && a.lunch.text.trim() && a.lunch.days.includes(noon(key).getDay()) && S.shop.hours[noon(key).getDay()]) all1('lunch', 'Mittagsangebot')
     // Das Wetter ist in der Demo ausgedacht: jeder dritte Tag leitet eine trockene Strecke ein.
     if (a.sun?.on && a.sun.text.trim() && S.skip % 3 === 1 && !(S.skip - a.sun.last < 7)) { a.sun.last = S.skip; all1('sun', 'Gutes Wetter') }
@@ -503,10 +561,19 @@ const A = {
     if (S.shop.booking && a.remind.on) {
       const l = S.bookings.filter(b => b.d === addDays(key, 1) && b.cid)
       l.filter(b => b.cid === S.me).forEach(b => notify(`Morgen, ${hm(b.t)} Uhr: ${b.service}${b.staff && S.shop.useStaff ? ' bei ' + b.staff : ''}. Bis dann!`))
-      log('Erinnerung an den Termin morgen', 'Termin', new Set(l.map(b => b.cid)).size)
+      log('Erinnerung an den Termin morgen', 'Termin', [...new Set(l.map(b => b.cid))].map(cust).filter(Boolean), false)
     }
+    // Demo: ein paar angeschriebene Kunden und eingeladene Freunde kommen an diesem Tag vorbei
+    let came = 0
+    S.customers.forEach((c, i) => {
+      const m = S.sent.find(m => m.ids?.includes(c.id) && now() - m.at <= 7 * DAY)
+      if (c.id === S.me || !((c.ref && !c.refDone) || (m && !m.came.includes(c.id) && (i * 31 + S.skip * 17) % 9 === 0))) return
+      came++; credit(c); c.last = now()
+      if (aboOk(c)) { c.abo.used++; c.abo.day = key } else if (c.stamps >= S.shop.goal) { c.stamps = Math.min(c.extra ?? 0, S.shop.goal); c.extra = 0; c.rewards++ } else c.stamps++
+      friendCame(c)
+    })
     const n = out.reduce((x, y) => x + y, 0)
-    return `${today().toLocaleDateString('de-DE', { weekday: 'long' })}: ${n ? (n === 1 ? '1 Nachricht' : n + ' Nachrichten') + ' automatisch verschickt' : 'heute war nichts zu verschicken'}`
+    return `${today().toLocaleDateString('de-DE', { weekday: 'long' })}: ${n ? (n === 1 ? '1 Nachricht' : n + ' Nachrichten') + ' automatisch verschickt' : 'heute war nichts zu verschicken'}${came ? `, ${came === 1 ? '1 Kunde kam' : came + ' Kunden kamen'} vorbei` : ''}`
   },
   lday: d => { const l = S.shop.auto.lunch, n = +d.v; l.days = l.days.includes(n) ? l.days.filter(x => x !== n) : [...l.days, n] },
   abosw: () => { S.shop.abo.on = !S.shop.abo.on },
@@ -520,8 +587,8 @@ const A = {
   },
   scan: () => { const c = me(); !aboOk(c) && c.stamps >= S.shop.goal ? S.sheet = { type: 'c', id: c.id } : stamp(c) },
   stamp: () => stamp(cust(S.sheet.id)),
-  undo: () => { const c = cust(S.sheet.id), a = S.sheet.type === 'abo'; if (a) { c.abo.used--; c.abo.day = '' } else c.stamps--; c.last = c.prev ?? null; if (c.id === S.me) S.nts.pop(); S.sheet = null; return a ? 'Zurückgenommen' : 'Stempel zurückgenommen' },
-  redeem: () => { const c = cust(S.sheet.id); c.stamps = 0; c.rewards++; if (c.id === S.me) notify(`Prämie eingelöst: ${S.shop.reward}`); S.sheet = { type: 'done', id: c.id, redeemed: true } },
+  undo: () => { const c = cust(S.sheet.id), a = S.sheet.type === 'abo'; if (a) { c.abo.used--; c.abo.day = '' } else c.stamps--; c.last = c.prev ?? null; uncredit(S.sheet.cr, c); if (S.sheet.by) { const by = cust(S.sheet.by); unextra(c); unextra(by); c.refDone = false; if (by.id === S.me) S.nts.pop() } if (c.id === S.me) S.nts.pop(); S.sheet = null; return a ? 'Zurückgenommen' : 'Stempel zurückgenommen' },
+  redeem: () => { const c = cust(S.sheet.id); c.stamps = Math.min(c.extra ?? 0, S.shop.goal); c.extra = 0; c.rewards++; if (c.id === S.me) notify(`Prämie eingelöst: ${S.shop.reward}`); S.sheet = { type: 'done', id: c.id, redeemed: true } },
   write: () => write('', S.sheet.id),
   tpl: d => write(S.shop.tpl[d.v]),
   fill: () => { const day = openDays()[S.day] ?? openDays()[0], g = gap(day); write(`${day.i > 1 ? 'Am ' : ''}${day.name} ${hShort(g[0])} bis ${hShort(g[1])} Uhr noch frei. Kommst du vorbei?`, 'all') },
@@ -530,7 +597,7 @@ const A = {
     const text = S.draft.trim(), l = reach(); if (!text || !l.length) return
     if (l.some(c => c.msg === text)) return 'Dieser Text kam zuletzt schon. Ändere ihn leicht, sonst zeigt das Handy nichts an.'
     l.forEach(c => { c.msg = text })
-    S.sent.unshift({ text, to: S.to === 'all' ? 'Alle' : S.to === 'late' ? 'Lange nicht da' : l[0].name, n: l.length, at: now() }); S.draft = ''
+    logSent(text, S.to === 'all' ? 'Alle' : S.to === 'late' ? 'Lange nicht da' : l[0].name, l); S.draft = ''
     if (l.some(c => c.id === S.me)) notify(text)
     return `Verschickt an ${people(l.length)}`
   },
@@ -554,6 +621,13 @@ const A = {
     S.tab = 'heute'; S.day = openDays().findIndex(x => x.key === day.key); S.sheet = null
     return `${old ? 'Verschoben' : 'Neuer Termin'}: ${c.name}, ${day.name} ${hm(b.t)} Uhr`
   },
+  friend: () => {
+    const used = S.customers.map(c => c.name), name = FRIENDS.find(x => !used.includes(x)) ?? `Freund ${S.customers.length}`
+    const c = { id: 'n' + Date.now(), name, bday: '', stamps: 0, rewards: 0, last: null, cycle: S.shop.cycle, consent: true, msg: '', abo: null, ref: S.me, refDone: false }
+    S.customers.push(c); S.tab = 'kunden'; S.only = false; S.q = ''; S.sheet = { type: 'c', id: c.id }
+    return `${name} hat jetzt eine Karte. Gib in der App den ersten Stempel.`
+  },
+  review: d => { const n = S.nts[d.v]; if (!n.done) { n.done = true; S.rev.taps++ } return 'Hier öffnet sich die Google-Seite vom Laden' },
   join: () => {
     const name = S.join.name.trim(); if (!name) return
     const c = { id: 'n' + Date.now(), name, bday: S.join.d && S.join.m && +S.join.d <= new Date(2024, +S.join.m, 0).getDate() ? `${S.join.m}-${S.join.d}` : '', stamps: 0, rewards: 0, last: null, cycle: S.shop.cycle, consent: S.join.ok, msg: '', abo: null }
@@ -586,6 +660,7 @@ function start(old) {
     const t = e.target
     if (t.dataset.mf) { mf[t.dataset.mf] = t.value; $('#mgo').disabled = !mOk(); return }
     if (t.dataset.mp !== undefined) { const n = mPrice(t.value); if (n !== null) { mShop().price = n; mSave() } return }
+    if (t.id === 'avg') { const n = mPrice(t.value); if (n !== null) { S.shop.avg = n; $('#erf').innerHTML = erfH(); save() } return }
     if (t.id === 'q') { S.q = t.value; $('#lc').innerHTML = listC() }
     else if (t.id === 'bn') { S.sheet.name = t.value; $('#hits').innerHTML = hits(); $('#bsave').disabled = !slotOk(S.sheet) }
     else if (t.id === 'draft') { S.draft = t.value; $('#cnt').textContent = S.draft.length + '/160'; $('#send').disabled = !(S.draft.trim() && reach().length) }

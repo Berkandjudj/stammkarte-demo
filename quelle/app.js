@@ -352,6 +352,9 @@ function toast(t) {
   $(mv.open ? '#chef' : document.body.dataset.side === 'kunde' && sideOnly() ? '#kunde' : '#shop').append(d); toastTimer = setTimeout(() => d.remove(), 2800)
 }
 let pick = ''
+// Der Zugangslink bringt den Ladennamen mit: #laden=Name. Er gilt nur beim ersten Start, danach zählt, was der Laden selbst einträgt.
+const given = (() => { try { return decodeURIComponent((/^#laden=([^#]*)/.exec(location.hash) || [])[1] || '').trim().slice(0, 30) } catch { return '' } })()
+const accessUrl = name => location.href.split('#')[0] + (name ? '#laden=' + encodeURIComponent(name).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16)) : '')
 /* ---------- Übersicht für den Betreiber (#chef). Beispieldaten, nur in diesem Browser. */
 const MKEY = 'stammkarte-meine-1'
 const mSeed = () => ({ list: [
@@ -383,7 +386,7 @@ const mPages = {
     <div class="f"><label for="mf-mail">E-Mail</label><input type="email" id="mf-mail" data-mf="mail" maxlength="60" placeholder="name@laden.de" autocomplete="off" value="${esc(mf.mail)}"></div>
     <div class="f"><label for="mf-price">Preis im Monat in €</label><input type="text" inputmode="decimal" id="mf-price" data-mf="price" maxlength="7" value="${esc(mf.price)}"></div>
     <div class="f"><label for="mf-days">Kostenlos testen</label><span class="r"><select id="mf-days" data-mf="days">${opt(['0', '7', '14', '30'], mf.days, x => x === '0' ? 'nein' : x + ' Tage')}</select></span></div></div>
-    <p class="note">Die Branche wählt der Laden selbst, wenn er das erste Mal reingeht.</p><button class="btn" id="mgo" data-a="madd" ${mOk() ? '' : 'disabled'}>Laden anlegen</button>`,
+    <p class="note">Der Name steht beim Laden schon drin. Die Branche wählt er selbst, wenn er das erste Mal reingeht.</p><button class="btn" id="mgo" data-a="madd" ${mOk() ? '' : 'disabled'}>Laden anlegen</button>`,
   shop: () => { const x = mShop(), f = (a, b) => `<div class="f">${a}<span class="r sub">${b}</span></div>`
     return `<button class="back" data-a="mhome">Zurück</button><div class="mh">${mTile(x)}<h2>${esc(x.name)}</h2></div><span class="pl ${x.state}">${MS[x.state]}</span>
     <div class="list" style="margin-top:14px">${f('Branche', x.kind ? B[x.kind].label : 'wählt er noch')}${f('E-Mail', esc(x.mail))}${f('Kunden mit Karte', x.n)}${f('Stempel diesen Monat', x.st)}${f('Zuletzt angemeldet', x.seen)}
@@ -394,7 +397,7 @@ const mPages = {
     ${x.state === 'zu' ? '<button class="btn soft" data-a="mlock">Zugang wieder freigeben</button>' : '<button class="btn del" data-a="mlock">Zugang sperren</button>'}
     <p class="note">In der Vorführung sind Zahlung, Erinnerung und Sperre nur nachgespielt.</p>` }
 }
-const vStart = () => `<div class="st"><h1>Willkommen</h1><p>Was für einen Laden hast du?</p><div class="list">${Object.entries(B).map(([k, b]) => `<button class="row pick" data-a="choose" data-v="${k}" aria-pressed="${pick === k}"><span class="ti" style="background:${b.color}"><svg viewBox="0 0 24 24">${Stamps.icon(b.symbol, '#fff')}</svg></span><span class="g"><b>${b.label}</b></span><i></i></button>`).join('')}</div><button class="btn" data-a="begin" ${pick ? '' : 'disabled'}>${pick ? 'Als ' + B[pick].label + ' starten' : 'Branche wählen'}</button></div>`
+const vStart = () => `<div class="st"><h1>Willkommen${given ? ',<br>' + esc(given) : ''}</h1><p>Was für einen Laden hast du?</p><div class="list">${Object.entries(B).map(([k, b]) => `<button class="row pick" data-a="choose" data-v="${k}" aria-pressed="${pick === k}"><span class="ti" style="background:${b.color}"><svg viewBox="0 0 24 24">${Stamps.icon(b.symbol, '#fff')}</svg></span><span class="g"><b>${b.label}</b></span><i></i></button>`).join('')}</div><button class="btn" data-a="begin" ${pick ? '' : 'disabled'}>${pick ? 'Als ' + B[pick].label + ' starten' : 'Branche wählen'}</button></div>`
 function all() {
   document.body.toggleAttribute('data-chef', mv.open)
   $('#chef') && ($('#chef').innerHTML = mv.open ? `<div class="mw">${mPages[mv.page]()}</div>` : '')
@@ -440,9 +443,9 @@ const A = {
   },
   mview: () => { const x = mShop(); if (S?.kind !== x.kind || S.shop.name !== x.name) { S = seed(x.kind); S.shop.name = x.name } lastTab = null; S.tab = 'heute'; S.sub = ''; S.sheet = null; mv.open = false; document.body.dataset.side = 'shop'; scrollTo(0, 0) },
   choose: d => { pick = d.v },
-  begin: () => { S = seed(pick); lastTab = null },
+  begin: () => { S = seed(pick); if (given) S.shop.name = given; lastTab = null },
   share: () => {
-    const url = location.href.split('#')[0]
+    const url = accessUrl(mv.open && mv.page === 'shop' ? mShop().name : '')
     if (sideOnly() && navigator.share) { navigator.share({ title: 'Stammkarte', url }).catch(() => {}); return }
     if (!navigator.clipboard) return prompt('Diesen Link verschicken:', url) && ''
     navigator.clipboard.writeText(url).then(() => toast('Link kopiert. Jetzt an den Laden schicken.'), () => prompt('Diesen Link verschicken:', url))
@@ -561,7 +564,7 @@ const A = {
 const sideBtns = () => document.querySelectorAll('.side button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === document.body.dataset.side))
 
 function start(old) {
-  if (APP && location.hash === '#neu') { try { localStorage.removeItem(KEY) } catch {} history.replaceState(null, '', location.href.split('#')[0]) }
+  if (APP && /#neu$/.test(location.hash)) { try { localStorage.removeItem(KEY) } catch {} history.replaceState(null, '', accessUrl(given)) }
   if (CHEF) M = mLoad()
   window.addEventListener('hashchange', () => location.reload())
   S = old?.S?.seeded === dayKey(Date.now()) ? old.S : load() ?? (APP && !CHEF ? null : seed('barber'))

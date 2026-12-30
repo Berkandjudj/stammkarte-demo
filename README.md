@@ -36,3 +36,9 @@ Termin, Besuche, Abo, Einladen und Sprache liegen auf dem Handy selbst. Unter bz
 ## Logo
 
 Liegt in `logo/`: `app-symbol.svg` (Startbildschirm, Ecken rundet das Handy ab), `app-symbol-rund.svg` und `zeichen-blau.svg`. Die PNG-Dateien sind daraus gemacht. In der App steht das Zeichen als `TN` in `quelle/app.js`.
+
+## Webseite (Entwurf)
+
+In `seite/` liegt der Entwurf für tornami.de: `index.html`, `impressum.html`, `datenschutz.html`, `stil.css` und Bilder aus der Demo. Die Dateien werden direkt geändert, nicht gebaut. „Demo ausprobieren“ öffnet `../index.html#neu`.
+
+Bevor die Seite online geht: gelbe Lücken in Impressum und Datenschutz füllen und prüfen lassen, `noindex` in allen drei Dateien entfernen, Symbol und Demo-Link anpassen. Die Texte zu Wallet, Nachrichten und Buchung beschreiben das fertige Produkt und stimmen erst, wenn es das wirklich kann.

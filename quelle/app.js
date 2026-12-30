@@ -467,7 +467,7 @@ let lastTab
 const where = () => S.tab + S.sub + (S.tab === 'nachricht' ? S.msgTab : '')
 function shop() {
   const v = $('#shop .view'), top = v && lastTab === where() ? v.scrollTop : 0, cs = [...document.querySelectorAll('#shop .chips')].map(x => x.scrollLeft)
-  $('#shop').innerHTML = (APP ? `<div class="abar">${CHEF && !ALLE ? '<button class="zl" data-a="mhome">Meine Läden</button>' : '<b class="tn">Tornami</b>'}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === 'scan' ? 'scan' : ''}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${l}</button>`).join('')}</nav>${sheet()}`
+  $('#shop').innerHTML = (APP ? `<div class="abar">${CHEF && !ALLE ? '<button class="zl" data-a="mhome">Meine Läden</button>' : `<b class="tn">${TN}</b>`}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === 'scan' ? 'scan' : ''}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${l}</button>`).join('')}</nav>${sheet()}`
   $('#shop .view').scrollTop = top
   if (lastTab === where()) document.querySelectorAll('#shop .chips').forEach((x, i) => { x.scrollLeft = cs[i] ?? 0 })
   lastTab = where(); clock()
@@ -580,7 +580,7 @@ const mTile = x => `<span class="ti" style="background:${x.kind ? B[x.kind].colo
 const mInfo = x => x.state === 'offen' ? 'Zahlung ist offen' : x.state === 'zu' ? 'Kommt nicht mehr rein' : x.state === 'test' ? (x.kind ? '' : 'Eingeladen, ') + (x.kind ? 'Noch ' : 'noch ') + (x.days === 1 ? '1 Tag' : x.days + ' Tage') : x.n + ' Kunden'
 const mPages = {
   list: () => { const paid = M.list.filter(x => x.state === 'aktiv'), due = M.list.filter(x => x.state === 'offen').length
-    return `<p class="tn">Tornami</p><h2>Meine Läden</h2><div class="m3"><div><b>${M.list.length}</b><span>${M.list.length === 1 ? 'Laden' : 'Läden'}</span></div><div><b>${euro(paid.reduce((a, x) => a + x.price, 0))}</b><span>im Monat</span></div><div><b class="${due ? 'late' : ''}">${due}</b><span>nicht bezahlt</span></div></div>
+    return `<p class="tn">${TN}</p><h2>Meine Läden</h2><div class="m3"><div><b>${M.list.length}</b><span>${M.list.length === 1 ? 'Laden' : 'Läden'}</span></div><div><b>${euro(paid.reduce((a, x) => a + x.price, 0))}</b><span>im Monat</span></div><div><b class="${due ? 'late' : ''}">${due}</b><span>nicht bezahlt</span></div></div>
     <div class="list">${M.list.map(x => `<button class="row" data-a="mopen" data-v="${x.id}">${mTile(x)}<span class="g"><b>${esc(x.name)}</b><small>${mInfo(x)}</small></span><span class="pl ${x.state}">${MS[x.state]}</span></button>`).join('')}</div>
     <button class="btn" data-a="mpage" data-v="new">Neuen Laden anlegen</button><button class="btn plain" data-a="mreset">Beispiel zurücksetzen</button>
     <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: __STAND__ Uhr</p>` },
@@ -600,7 +600,9 @@ const mPages = {
     ${x.state === 'zu' ? '<button class="btn soft" data-a="mlock">Zugang wieder freigeben</button>' : '<button class="btn del" data-a="mlock">Zugang sperren</button>'}
     <p class="note">In der Vorführung sind Zahlung, Erinnerung und Sperre nur nachgespielt.</p>` }
 }
-const vStart = () => `<div class="st"><p class="tn">Tornami</p><h1>Willkommen${given ? ',<br>' + esc(given) : ''}</h1><p>Was für einen Laden hast du?</p><div class="list">${Object.entries(B).map(([k, b]) => `<button class="row pick" data-a="choose" data-v="${k}" aria-pressed="${pick === k}"><span class="ti" style="background:${b.color}"><svg viewBox="0 0 24 24">${Stamps.icon(b.symbol, '#fff')}</svg></span><span class="g"><b>${b.label}</b></span><i></i></button>`).join('')}</div><button class="btn" data-a="begin" ${pick ? '' : 'disabled'}>${pick ? 'Als ' + B[pick].label + ' starten' : 'Branche wählen'}</button></div>`
+// Logo: das t, das zurückkommt. Vorlagen liegen in logo/
+const TN = `<svg viewBox="13 13 75 72" aria-hidden="true"><g fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M34.5 20V60.5a17.5 17.5 0 0 0 35 0V48.5"/><path d="M19.5 37.5H49.5"/><path d="M58 58L69.5 46.5L81 58"/></g></svg>Tornami`
+const vStart = () => `<div class="st"><p class="tn">${TN}</p><h1>Willkommen${given ? ',<br>' + esc(given) : ''}</h1><p>Was für einen Laden hast du?</p><div class="list">${Object.entries(B).map(([k, b]) => `<button class="row pick" data-a="choose" data-v="${k}" aria-pressed="${pick === k}"><span class="ti" style="background:${b.color}"><svg viewBox="0 0 24 24">${Stamps.icon(b.symbol, '#fff')}</svg></span><span class="g"><b>${b.label}</b></span><i></i></button>`).join('')}</div><button class="btn" data-a="begin" ${pick ? '' : 'disabled'}>${pick ? 'Als ' + B[pick].label + ' starten' : 'Branche wählen'}</button></div>`
 function all() {
   document.body.toggleAttribute('data-chef', mv.open)
   $('#chef') && ($('#chef').innerHTML = mv.open ? `<div class="mw">${mPages[mv.page]()}</div>` : '')

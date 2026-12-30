@@ -32,3 +32,7 @@ Das ist noch kein Login. Alles liegt nur im Browser des jeweiligen Geräts.
 ## Handy vom Kunden
 
 Termin, Besuche, Abo, Einladen und Sprache liegen auf dem Handy selbst. Unter bzw. neben dem Handy stehen nur Knöpfe zum Vorführen. Ist die Karte voll, liegt dort ein Geschenk; nach dem Öffnen bleibt die Karte golden, bis der Laden die Prämie einlöst.
+
+## Logo
+
+Liegt in `logo/`: `app-symbol.svg` (Startbildschirm, Ecken rundet das Handy ab), `app-symbol-rund.svg` und `zeichen-blau.svg`. Die PNG-Dateien sind daraus gemacht. In der App steht das Zeichen als `TN` in `quelle/app.js`.

@@ -310,7 +310,8 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 .apt .g{flex:1;min-width:0;overflow-wrap:anywhere}.apt b{display:block;font-size:21px;line-height:1.2;letter-spacing:-.01em}.apt small{display:block;font-size:14px;color:#55565c}.apt .chg{color:#0a50d0;font-weight:600;font-size:15px}
 @media(max-width:350px){.apt{gap:9px;padding:9px 11px}.apt b{font-size:17px}.apt .i{width:24px;height:24px}}
 /* Name der App. Kunden sehen ihn nicht, dort steht der Laden im Vordergrund. */
-.tn{color:var(--blue);font-weight:800;font-size:22px;letter-spacing:-.035em;line-height:1.2}
+.tn{display:flex;align-items:center;gap:.28em;color:var(--blue);font-weight:800;font-size:22px;letter-spacing:-.035em;line-height:1.2}
+.tn svg{width:1.2em;height:1.15em;flex:none}
 .st .tn{color:var(--blue);font-size:26px;margin:0 0 10px}#chef .tn{margin:0 0 2px}.abar .tn{margin-right:auto;align-self:center;padding-left:2px}
 @media(min-width:900px){.abar .tn{padding:10px 0 0 6px}}
 [data-join] .tn{display:none!important}

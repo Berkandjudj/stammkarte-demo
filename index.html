@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="stand" content="1798650891814">
+<meta name="stand" content="1798651232063">
 <title>Tornami</title>
 <link rel="icon" href="logo/tab.png">
 <link rel="apple-touch-icon" href="logo/app-symbol.png">
@@ -297,8 +297,7 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 .wal .sub{margin:-8px 0 12px}.wal h2{font-size:32px;line-height:1.1}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px 0;font-size:16px;line-height:1.25}.foot>div{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
 .pass{padding-bottom:14px}.pass .foot .qr,.android .pass .foot .qr{width:112px;margin:0;padding:7px;flex:none;order:0}.android .pass .foot{order:2;padding-bottom:12px}.android .pass .strip{order:1}.android .pass .offer{order:3}
-.go{display:flex;gap:10px;margin-top:12px}.go .btn{margin:0;flex:1;font-size:16px;padding:8px}
-.more{margin-top:14px;background:#f2f2f7}.wal .lng{margin:14px 0 4px}.m2{grid-template-columns:1fr 1fr}
+.wal .lng{margin:14px 0 4px}.m2{grid-template-columns:1fr 1fr}
 .pass button.strip{color:#fff;min-height:0;aspect-ratio:375/144;display:grid;place-items:center;align-content:center;gap:4px;font-weight:600;font-size:16px;width:100%}
 .gift svg{width:78px;height:78px;animation:wob 1.6s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes wob{0%,55%,100%{transform:none}62%{transform:rotate(-7deg)}70%{transform:rotate(7deg)}78%{transform:rotate(-5deg)}86%{transform:rotate(4deg)}}
@@ -320,7 +319,6 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 /* Termin beim Kunden */
 .apt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#e8f0ff;border-radius:16px;padding:10px 14px;margin:0 0 12px;color:var(--ink,#111114)}.apt .i{width:28px;height:28px;color:var(--blue);flex:none}
 .apt .g{flex:1;min-width:0;overflow-wrap:anywhere}.apt b{display:block;font-size:21px;line-height:1.2;letter-spacing:-.01em}.apt small{display:block;font-size:14px;color:#55565c}.apt .chg{color:#0a50d0;font-weight:600;font-size:15px}
-@media(max-width:350px){.apt{gap:9px;padding:9px 11px}.apt b{font-size:17px}.apt .i{width:24px;height:24px}}
 /* Name der App. Kunden sehen ihn nicht, dort steht der Laden im Vordergrund. */
 .tn{display:flex;align-items:center;gap:.28em;color:var(--blue);font-weight:800;font-size:22px;letter-spacing:-.035em;line-height:1.2}
 .tn svg{width:1.2em;height:1.15em;flex:none}
@@ -349,6 +347,13 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 #shop::after{content:"";position:absolute;z-index:2;left:0;right:0;bottom:0;height:calc(84px + var(--sab,0px));pointer-events:none;background:linear-gradient(#f2f2f600,#f2f2f6e6 55%,#f2f2f6)}
 #shop .finder{aspect-ratio:auto;height:clamp(150px,calc(100vh - 480px),330px)}#shop .finder svg{width:auto;height:min(58%,165px)}
 @media(max-width:899px){#shop .finder{height:clamp(130px,calc(100dvh - 396px),358px)}}
+/* Kundenhandy im selben Look. Die Karte selbst bleibt, wie sie ist. */
+#kunde .wal{background:var(--ground)}#kunde .list{border-radius:20px}#kunde .iqr{border-radius:22px}#kunde .bk .in{border-radius:18px}.btn{border-radius:18px}
+.apt{position:relative;background:#fff;border-radius:22px;padding:13px 14px}.apt b{font-size:24px;letter-spacing:-.02em}.apt .chg{position:absolute;top:8px;right:10px;background:#e6eeff;color:#0650cf;border-radius:12px;padding:1px 10px;font-size:14px;line-height:22px}
+.go .t{min-height:62px;flex-direction:row;align-items:center;gap:10px;padding:11px 12px}.go .g{flex:1}.go .g b{display:block;font-size:16px;line-height:1.2;font-weight:600;letter-spacing:-.01em}.go .t small{line-height:1.25;display:block}
+.go .t.blau{background:var(--blue);color:#fff}.go .blau .tq{background:#ffffff38!important}.go .t:last-child:nth-child(odd){grid-column:1/-1}.go .t:nth-child(even)[data-v=invite] small{display:none}
+@media(max-width:350px){.apt{gap:9px;padding:13px 11px}.apt b{font-size:21px}.go .t{padding:10px 9px;gap:8px}.go .g b{font-size:15px}.go .tq{width:32px;height:32px}}
+#kunde.phone{background:var(--ground)}
 </style>
 <script>
 if (!window.stammkarteGeprueft) {
@@ -1419,6 +1424,7 @@ globalThis.Sprachen = {
     neu: ["#3a3a3f", '<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><path d="M14 14h2.500v2.500M20 14v6h-5"/>'],
     da: ["#1b9a43", '<circle cx="12" cy="12" r="8.500"/><path d="M8.300 12.300l2.500 2.500 5-5.300"/>'],
     bday: ["#e2357a", '<path d="M4 19.500h16M5.500 19.500V13a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v6.500M5.500 15.500c2 1.500 4.300 1.500 6.500 0 2.200 1.500 4.500 1.500 6.500 0M12 11V8M12 4.500v.5"/>'],
+    gift: ["#e2357a", '<path d="M4.500 11.500v6.500a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6.500M3.500 8h17v3.500h-17zM12 8v12M12 8c-1-3.500-5.500-4.500-5.500-2S9.500 8 12 8zM12 8c1-3.500 5.500-4.500 5.500-2S14.500 8 12 8z"/>'],
     lunch: ["#c2570c", '<path d="M7 4v16M4.500 4v4.500a2.500 2.500 0 0 0 5 0V4M16.500 20v-6M16.500 14c-2 0-2.500-2-2.500-5s1-5 2.500-5z"/>'],
     sun: ["#e09600", '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400"/>']
   };
@@ -1634,7 +1640,7 @@ globalThis.Sprachen = {
   };
   const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}` : `<h2 style="margin-bottom:14px">Laden</h2><div class="tiles shp">${Object.entries(SUBS).filter(([k]) => k !== "leistungen" || S.shop.booking).map(([k, [t, v]]) => `<button class="t" data-a="sub" data-v="${k}">${tq(k)}<span class="g"><b>${t}</b><small>${esc(v())}</small></span></button>`).join("")}</div>${APP ? `
   ${CHEF ? `<h3>Nur für dich</h3><div class="chips wrap" role="group" aria-label="Branche">${kinds()}</div><button class="btn soft" data-a="share">Zugang für einen Laden kopieren</button><p class="note">Der Laden wählt beim ersten Öffnen seine Branche und sieht danach nur noch diese.</p>` : ""}
-  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 30.12., 18:14 Uhr</p>` : ""}`;
+  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 30.12., 18:20 Uhr</p>` : ""}`;
   const hits = () => {
     const q = S.sheet.name.trim().toLowerCase();
     if (!q) return "";
@@ -1701,17 +1707,17 @@ globalThis.Sprachen = {
   };
   const walletV = () => {
     const c = me(), n = S.shop.goal - c.stamps, free = /gratis|kostenlos|umsonst/i.test(S.shop.reward), ab = S.shop.abo;
-    const row = (v, t2, sub2) => `<button class="row" data-a="phone" data-v="${v}"><span class="g"><b>${t2}</b><small>${sub2}</small></span><span class="sub">${ic("vor")}</span></button>`;
+    const kachel = (v, icon, t2, sub2, cls = "") => `<button class="t ${cls}" data-a="phone" data-v="${v}">${tq(icon)}<span class="g"><b>${t2}</b>${sub2 ? `<small>${sub2}</small>` : ""}</span></button>`;
     const [t, sub] = aboOk(c) ? [esc(ab.name), L("{0} in diesem Monat", units(c.abo.used))] : full(c) ? c.opened ? [L("Geschafft!"), L("Deine Prämie wartet im Laden auf dich.")] : [L("Deine Karte ist voll"), L("Da ist ein Geschenk für dich.")] : [L(free ? "Noch {0} bis gratis" : "Noch {0} bis zur Prämie", n), L(c.stamps === 1 ? "1 Stempel hast du schon." : c.stamps ? "{0} Stempel hast du schon." : "Beim ersten Besuch geht es los.", c.stamps)];
     const ap = S.shop.booking && mine()[0];
-    return `<div class="wal"><h2>${t}</h2><p class="sub">${sub}</p>${ap ? `<button class="apt" data-a="phone" data-v="book">${ic("heute")}<span class="g"><small>${L("Dein nächster Termin")}</small><b>${dayName(ap.d)}, ${uhr(ap.t)}</b><small>${ap.staff && S.shop.useStaff ? L("{0} bei {1}", esc(ap.service), esc(ap.staff)) : esc(ap.service)}</small></span><span class="chg">${L("Ändern")}</span></button>` : ""}
-  ${passV(c)}<div class="go">${S.shop.booking ? `<button class="btn" data-a="phone" data-v="book">${L("Termin buchen")}</button>` : ""}<button class="btn soft" data-a="phone" data-v="visits">${L("Meine Besuche")}</button></div>
-  ${ab.on || aboOk(c) || S.shop.invite ? `<div class="list more">${ab.on || aboOk(c) ? row("abo", esc(aboOk(c) ? ab.name : L("Abo")), aboOk(c) ? L(c.abo.stop ? "Endet am {0}" : "Läuft bis {0}", dateS(c.abo.until)) : esc(ab.name) + ", " + L("{0} im Monat", euro(ab.price))) : ""}${S.shop.invite ? row("invite", L("Freund einladen"), L("1 Stempel extra für euch beide")) : ""}</div>` : ""}${langV()}</div>`;
+    return `<div class="wal"><h2>${t}</h2><p class="sub">${sub}</p>${ap ? `<button class="apt" data-a="phone" data-v="book">${tq("termine")}<span class="g"><small>${L("Dein nächster Termin")}</small><b>${dayName(ap.d)}, ${uhr(ap.t)}</b><small>${ap.staff && S.shop.useStaff ? L("{0} bei {1}", esc(ap.service), esc(ap.staff)) : esc(ap.service)}</small></span><span class="chg">${L("Ändern")}</span></button>` : ""}
+  ${passV(c)}<div class="tiles go">${S.shop.booking ? kachel("book", "termine", L("Termin buchen"), "", "blau") : ""}${kachel("visits", "da", L("Meine Besuche"), "")}${ab.on || aboOk(c) ? kachel("abo", "abo", esc(ab.name), aboOk(c) ? L(c.abo.stop ? "Endet am {0}" : "Läuft bis {0}", dateS(c.abo.until)) : L("{0} im Monat", euro(ab.price))) : ""}${S.shop.invite ? kachel("invite", "freunde", L("Freund einladen"), L("1 Stempel extra für euch beide")) : ""}</div>
+  ${langV()}</div>`;
   };
   const langV = () => `<div class="seg lng" role="group" aria-label="${L("Sprache")}">${Object.entries(LANGS).map(([k, n]) => `<button data-a="lang" data-v="${k}" lang="${k}" aria-pressed="${UL === k}">${n}</button>`).join("")}</div>`;
   const visitsV = () => {
     const c = me(), l = timeline(c), next = S.shop.booking ? mine() : [];
-    return `<div class="bk">${backB()}<h2>${L("Meine Besuche")}</h2><p class="sub">${esc(S.shop.name)}</p><div class="m3 m2"><div><b>${l.filter((x) => x.was).length}</b><span>${L("Besuche insgesamt")}</span></div><div><b>${c.rewards}</b><span>${L("Prämien bekommen")}</span></div></div>
+    return `<div class="bk">${backB()}<h2>${L("Meine Besuche")}</h2><p class="sub">${esc(S.shop.name)}</p><div class="tiles"><div class="t">${tq("da")}<b>${l.filter((x) => x.was).length}</b><small>${L("Besuche insgesamt")}</small></div><div class="t">${tq("gift")}<b>${c.rewards}</b><small>${L("Prämien bekommen")}</small></div></div>
   ${next.length ? `<h3>${L("Nächster Termin")}</h3><div class="list">${next.map((x) => `<button class="row" data-a="phone" data-v="book"><span class="g"><b>${dayName(x.d)}, ${uhr(x.t)}</b><small>${x.staff && S.shop.useStaff ? L("{0} bei {1}", esc(x.service), esc(x.staff)) : esc(x.service)}</small></span><span class="sub">${ic("vor")}</span></button>`).join("")}</div>` : ""}
   <h3>${L("Bisher")}</h3>${l.length ? `<div class="list">${l.map((x) => `<div class="row"><span class="g"><b>${x.sv ? x.st && S.shop.useStaff ? L("{0} bei {1}", esc(x.sv), esc(x.st)) : esc(x.sv) : L("Besuch im Laden")}</b>${x.miss || x.gift ? `<small>${L(x.miss ? "Termin verpasst" : "Prämie bekommen")}</small>` : ""}</span><span class="sub">${dShort(x.d)}</span></div>`).join("")}</div>` : `<p class="note">${L("Noch kein Besuch.")}</p>`}</div>`;
   };
@@ -1801,7 +1807,7 @@ globalThis.Sprachen = {
       return `<p class="tn">${TN}</p><h2>Meine Läden</h2><div class="m3"><div><b>${M.list.length}</b><span>${M.list.length === 1 ? "Laden" : "Läden"}</span></div><div><b>${euro(paid.reduce((a, x) => a + x.price, 0))}</b><span>im Monat</span></div><div><b class="${due ? "late" : ""}">${due}</b><span>nicht bezahlt</span></div></div>
     <div class="list">${M.list.map((x) => `<button class="row" data-a="mopen" data-v="${x.id}">${mTile(x)}<span class="g"><b>${esc(x.name)}</b><small>${mInfo(x)}</small></span><span class="pl ${x.state}">${MS[x.state]}</span></button>`).join("")}</div>
     <button class="btn" data-a="mpage" data-v="new">Neuen Laden anlegen</button><button class="btn plain" data-a="mreset">Beispiel zurücksetzen</button>
-    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 30.12., 18:14 Uhr</p>`;
+    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 30.12., 18:20 Uhr</p>`;
     },
     new: () => `<button class="back" data-a="mhome">Zurück</button><h2>Neuer Laden</h2><div class="list" style="margin-top:14px">
     <div class="f"><label for="mf-name">Name</label><input type="text" id="mf-name" data-mf="name" maxlength="30" placeholder="Name vom Laden" autocomplete="off" value="${esc(mf.name)}"></div>

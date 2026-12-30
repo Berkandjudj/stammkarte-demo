@@ -283,8 +283,7 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 .wal .sub{margin:-8px 0 12px}.wal h2{font-size:32px;line-height:1.1}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px 0;font-size:16px;line-height:1.25}.foot>div{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
 .pass{padding-bottom:14px}.pass .foot .qr,.android .pass .foot .qr{width:112px;margin:0;padding:7px;flex:none;order:0}.android .pass .foot{order:2;padding-bottom:12px}.android .pass .strip{order:1}.android .pass .offer{order:3}
-.go{display:flex;gap:10px;margin-top:12px}.go .btn{margin:0;flex:1;font-size:16px;padding:8px}
-.more{margin-top:14px;background:#f2f2f7}.wal .lng{margin:14px 0 4px}.m2{grid-template-columns:1fr 1fr}
+.wal .lng{margin:14px 0 4px}.m2{grid-template-columns:1fr 1fr}
 .pass button.strip{color:#fff;min-height:0;aspect-ratio:375/144;display:grid;place-items:center;align-content:center;gap:4px;font-weight:600;font-size:16px;width:100%}
 .gift svg{width:78px;height:78px;animation:wob 1.6s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes wob{0%,55%,100%{transform:none}62%{transform:rotate(-7deg)}70%{transform:rotate(7deg)}78%{transform:rotate(-5deg)}86%{transform:rotate(4deg)}}
@@ -306,7 +305,6 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 /* Termin beim Kunden */
 .apt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#e8f0ff;border-radius:16px;padding:10px 14px;margin:0 0 12px;color:var(--ink,#111114)}.apt .i{width:28px;height:28px;color:var(--blue);flex:none}
 .apt .g{flex:1;min-width:0;overflow-wrap:anywhere}.apt b{display:block;font-size:21px;line-height:1.2;letter-spacing:-.01em}.apt small{display:block;font-size:14px;color:#55565c}.apt .chg{color:#0a50d0;font-weight:600;font-size:15px}
-@media(max-width:350px){.apt{gap:9px;padding:9px 11px}.apt b{font-size:17px}.apt .i{width:24px;height:24px}}
 /* Name der App. Kunden sehen ihn nicht, dort steht der Laden im Vordergrund. */
 .tn{display:flex;align-items:center;gap:.28em;color:var(--blue);font-weight:800;font-size:22px;letter-spacing:-.035em;line-height:1.2}
 .tn svg{width:1.2em;height:1.15em;flex:none}
@@ -335,3 +333,10 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 #shop::after{content:"";position:absolute;z-index:2;left:0;right:0;bottom:0;height:calc(84px + var(--sab,0px));pointer-events:none;background:linear-gradient(#f2f2f600,#f2f2f6e6 55%,#f2f2f6)}
 #shop .finder{aspect-ratio:auto;height:clamp(150px,calc(100vh - 480px),330px)}#shop .finder svg{width:auto;height:min(58%,165px)}
 @media(max-width:899px){#shop .finder{height:clamp(130px,calc(100dvh - 396px),358px)}}
+/* Kundenhandy im selben Look. Die Karte selbst bleibt, wie sie ist. */
+#kunde .wal{background:var(--ground)}#kunde .list{border-radius:20px}#kunde .iqr{border-radius:22px}#kunde .bk .in{border-radius:18px}.btn{border-radius:18px}
+.apt{position:relative;background:#fff;border-radius:22px;padding:13px 14px}.apt b{font-size:24px;letter-spacing:-.02em}.apt .chg{position:absolute;top:8px;right:10px;background:#e6eeff;color:#0650cf;border-radius:12px;padding:1px 10px;font-size:14px;line-height:22px}
+.go .t{min-height:62px;flex-direction:row;align-items:center;gap:10px;padding:11px 12px}.go .g{flex:1}.go .g b{display:block;font-size:16px;line-height:1.2;font-weight:600;letter-spacing:-.01em}.go .t small{line-height:1.25;display:block}
+.go .t.blau{background:var(--blue);color:#fff}.go .blau .tq{background:#ffffff38!important}.go .t:last-child:nth-child(odd){grid-column:1/-1}.go .t:nth-child(even)[data-v=invite] small{display:none}
+@media(max-width:350px){.apt{gap:9px;padding:13px 11px}.apt b{font-size:21px}.go .t{padding:10px 9px;gap:8px}.go .g b{font-size:15px}.go .tq{width:32px;height:32px}}
+#kunde.phone{background:var(--ground)}

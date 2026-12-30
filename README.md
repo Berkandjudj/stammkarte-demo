@@ -1,6 +1,6 @@
-# stammkarte-demo
+# Tornami
 
-Klickbare Demo einer digitalen Stempelkarte mit App für den Laden. Alle Kunden, Termine und Zahlen sind erfunden, es wird nichts verschickt.
+„Tornami“ ist Italienisch für „komm zu mir zurück“. Klickbare Demo einer App, mit der kleine Läden ihre Kunden zurückholen: Termine, Kunden, Nachrichten und eine digitale Karte fürs Handy. Repository und Speicher heißen weiter `stammkarte`, damit Links und gespeicherte Daten bleiben. Alle Kunden, Termine und Zahlen sind erfunden, es wird nichts verschickt.
 
 **App öffnen:** https://raw.githack.com/Berkandjudj/stammkarte-demo/main/index.html
 

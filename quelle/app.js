@@ -331,18 +331,28 @@ const vErfolg = () => `<button class="back" data-a="tab" data-v="heute">Zurück<
   <h3>So wird gerechnet</h3><div class="list"><div class="f"><label for="avg">Umsatz pro Besuch in €</label><input type="text" inputmode="decimal" id="avg" maxlength="7" value="${String(S.shop.avg).replace('.', ',')}"></div></div>
   <p class="note">Gezählt wird, wer bis zu 7 Tage nach einer Nachricht einen Stempel bekommt. Ob er nur deswegen kam, weiß die App nicht. Besuche mit Abo zählen mit 0 €.</p>`
 // Ganz oben auf der Startseite: wer als Nächstes kommt
+// Unterer Teil der großen Kachel: der Tag auf einen Blick
+const tagZ = (teil, links, rechts) => `<span class="hb"><span>${links}</span>${teil === null ? '' : `<i class="hp"><i style="width:${Math.round(Math.min(1, teil) * 100)}%"></i></i>`}${rechts ? `<span>${rechts}</span>` : ''}</span>`
+const summe = l => { const n = l.reduce((a, b) => a + b.price, 0); return n ? euro(n) : '' }
+const tagTermine = day => { const l = S.bookings.filter(b => !b.pause && !b.miss && b.d === dayKey(now())), n = l.length, done = l.filter(b => b.t + b.len <= minNow()).length
+  if (!n) { const m = dayBookings(day).filter(b => !b.pause && !b.miss); return tagZ(null, m.length === 1 ? '1 Termin an diesem Tag' : `${m.length} Termine an diesem Tag`, summe(m)) }
+  return tagZ(done / n, done === n ? n === 1 ? 'Heute 1 Termin fertig' : `Alle ${n} Termine fertig` : n === 1 ? 'Heute 1 Termin' : `${done} von ${n} Terminen fertig`, summe(l)) }
+// Vergleich mit dem letzten Tag, an dem offen war
+const tagKunden = n => { let k = dayKey(now()), i = 0; do k = addDays(k, -1); while (mkDay(k, S.shop.hours).open === undefined && i++ < 60)
+  const v = S.customers.filter(c => c.log.some(x => x.k === 's' && dayKey(x.at) === k)).length, wann = i ? 'Am ' + noon(k).toLocaleDateString('de-DE', { weekday: 'long' }) : 'Gestern'
+  return v ? tagZ(n / v, n > v ? `Schon mehr als ${i ? wann.replace('Am', 'am') : 'gestern'}` : `${wann} ${v === 1 ? 'war es 1' : 'waren es ' + v}`, n > v ? `${v}` : '') : '' }
 const nextUp = days => {
   const real = b => !b.pause && !b.miss, left = S.bookings.filter(b => real(b) && b.d === dayKey(now()) && b.t + b.len > minNow())
   const day = left.length ? days[0]?.i === 0 ? days[0] : mkDay(dayKey(now()), S.shop.hours) : (k => k && mkDay(k, S.shop.hours))(S.bookings.filter(b => real(b) && b.d > dayKey(now())).map(b => b.d).sort()[0])
   const l = left.length ? left.sort((a, b) => a.t - b.t) : day ? dayBookings(day).filter(real) : []
   const what = b => esc([b.service, S.shop.useStaff && b.staff ? 'bei ' + b.staff : ''].filter(Boolean).join(' ')), f = l[0]
   const mi = b => missed(b.cid) ? `<span class="mi">${missed(b.cid)}× verpasst</span>` : ''
-  const hero = f ? `<button class="t hero ter" data-a="bopen" data-v="${f.id}"><b class="uz">${hm(f.t)}</b><span class="g"><small class="st1">${left.length ? f.t <= minNow() ? 'Läuft gerade' : 'Nächster Termin' : `Nächster Termin: ${day.name}`}</small><b>${esc(f.name)}</b><small>${what(f)}${mi(f)}</small></span></button>` : `<div class="t hero ter"><span class="g"><small class="st1">Termine</small><b>Noch keine Termine</b><small>${shown().includes('plan') ? 'Unten kannst du selbst einen eintragen.' : 'Sobald jemand bucht, steht es hier.'}</small></span></div>`
+  const hero = f ? `<button class="t hero ter" data-a="bopen" data-v="${f.id}"><b class="uz"><span>${hm(f.t)}</span>${mi(f)}</b><span class="g"><small class="st1">${left.length ? f.t <= minNow() ? 'Läuft gerade' : 'Nächster Termin' : `Nächster Termin: ${day.name}`}</small><b>${esc(f.name)}</b><small>${what(f)}</small></span>${tagTermine(day)}</button>` : `<div class="t hero ter"><span class="g"><small class="st1">Termine</small><b>Noch keine Termine</b><small>${shown().includes('plan') ? 'Unten kannst du selbst einen eintragen.' : 'Sobald jemand bucht, steht es hier.'}</small></span></div>`
   const more = `${l.length > 1 ? `<h3 class="nx">Danach<small>${left.length ? 'noch ' : ''}${l.length === 2 ? '1 Termin' : l.length - 1 + ' Termine'}</small></h3>` : ''}<div class="list${l.length > 1 ? '' : ' solo'}">${l.slice(1, 3).map(b => `<button class="row" data-a="bopen" data-v="${b.id}"><time>${hm(b.t)}</time><span class="g"><b>${esc(b.name)}</b><small>${what(b)}${left.length && b.t <= minNow() ? ', läuft gerade' : ''}</small></span>${mi(b)}</button>`).join('')}<button class="row" data-a="tab" data-v="vorbei"><span class="g">Letzte Termine<small>Wer war nicht da?</small></span><span class="sub">${ic('vor')}</span></button></div>`
   return [hero, more]
 }
 const cameToday = () => { const l = S.customers.filter(c => c.last && dayKey(c.last) === dayKey(now())).sort((a, b) => b.last - a.last)
-  return [l.length ? `<button class="t hero ter" data-a="open" data-v="${l[0].id}"><b class="uz">${l.length}</b><span class="g"><small class="st1">Heute</small><b>${l.length === 1 ? 'Kunde war da' : 'Kunden waren da'}</b><small>Zuletzt ${esc(l[0].name)}</small></span></button>` : '<div class="t hero ter"><span class="g"><small class="st1">Heute</small><b>Noch kein Kunde da</b><small>Sobald du eine Karte scannst, steht es hier.</small></span></div>', ''] }
+  return [l.length ? `<button class="t hero ter" data-a="open" data-v="${l[0].id}"><b class="uz">${l.length}</b><span class="g"><small class="st1">Heute</small><b>${l.length === 1 ? 'Kunde war da' : 'Kunden waren da'}</b><small>Zuletzt ${esc(l[0].name)}</small></span>${tagKunden(l.length)}</button>` : '<div class="t hero ter"><span class="g"><small class="st1">Heute</small><b>Noch kein Kunde da</b><small>Sobald du eine Karte scannst, steht es hier.</small></span></div>', ''] }
 const vVorbei = () => { const l = S.bookings.filter(b => !b.pause && past(b) && b.d >= addDays(dayKey(now()), -7)).sort((a, b) => b.d.localeCompare(a.d) || b.t - a.t), days = [...new Set(l.map(b => b.d))]
   return `<button class="back" data-a="tab" data-v="heute">Zurück</button><h2>Letzte Termine</h2><p class="sub">War jemand nicht da? Tippe den Termin an.</p>${days.map(d => `<h3>${mkDay(d, S.shop.hours).i === 0 ? 'Heute' : noon(d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</h3><div class="list">${l.filter(b => b.d === d).map(b => `<button class="row" data-a="bopen" data-v="${b.id}"><time>${hm(b.t)}</time><span class="g"><b>${esc(b.name)}</b><small>${esc(b.service)}${S.shop.useStaff && b.staff ? ' bei ' + esc(b.staff) : ''}</small></span>${b.miss ? '<span class="mi">nicht da</span>' : ''}</button>`).join('')}</div>`).join('') || '<p class="note">In den letzten 7 Tagen gab es keine Termine.</p>'}` }
 /* Checkliste: startet leer, jeder Laden trägt nur eigene Aufgaben ein. log merkt sich pro Tag, was wann von wem abgehakt wurde. */
@@ -453,7 +463,7 @@ const HOME = {
   check: ['liste', () => 'Checkliste', 'Kachel', 'k'],
   karten: ['karte', () => 'Alle Karten', 'Zahl', 'z'],
   woche: ['da', () => 'In 7 Tagen da', 'Zahl', 'z'],
-  late: ['zeiten', () => 'Lange nicht da', 'Zahl', 'z', null, '#f0352b'],
+  late: ['zeiten', () => 'Lange nicht da', 'Zahl', 'z', null, '#e8590c'],
   erfolg: ['leistungen', () => 'Durch Nachrichten', 'Zahl', 'z', null, '#e09600'],
   abo: ['abo', () => 'Abos', 'Kachel', 'k', () => S.shop.abo.on || S.customers.some(aboOk)],
   danach: ['termine', () => 'Weitere Termine', 'Liste', 'l', () => S.shop.booking],
@@ -476,7 +486,7 @@ const homeBlocks = () => {
     hero: () => up[0], danach: () => up[1], check: checkTile, frei: offTile, plan: () => planH(days),
     karten: () => tile(tq('karte'), S.customers.length, 'Karten', 'data-a="tab" data-v="kunden" data-late="0"', 'zahl'),
     woche: () => { const week = S.customers.filter(c => c.last && daysOff(c) < 7).length; return tile(tq('da'), week, 'in 7 Tagen da', 'data-a="tab" data-v="kunden" data-late="0"', 'zahl') },
-    late: () => { const late = S.customers.filter(isLate).length; return tile(tq('zeiten', '#f0352b'), late, 'lange nicht da', 'data-a="tab" data-v="kunden" data-late="1"', late ? 'zahl late' : 'zahl') },
+    late: () => { const late = S.customers.filter(isLate).length; return tile(tq('zeiten', '#e8590c'), late, 'lange nicht da', 'data-a="tab" data-v="kunden" data-late="1"', late ? 'zahl late' : 'zahl') },
     erfolg: () => { const er = total(); return tile(tq('leistungen', '#e09600'), euro(er.eur), 'durch Nachrichten', `data-a="tab" data-v="erfolg" aria-label="Erfolg: ${euro(er.eur)}, ${er.n === 1 ? '1 Kunde kam' : er.n + ' Kunden kamen'} nach Nachrichten"`, 'zahl') },
     abo: () => { const abos = S.customers.filter(aboOk); return `<button class="t wide" data-a="tab" data-v="kunden" data-late="abo">${tq('abo')}<span class="g"><b>${abos.length === 1 ? '1 Abo' : abos.length + ' Abos'}</b><small>${esc(S.shop.abo.name)}</small></span><span class="num">${euro(abos.reduce((a, c) => a + c.abo.price, 0))} im Monat</span></button>` },
     scan: () => `<button class="t wide" data-a="tab" data-v="scan">${tq('scan')}<span class="g"><b>Karte scannen</b><small>Stempel geben oder Prämie einlösen</small></span><span class="sub">${ic('vor')}</span></button>`,
@@ -490,6 +500,7 @@ const homeBlocks = () => {
 const isZ = k => !!k && HOME[k][3] === 'z'
 const breit = (l, i) => { let n = 0; while (isZ(l[i - n - 1])) n++; return !isZ(l[i]) || (n % 2 === 0 && !isZ(l[i + 1])) }
 const what = k => HOME[k][1]() + (HOME[k][2].startsWith('Liste') ? ', Liste' : '')
+const nameH = () => `<h2 class="marke"><span class="mz${S.shop.logo ? ' bild' : ''}" aria-hidden="true">${symb()}</span><span>${esc(S.shop.name)}</span></h2>`
 const vHeute = () => {
   const l = shown(), show = homeBlocks()
   // Aufeinanderfolgende Kacheln teilen sich ein Raster
@@ -499,13 +510,13 @@ const vHeute = () => {
     if (!grid) h += '<div class="tiles">'; grid = true
     h += isZ(k) && breit(l, i) ? show[k]().replace('class="t ', 'class="t ganz ') : show[k]()
   })
-  return `<h2>${esc(S.shop.name)}</h2><p class="sub tag"><span>${tagT()}</span><button class="bea" data-a="tab" data-v="start" aria-label="Startseite bearbeiten">Bearbeiten</button></p>${h}${grid ? '</div>' : ''}${l.length ? '' : '<div class="leer"><b>Hier ist gerade nichts</b><small>Tippe oben auf „Bearbeiten“ und wähle aus, was auf deiner Startseite stehen soll.</small></div>'}`
+  return `${nameH()}<p class="sub tag"><span>${tagT()}</span><button class="bea" data-a="tab" data-v="start" aria-label="Startseite bearbeiten">Bearbeiten</button></p>${h}${grid ? '</div>' : ''}${l.length ? '' : '<div class="leer"><b>Hier ist gerade nichts</b><small>Tippe oben auf „Bearbeiten“ und wähle aus, was auf deiner Startseite stehen soll.</small></div>'}`
 }
 /* Startseite bearbeiten wie auf dem iPhone: dieselbe Seite, alles wackelt. Halten und ziehen verschiebt, Minus entfernt, Plus fügt hinzu. */
 const block = (k, voll, show, knopf) => `<div class="eb ${HOME[k][3]}${voll ? ' voll' : ''}" data-b="${k}"><div class="ew"><div class="ei" inert aria-hidden="true">${show[k]() || `<div class="t wide">${tq(HOME[k][0], HOME[k][5])}<span class="g"><b>${HOME[k][1]()}</b><small>Gerade ist hier nichts</small></span></div>`}</div>${knopf}</div></div>`
 const vStartseite = () => {
   const l = shown(), show = homeBlocks()
-  return `<h2>${esc(S.shop.name)}</h2><div class="edbar"><button class="hinz" data-a="hadd">${li(LI.plus)}Hinzufügen</button><button class="fert" data-a="tab" data-v="heute">Fertig</button></div>
+  return `${nameH()}<div class="edbar"><button class="hinz" data-a="hadd">${li(LI.plus)}Hinzufügen</button><button class="fert" data-a="tab" data-v="heute">Fertig</button></div>
   <p class="note edh">${l.length ? 'Halten und ziehen zum Verschieben.' : 'Tippe auf „Hinzufügen“ und wähle aus, was hier stehen soll.'}</p>
   <div class="tiles edit">${l.map((k, i) => block(k, breit(l, i), show, `<button class="wegb" data-a="hoff" data-v="${k}" aria-label="${what(k)} entfernen">${li('<path d="M6.500 12h11"/>')}</button><span class="pfe"><button data-a="hmove" data-k="-1" data-v="${k}" aria-label="${what(k)} nach oben" ${i ? '' : 'disabled'}>${li(LI.hoch)}</button><button data-a="hmove" data-k="1" data-v="${k}" aria-label="${what(k)} nach unten" ${i < l.length - 1 ? '' : 'disabled'}>${li(LI.runter)}</button></span>`)).join('')}</div>
   ${S.shop.home ? '<button class="btn plain" data-a="hstd">Wie am Anfang</button>' : ''}`
@@ -538,7 +549,7 @@ const planH = days => {
   }
   return h
 }
-const rowC = c => `<button class="row" data-a="open" data-v="${c.id}"><span class="av a${[...c.name].reduce((a, x) => a + x.charCodeAt(0), 0) % 6}">${esc(initials(c.name))}</span><span class="g"><b>${esc(c.name)}</b><small class="${isLate(c) ? 'late' : ''}">${ago(c)}${isLate(c) ? `, sonst alle ${c.cycle}` : ''}</small></span><span class="num ${aboOk(c) ? 'isabo' : c.stamps >= S.shop.goal ? 'full' : ''}">${aboOk(c) ? 'Abo' : c.stamps >= S.shop.goal ? 'Voll' : `${c.stamps}/${S.shop.goal}`}${aboOk(c) ? '' : `<i class="pb"><i style="width:${Math.min(100, c.stamps / S.shop.goal * 100)}%"></i></i>`}</span></button>`
+const rowC = c => `<button class="row" data-a="open" data-v="${c.id}"><span class="av a${[...c.name].reduce((a, x) => a + x.charCodeAt(0), 0) % 6}">${esc(initials(c.name))}</span><span class="g"><b>${esc(c.name)}</b><small class="${isLate(c) ? 'spaet' : ''}">${ago(c)}${isLate(c) ? `, sonst alle ${c.cycle}` : ''}</small></span><span class="num ${aboOk(c) ? 'isabo' : c.stamps >= S.shop.goal ? 'full' : ''}">${aboOk(c) ? 'Abo' : c.stamps >= S.shop.goal ? 'Voll' : `${c.stamps}/${S.shop.goal}`}${aboOk(c) ? '' : `<i class="pb"><i style="width:${Math.min(100, c.stamps / S.shop.goal * 100)}%"></i></i>`}</span></button>`
 const listC = () => {
   const q = S.q.trim().toLowerCase()
   const l = S.customers.filter(c => (S.only === 'abo' ? aboOk(c) : !S.only || isLate(c)) && c.name.toLowerCase().includes(q)).sort((a, b) => S.only === true ? daysOff(b) / b.cycle - daysOff(a) / a.cycle : a.name.localeCompare(b.name, 'de'))

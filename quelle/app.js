@@ -347,8 +347,12 @@ const who = () => S.shop.useStaff && S.shop.staff.includes(S.todo.who) ? S.todo.
 const daysT = x => { const l = WD.filter(([d]) => x.days.includes(d)); return !l.length ? 'jeden Tag' : l.length === 1 ? 'jeden ' + l[0][1] : l.map(([, n]) => n.slice(0, 2)).join(', ') }
 // Bis wann etwas erledigt sein soll. Danach gilt es als überfällig und am Haus erscheint der rote Punkt.
 const limit = (when, key = dayKey(now())) => { const [a, z] = S.shop.hours[noon(key).getDay()] ?? [540, 1080]; return when === 'm' ? Math.min(Math.max(720, a + 60), z) : when === 'z' ? z - 60 : z }
+// Eigene Uhrzeit der Aufgabe, sonst die Frist der Tageszeit
+const dueAt = x => x.t ?? limit(x.when)
+const whenOf = t => t < 720 ? 'm' : t < limit('z') ? 'z' : 'a'
+const QTIMES = Array.from({ length: 76 }, (_, i) => 300 + i * 15)
 const minOf = at => new Date(at).getHours() * 60 + new Date(at).getMinutes()
-const over = () => { const key = dayKey(now()), t = minNow(); return due(key).filter(x => !ticked(key)[x.id] && t >= limit(x.when) && !(x.at && dayKey(x.at) === key && minOf(x.at) >= limit(x.when))) }
+const over = () => { const key = dayKey(now()), t = minNow(); return due(key).filter(x => !ticked(key)[x.id] && t >= dueAt(x) && !(x.at && dayKey(x.at) === key && minOf(x.at) >= dueAt(x))) }
 const checkTile = () => { const key = dayKey(now()), l = due(key), n = l.filter(x => ticked(key)[x.id]).length, all = l.length > 0 && n === l.length, o = over().length
   return `<button class="t wide" data-a="tab" data-v="check">${all ? tq('da') : tq('liste')}<span class="g"><b>Checkliste</b><small>${!live().length ? 'Eigene Aufgaben eintragen' : !l.length ? 'Heute steht nichts an' : all ? 'Alles erledigt' : `${n} von ${l.length} erledigt`}${o ? `<span class="rot">, ${o} überfällig</span>` : ''}</small></span>${l.length ? `<span class="pb tb"><i style="width:${n / l.length * 100}%"></i></span>` : ''}<span class="sub">${ic('vor')}</span></button>` }
 const li = p => `<svg class="li" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`
@@ -361,35 +365,40 @@ const vCheck = () => {
   if (!live().length) return `${head('')}<div class="leer">${tq('liste')}<b>Noch keine Aufgaben</b><small>Trage ein, was in deinem Laden zu tun ist. Jeden Tag beginnt die Liste wieder ohne Haken.</small></div><button class="btn" data-a="tadd">Erste Aufgabe eintragen</button>${old.length ? hist : ''}`
   const add = `<button class="btn soft" data-a="tadd">${li(LI.plus)}Aufgabe hinzufügen</button>`
   // Bearbeiten: alle Aufgaben, antippen zum Ändern, Pfeile für die Reihenfolge
-  if (ed) return `${head('<button class="bea" data-a="tmode">Fertig</button>')}${WHEN.map(([k, t]) => { const a = live().filter(x => x.when === k); return a.length ? `<h3>${t}</h3><div class="list">${a.map((x, i) => `<div class="td"><button class="tk" data-a="tedit" data-v="${x.id}"><span class="g"><b>${esc(x.text)}</b><small>${daysT(x)[0].toUpperCase() + daysT(x).slice(1)}</small></span></button><button class="pf" data-a="tmove" data-k="-1" data-v="${x.id}" aria-label="${esc(x.text)} nach oben" ${i ? '' : 'disabled'}>${li(LI.hoch)}</button><button class="pf" data-a="tmove" data-k="1" data-v="${x.id}" aria-label="${esc(x.text)} nach unten" ${i < a.length - 1 ? '' : 'disabled'}>${li(LI.runter)}</button></div>`).join('')}</div>` : '' }).join('')}<p class="note">Tippe eine Aufgabe an, um sie zu ändern oder zu löschen.</p>${add}`
-  const row = x => { const d = done[x.id]; return `<div class="td"><button class="tk" data-a="tick" data-v="${x.id}" aria-pressed="${!!d}"><i>${d ? ic('ok') : ''}</i><span class="g"><b>${esc(x.text)}</b>${d ? `<small>${d.by ? esc(d.by) + ', ' : ''}${hm(minOf(d.at))} Uhr</small>` : late.includes(x) ? '<small class="rot">überfällig</small>' : ''}</span></button></div>` }
+  if (ed) return `${head('<button class="bea" data-a="tmode">Fertig</button>')}${WHEN.map(([k, t]) => { const a = live().filter(x => x.when === k); return a.length ? `<h3>${t}</h3><div class="list">${a.map((x, i) => `<div class="td"><button class="tk" data-a="tedit" data-v="${x.id}"><span class="g"><b>${esc(x.text)}</b><small>${daysT(x)[0].toUpperCase() + daysT(x).slice(1)}${x.t != null ? `, ${hm(x.t)} Uhr` : ''}</small></span></button><button class="pf" data-a="tmove" data-k="-1" data-v="${x.id}" aria-label="${esc(x.text)} nach oben" ${i ? '' : 'disabled'}>${li(LI.hoch)}</button><button class="pf" data-a="tmove" data-k="1" data-v="${x.id}" aria-label="${esc(x.text)} nach unten" ${i < a.length - 1 ? '' : 'disabled'}>${li(LI.runter)}</button></div>`).join('')}</div>` : '' }).join('')}<p class="note">Tippe eine Aufgabe an, um sie zu ändern oder zu löschen.</p>${add}`
+  const row = x => { const d = done[x.id]; return `<div class="td"><button class="tk" data-a="tick" data-v="${x.id}" aria-pressed="${!!d}"><i>${d ? ic('ok') : ''}</i><span class="g"><b>${esc(x.text)}</b>${d ? `<small>${d.by ? esc(d.by) + ', ' : ''}${hm(minOf(d.at))} Uhr</small>` : late.includes(x) ? '<small class="rot">überfällig</small>' : ''}</span>${x.t != null ? `<time class="${late.includes(x) ? 'rot' : ''}">${hm(x.t)}</time>` : ''}</button></div>` }
   return `${head('<button class="bea" data-a="tmode">Bearbeiten</button>')}${l.length ? `<div class="stand"><div><b>${open.length ? `${fin.length} von ${l.length} erledigt` : 'Alles erledigt'}</b>${late.length ? `<span class="rot">${late.length} überfällig</span>` : ''}</div><span class="pb"><i style="width:${fin.length / l.length * 100}%"></i></span></div>` : '<p class="note">Heute steht nichts an.</p>'}
   ${open.length && team.length ? `<div class="wer"><span>Wer hakt ab?</span><div class="chips">${team.map(x => `<button data-a="twho" data-v="${esc(x)}" aria-pressed="${who() === x}">${esc(x)}</button>`).join('')}</div></div>` : ''}
-  ${WHEN.map(([k, t]) => { const a = open.filter(x => x.when === k); return a.length ? `<h3>${t}<small>bis ${hm(limit(k))} Uhr</small></h3><div class="list">${a.map(row).join('')}</div>` : '' }).join('')}
+  ${WHEN.map(([k, t]) => { const a = open.filter(x => x.when === k); return a.length ? `<h3>${t}${a.some(x => x.t == null) ? `<small>bis ${hm(limit(k))} Uhr</small>` : ''}</h3><div class="list">${a.map(row).join('')}</div>` : '' }).join('')}
   ${fin.length ? `<div class="list fin"><button class="row" data-a="tfold" aria-expanded="${!!S.tfold}"><span class="g"><b>${fin.length} erledigt</b></span>${li(S.tfold ? LI.hoch : LI.runter)}</button>${S.tfold ? fin.map(row).join('') : ''}</div>` : ''}
   ${add}
-  ${rest.length ? `<h3>Nicht heute</h3><div class="list">${rest.map(x => `<div class="td"><span class="tk"><span class="g"><b>${esc(x.text)}</b><small>${WHEN.find(w => w[0] === x.when)[1]}, ${daysT(x)}</small></span></span></div>`).join('')}</div>` : ''}${hist}`
+  ${rest.length ? `<h3>Nicht heute</h3><div class="list">${rest.map(x => `<div class="td"><span class="tk"><span class="g"><b>${esc(x.text)}</b><small>${WHEN.find(w => w[0] === x.when)[1]}, ${daysT(x)}</small></span>${x.t != null ? `<time>${hm(x.t)}</time>` : ''}</span></div>`).join('')}</div>` : ''}${hist}`
 }
 // Wochenzettel: die letzten 7 Tage samt heute. Gleiche Aufgaben stehen in einer Zeile, auch wenn ihre Tage geändert wurden.
 const week = () => {
   const key = dayKey(now()), ks = Array.from({ length: 7 }, (_, i) => addDays(key, i - 6)), rows = [], d = (k, o) => noon(k).toLocaleDateString('de-DE', o)
   for (const x of S.todo.items) if (ks.some(k => due(k).includes(x))) { const o = rows.find(y => y.text === x.text && y.when === x.when); o ? o.x.push(x) : rows.push({ text: x.text, when: x.when, x: [x] }) }
+  const uz = y => y.x[y.x.length - 1].t
   const cell = (y, k) => { const x = due(k).find(x => y.x.includes(x)); if (!x) return '<td class="no"></td>'; const t = ticked(k)[x.id]; return t ? `<td><b>✓</b>${hm(minOf(t.at))}${t.by ? `<br>${esc(t.by)}` : ''}</td>` : '<td><i></i></td>' }
-  return `<div class="wz"><h1>${esc(S.shop.name)}</h1><p>Checkliste, ${d(ks[0], { day: 'numeric', month: 'long' })} bis ${d(key, { day: 'numeric', month: 'long', year: 'numeric' })}</p><table><thead><tr><th>Aufgabe</th>${ks.map(k => `<th>${d(k, { weekday: 'short' })}<br>${d(k, { day: 'numeric', month: 'numeric' })}</th>`).join('')}</tr></thead>${WHEN.map(([w, t]) => { const a = rows.filter(y => y.when === w); return a.length ? `<tbody><tr><th colspan="8" class="gr">${t}</th></tr>${a.map(y => `<tr><td class="au">${esc(y.text)}</td>${ks.map(k => cell(y, k)).join('')}</tr>`).join('')}</tbody>` : '' }).join('')}</table><p class="lg"><b>✓</b> erledigt &nbsp;&nbsp; <i></i> offen &nbsp;&nbsp; <span class="no"></span> an diesem Tag nicht dran</p></div>`
+  return `<div class="wz"><h1>${esc(S.shop.name)}</h1><p>Checkliste, ${d(ks[0], { day: 'numeric', month: 'long' })} bis ${d(key, { day: 'numeric', month: 'long', year: 'numeric' })}</p><table><thead><tr><th>Aufgabe</th>${ks.map(k => `<th>${d(k, { weekday: 'short' })}<br>${d(k, { day: 'numeric', month: 'numeric' })}</th>`).join('')}</tr></thead>${WHEN.map(([w, t]) => { const a = rows.filter(y => y.when === w); return a.length ? `<tbody><tr><th colspan="8" class="gr">${t}</th></tr>${a.map(y => `<tr><td class="au">${esc(y.text)}${uz(y) != null ? `<br><small>${hm(uz(y))} Uhr</small>` : ''}</td>${ks.map(k => cell(y, k)).join('')}</tr>`).join('')}</tbody>` : '' }).join('')}</table><p class="lg"><b>✓</b> erledigt &nbsp;&nbsp; <i></i> offen &nbsp;&nbsp; <span class="no"></span> an diesem Tag nicht dran</p></div>`
 }
 const taskSheet = s => `<div class="top"><h2>${s.id ? 'Aufgabe ändern' : 'Neue Aufgabe'}</h2><button class="x" data-a="close" aria-label="Schließen">${ic('x')}</button></div>
   <input class="in" id="tn" maxlength="60" placeholder="Was ist zu tun?" aria-label="Was ist zu tun?" autocomplete="off" value="${esc(s.text)}">
   <h3>Wann?</h3><div class="chips wrap">${WHEN.map(([k, t]) => `<button data-a="twhen" data-v="${k}" aria-pressed="${s.when === k}">${t}</button>`).join('')}</div>
+  <div class="list uhrz"><div class="f"><label for="tt">Uhrzeit</label><span class="r"><select id="tt"><option value="">egal</option>${opt(QTIMES, s.t, t => hm(t) + ' Uhr')}</select></span></div></div>
   <h3>An welchen Tagen?</h3><div class="chips wrap tage"><button data-a="tday" data-v="" aria-pressed="${!s.days.length}">Jeden Tag</button>${WD.map(([d, n]) => `<button data-a="tday" data-v="${d}" aria-label="${n}" aria-pressed="${s.days.includes(d)}">${n.slice(0, 2)}</button>`).join('')}</div>
   ${s.days.length ? '' : '<p class="note">Jeden Tag heißt: immer, wenn dein Laden geöffnet hat.</p>'}
-  <button class="btn" id="tsave" data-a="tsave" ${s.text.trim() ? '' : 'disabled'}>Speichern</button>${s.id ? '<button class="btn plain red" data-a="tdel">Aufgabe löschen</button>' : `<button class="btn plain" id="tnext" data-a="tnext" ${s.text.trim() ? '' : 'disabled'}>Speichern und nächste eintragen</button>`}`
+  ${s.id ? `<button class="btn" id="tsave" data-a="tsave" ${s.text.trim() ? '' : 'disabled'}>Speichern</button><button class="btn plain red" data-a="tdel">Aufgabe löschen</button>` : `<div class="zwei"><button class="btn soft" id="tnext" data-a="tnext" ${s.text.trim() ? '' : 'disabled'}>Speichern, nächste</button><button class="btn" id="tsave" data-a="tsave" ${s.text.trim() ? '' : 'disabled'}>Speichern</button></div>`}`
 const taskSave = () => {
   const s = S.sheet, T = S.todo, text = s.text.trim(), key = dayKey(now()), days = [...s.days].sort(), old = T.items.find(x => x.id === s.id); if (!text) return false
-  const neu = { id: 'a' + Date.now() + T.items.length, text, when: s.when, days, from: key, at: now() }
+  const neu = { id: 'a' + Date.now() + T.items.length, text, when: s.when, t: s.t, days, from: key, at: now() }
   if (!old) T.items.push(neu)
   // Andere Tage gelten erst ab heute, sonst stimmt der Rückblick nicht mehr
   else if (old.from < key && String(old.days) !== String(days)) { old.gone = key; T.items.splice(T.items.indexOf(old) + 1, 0, neu); const d = ticked(key)[old.id]; if (d) { T.log[key][neu.id] = d; delete T.log[key][old.id] } }
-  else Object.assign(old, { text, days }, old.when === s.when ? {} : { when: s.when, at: now() })
+  else Object.assign(old, { text, days }, old.when === s.when && (old.t ?? null) === s.t ? {} : { when: s.when, t: s.t, at: now() })
+  // Mit Uhrzeit reiht sich die Aufgabe nach der Zeit ein. Die Pfeile können das danach ändern.
+  const x = T.items.find(y => y.id === (T.items.includes(neu) ? neu : old).id)
+  if (s.t !== null && (!old || (s.t0 ?? null) !== s.t || s.w0 !== s.when)) { const rest = T.items.filter(y => y !== x), i = rest.findIndex(y => !y.gone && y.when === x.when && y.t != null && y.t > x.t), l = rest.reduce((a, y, n) => !y.gone && y.when === x.when && y.t != null && y.t <= x.t ? n + 1 : a, -1); if (l >= 0) rest.splice(l, 0, x); else if (i >= 0) rest.splice(i, 0, x); else rest.push(x); T.items = rest }
   return true
 }
 const vHeute = () => {
@@ -892,12 +901,12 @@ const A = {
   tmove: d => { const T = S.todo.items, x = T.find(x => x.id === d.v), a = live().filter(y => y.when === x.when), y = a[a.indexOf(x) + +d.k]; if (y) { const i = T.indexOf(x), j = T.indexOf(y); T[i] = y; T[j] = x } },
   tprint: () => paper(week()),
   twho: d => { S.todo.who = who() === d.v ? '' : d.v },
-  tadd: () => { S.sheet = { type: 'task', id: '', text: '', when: 'm', days: [] } },
-  tedit: d => { const x = S.todo.items.find(x => x.id === d.v); S.sheet = { type: 'task', id: x.id, text: x.text, when: x.when, days: [...x.days] } },
+  tadd: () => { S.sheet = { type: 'task', id: '', text: '', when: 'm', t: null, days: [] } },
+  tedit: d => { const x = S.todo.items.find(x => x.id === d.v); S.sheet = { type: 'task', id: x.id, text: x.text, when: x.when, t: x.t ?? null, t0: x.t ?? null, w0: x.when, days: [...x.days] } },
   twhen: d => { S.sheet.when = d.v },
   tday: d => { const s = S.sheet, n = +d.v; s.days = d.v === '' ? [] : s.days.includes(n) ? s.days.filter(x => x !== n) : [...s.days, n]; if (s.days.length === 7) s.days = [] },
   tsave: () => { if (taskSave()) S.sheet = null },
-  tnext: () => { if (taskSave()) S.sheet.text = '' },
+  tnext: () => { if (taskSave()) Object.assign(S.sheet, { text: '', t: null }) },
   tdel: () => { const T = S.todo, x = T.items.find(x => x.id === S.sheet.id), key = dayKey(now()); if (x.from < key) x.gone = key; else T.items = T.items.filter(y => y !== x); delete ticked(key)[x.id]; S.sheet = null; return 'Aufgabe gelöscht' },
   color: d => { S.shop.color = d.v }, symbol: d => { S.shop.symbol = d.v },
   step: d => { const [lo, hi] = d.k === 'goal' ? [3, 12] : [3, 90]; S.shop[d.k] = Math.min(hi, Math.max(lo, S.shop[d.k] + +d.v)); if (d.k === 'goal') S.customers.forEach(c => { c.stamps = Math.min(c.stamps, S.shop.goal) }) },
@@ -985,6 +994,8 @@ function start(old) {
     if (t.id === 'avg') { const n = mPrice(t.value); if (n !== null) { S.shop.avg = n; $('#erf').innerHTML = erfH(); save() } return }
     if (t.id === 'q') { S.q = t.value; $('#lc').innerHTML = listC() }
     else if (t.id === 'bn') { S.sheet.name = t.value; $('#hits').innerHTML = hits(); $('#bsave').disabled = !slotOk(S.sheet) }
+    // Die Tageszeit springt passend zur Uhrzeit mit, ohne das offene Auswahlrad neu zu zeichnen
+    else if (t.id === 'tt') { const x = S.sheet; x.t = t.value === '' ? null : +t.value; if (x.t !== null) x.when = whenOf(x.t); document.querySelectorAll('#shop [data-a=twhen]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === x.when)) }
     else if (t.id === 'tn') { S.sheet.text = t.value; for (const b of ['#tsave', '#tnext']) if ($(b)) $(b).disabled = !t.value.trim() }
     else if (t.id === 'draft') { S.draft = t.value; $('#cnt').textContent = S.draft.length + '/160'; $('#send').disabled = !canSend(); $('#hint').textContent = sendHint(); $('#hint').hidden = !sendHint() }
     else if (t.id === 'jn') { S.join.name = t.value; const ok = !!t.value.trim(); $('#jb').disabled = !ok; $('#jb').style.background = ok ? '#111114' : '' }

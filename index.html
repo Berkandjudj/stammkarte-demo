@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="stand" content="1798652483266">
+<meta name="stand" content="1798652764135">
 <title>Tornami</title>
 <link rel="icon" href="logo/tab.png">
 <link rel="apple-touch-icon" href="logo/app-symbol.png">
@@ -370,12 +370,14 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 .leer{background:#fff;border-radius:20px;padding:28px 20px;margin-top:14px;display:grid;justify-items:center;gap:6px;text-align:center}.leer b{font-size:19px;margin-top:6px}.leer small{font-size:15px;line-height:1.4;color:var(--sub)}.leer .tq{width:52px;height:52px;border-radius:16px}.leer .tq svg{width:32px;height:32px}
 .td{display:flex;align-items:center}.td+.td,.fin .row+.td{border-top:1px solid #ececf0}.tk{display:flex;align-items:center;gap:13px;flex:1;min-width:0;min-height:54px;padding:9px 14px;text-align:left}.tk .g{flex:1;min-width:0;overflow-wrap:anywhere}.tk b{display:block;font-weight:500;line-height:1.3}.tk small{display:block;font-size:14px;color:var(--sub)}
 .tk>i{width:26px;height:26px;border-radius:26px;border:1.6px solid #a9a9b2;flex:none;display:grid;place-items:center;color:#fff}.tk[aria-pressed=true]>i{background:var(--green);border-color:var(--green)}.tk>i svg{width:16px;height:16px}.tk[aria-pressed=true] b{color:var(--sub)}
+.tk time{flex:none;min-width:46px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.tk[aria-pressed=true] time{color:var(--sub);font-weight:500}#shop .uhrz{margin-top:10px}.uhrz label{font-weight:500}
 .pf{width:42px;min-height:54px;flex:none;display:grid;place-items:center;color:#0b0d10}.pf:last-child{margin-right:6px}.pf:disabled{color:#c9c9d0}
 #shop .fin,#shop .zettel{margin-top:14px}.fin .li{color:var(--sub);width:22px;height:22px}.fin .row b{color:var(--sub);font-weight:500}
 .his small{white-space:normal;overflow-wrap:anywhere}.his b{font-weight:500}.his .r{flex:none;font-size:15px}.r.good{color:#14662c}.btn.red{color:var(--red)}.tage button{min-width:48px;padding:0 12px}
 @media(max-width:350px){.t.wide .pb.tb{display:none}.t.hero.ter>.uz{font-size:33px;padding-right:12px}.t.hero.ter{gap:12px;padding:10px 13px}.ter .g b{font-size:19px}.pf{width:38px}}
 @media(max-height:620px){.t.hero.ter{min-height:84px}}
 @media print{#druck .wz{padding:13mm 11mm;color:#000;font-size:10.5pt}.wz h1{font-size:20pt;margin:0;letter-spacing:-.02em}.wz p{margin:1mm 0 6mm}.wz table{border-collapse:collapse;width:100%;table-layout:fixed}.wz thead{display:table-header-group}.wz tr{break-inside:avoid;page-break-inside:avoid}.wz th,.wz td{border:.25mm solid #b5b5bb;padding:1.6mm 1mm;text-align:center;font-weight:400;font-size:9pt;line-height:1.25;overflow-wrap:anywhere}.wz thead th{font-weight:600}.wz th:first-child{width:30%}.wz .au,.wz .gr,.wz thead th:first-child{text-align:left;padding-left:2mm}.wz .au{font-size:10pt}.wz .gr{font-weight:700;border-left:0;border-right:0;padding-top:4mm}.wz td b{display:block;font-size:12pt;line-height:1}.wz i{display:inline-block;width:3.6mm;height:3.6mm;border:.35mm solid #000;vertical-align:middle}.wz .no{background:repeating-linear-gradient(135deg,#fff 0 1mm,#dcdce0 1mm 1.3mm);-webkit-print-color-adjust:exact;print-color-adjust:exact}.wz .lg{margin-top:5mm;font-size:9pt}.wz span.no{display:inline-block;width:6mm;height:3.6mm;border:.25mm solid #b5b5bb;vertical-align:middle}}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}.zwei .btn{font-size:16px;padding:8px}
 </style>
 <script>
 if (!window.stammkarteGeprueft) {
@@ -1003,6 +1005,11 @@ globalThis.Sprachen = {
         S.sheet.name = t.value;
         $("#hits").innerHTML = hits();
         $("#bsave").disabled = !slotOk(S.sheet);
+      } else if (t.id === "tt") {
+        const x = S.sheet;
+        x.t = t.value === "" ? null : +t.value;
+        if (x.t !== null) x.when = whenOf(x.t);
+        document.querySelectorAll("#shop [data-a=twhen]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === x.when));
       } else if (t.id === "tn") {
         S.sheet.text = t.value;
         for (const b of ["#tsave", "#tnext"]) if ($(b)) $(b).disabled = !t.value.trim();
@@ -1546,10 +1553,13 @@ globalThis.Sprachen = {
     const [a, z] = S.shop.hours[noon(key).getDay()] ?? [540, 1080];
     return when === "m" ? Math.min(Math.max(720, a + 60), z) : when === "z" ? z - 60 : z;
   };
+  const dueAt = (x) => x.t ?? limit(x.when);
+  const whenOf = (t) => t < 720 ? "m" : t < limit("z") ? "z" : "a";
+  const QTIMES = Array.from({ length: 76 }, (_, i) => 300 + i * 15);
   const minOf = (at) => new Date(at).getHours() * 60 + new Date(at).getMinutes();
   const over = () => {
     const key = dayKey(now()), t = minNow();
-    return due(key).filter((x) => !ticked(key)[x.id] && t >= limit(x.when) && !(x.at && dayKey(x.at) === key && minOf(x.at) >= limit(x.when)));
+    return due(key).filter((x) => !ticked(key)[x.id] && t >= dueAt(x) && !(x.at && dayKey(x.at) === key && minOf(x.at) >= dueAt(x)));
   };
   const checkTile = () => {
     const key = dayKey(now()), l = due(key), n = l.filter((x) => ticked(key)[x.id]).length, all3 = l.length > 0 && n === l.length, o = over().length;
@@ -1569,21 +1579,21 @@ globalThis.Sprachen = {
     const add = `<button class="btn soft" data-a="tadd">${li(LI.plus)}Aufgabe hinzufügen</button>`;
     if (ed) return `${head('<button class="bea" data-a="tmode">Fertig</button>')}${WHEN.map(([k, t]) => {
       const a = live().filter((x) => x.when === k);
-      return a.length ? `<h3>${t}</h3><div class="list">${a.map((x, i) => `<div class="td"><button class="tk" data-a="tedit" data-v="${x.id}"><span class="g"><b>${esc(x.text)}</b><small>${daysT(x)[0].toUpperCase() + daysT(x).slice(1)}</small></span></button><button class="pf" data-a="tmove" data-k="-1" data-v="${x.id}" aria-label="${esc(x.text)} nach oben" ${i ? "" : "disabled"}>${li(LI.hoch)}</button><button class="pf" data-a="tmove" data-k="1" data-v="${x.id}" aria-label="${esc(x.text)} nach unten" ${i < a.length - 1 ? "" : "disabled"}>${li(LI.runter)}</button></div>`).join("")}</div>` : "";
+      return a.length ? `<h3>${t}</h3><div class="list">${a.map((x, i) => `<div class="td"><button class="tk" data-a="tedit" data-v="${x.id}"><span class="g"><b>${esc(x.text)}</b><small>${daysT(x)[0].toUpperCase() + daysT(x).slice(1)}${x.t != null ? `, ${hm(x.t)} Uhr` : ""}</small></span></button><button class="pf" data-a="tmove" data-k="-1" data-v="${x.id}" aria-label="${esc(x.text)} nach oben" ${i ? "" : "disabled"}>${li(LI.hoch)}</button><button class="pf" data-a="tmove" data-k="1" data-v="${x.id}" aria-label="${esc(x.text)} nach unten" ${i < a.length - 1 ? "" : "disabled"}>${li(LI.runter)}</button></div>`).join("")}</div>` : "";
     }).join("")}<p class="note">Tippe eine Aufgabe an, um sie zu ändern oder zu löschen.</p>${add}`;
     const row = (x) => {
       const d = done[x.id];
-      return `<div class="td"><button class="tk" data-a="tick" data-v="${x.id}" aria-pressed="${!!d}"><i>${d ? ic("ok") : ""}</i><span class="g"><b>${esc(x.text)}</b>${d ? `<small>${d.by ? esc(d.by) + ", " : ""}${hm(minOf(d.at))} Uhr</small>` : late.includes(x) ? '<small class="rot">überfällig</small>' : ""}</span></button></div>`;
+      return `<div class="td"><button class="tk" data-a="tick" data-v="${x.id}" aria-pressed="${!!d}"><i>${d ? ic("ok") : ""}</i><span class="g"><b>${esc(x.text)}</b>${d ? `<small>${d.by ? esc(d.by) + ", " : ""}${hm(minOf(d.at))} Uhr</small>` : late.includes(x) ? '<small class="rot">überfällig</small>' : ""}</span>${x.t != null ? `<time class="${late.includes(x) ? "rot" : ""}">${hm(x.t)}</time>` : ""}</button></div>`;
     };
     return `${head('<button class="bea" data-a="tmode">Bearbeiten</button>')}${l.length ? `<div class="stand"><div><b>${open.length ? `${fin.length} von ${l.length} erledigt` : "Alles erledigt"}</b>${late.length ? `<span class="rot">${late.length} überfällig</span>` : ""}</div><span class="pb"><i style="width:${fin.length / l.length * 100}%"></i></span></div>` : '<p class="note">Heute steht nichts an.</p>'}
   ${open.length && team.length ? `<div class="wer"><span>Wer hakt ab?</span><div class="chips">${team.map((x) => `<button data-a="twho" data-v="${esc(x)}" aria-pressed="${who() === x}">${esc(x)}</button>`).join("")}</div></div>` : ""}
   ${WHEN.map(([k, t]) => {
       const a = open.filter((x) => x.when === k);
-      return a.length ? `<h3>${t}<small>bis ${hm(limit(k))} Uhr</small></h3><div class="list">${a.map(row).join("")}</div>` : "";
+      return a.length ? `<h3>${t}${a.some((x) => x.t == null) ? `<small>bis ${hm(limit(k))} Uhr</small>` : ""}</h3><div class="list">${a.map(row).join("")}</div>` : "";
     }).join("")}
   ${fin.length ? `<div class="list fin"><button class="row" data-a="tfold" aria-expanded="${!!S.tfold}"><span class="g"><b>${fin.length} erledigt</b></span>${li(S.tfold ? LI.hoch : LI.runter)}</button>${S.tfold ? fin.map(row).join("") : ""}</div>` : ""}
   ${add}
-  ${rest.length ? `<h3>Nicht heute</h3><div class="list">${rest.map((x) => `<div class="td"><span class="tk"><span class="g"><b>${esc(x.text)}</b><small>${WHEN.find((w) => w[0] === x.when)[1]}, ${daysT(x)}</small></span></span></div>`).join("")}</div>` : ""}${hist}`;
+  ${rest.length ? `<h3>Nicht heute</h3><div class="list">${rest.map((x) => `<div class="td"><span class="tk"><span class="g"><b>${esc(x.text)}</b><small>${WHEN.find((w) => w[0] === x.when)[1]}, ${daysT(x)}</small></span>${x.t != null ? `<time>${hm(x.t)}</time>` : ""}</span></div>`).join("")}</div>` : ""}${hist}`;
   };
   const week = () => {
     const key = dayKey(now()), ks = Array.from({ length: 7 }, (_, i) => addDays(key, i - 6)), rows = [], d = (k, o) => noon(k).toLocaleDateString("de-DE", o);
@@ -1591,6 +1601,7 @@ globalThis.Sprachen = {
       const o = rows.find((y) => y.text === x.text && y.when === x.when);
       o ? o.x.push(x) : rows.push({ text: x.text, when: x.when, x: [x] });
     }
+    const uz = (y) => y.x[y.x.length - 1].t;
     const cell = (y, k) => {
       const x = due(k).find((x2) => y.x.includes(x2));
       if (!x) return '<td class="no"></td>';
@@ -1599,19 +1610,20 @@ globalThis.Sprachen = {
     };
     return `<div class="wz"><h1>${esc(S.shop.name)}</h1><p>Checkliste, ${d(ks[0], { day: "numeric", month: "long" })} bis ${d(key, { day: "numeric", month: "long", year: "numeric" })}</p><table><thead><tr><th>Aufgabe</th>${ks.map((k) => `<th>${d(k, { weekday: "short" })}<br>${d(k, { day: "numeric", month: "numeric" })}</th>`).join("")}</tr></thead>${WHEN.map(([w, t]) => {
       const a = rows.filter((y) => y.when === w);
-      return a.length ? `<tbody><tr><th colspan="8" class="gr">${t}</th></tr>${a.map((y) => `<tr><td class="au">${esc(y.text)}</td>${ks.map((k) => cell(y, k)).join("")}</tr>`).join("")}</tbody>` : "";
+      return a.length ? `<tbody><tr><th colspan="8" class="gr">${t}</th></tr>${a.map((y) => `<tr><td class="au">${esc(y.text)}${uz(y) != null ? `<br><small>${hm(uz(y))} Uhr</small>` : ""}</td>${ks.map((k) => cell(y, k)).join("")}</tr>`).join("")}</tbody>` : "";
     }).join("")}</table><p class="lg"><b>✓</b> erledigt &nbsp;&nbsp; <i></i> offen &nbsp;&nbsp; <span class="no"></span> an diesem Tag nicht dran</p></div>`;
   };
   const taskSheet = (s) => `<div class="top"><h2>${s.id ? "Aufgabe ändern" : "Neue Aufgabe"}</h2><button class="x" data-a="close" aria-label="Schließen">${ic("x")}</button></div>
   <input class="in" id="tn" maxlength="60" placeholder="Was ist zu tun?" aria-label="Was ist zu tun?" autocomplete="off" value="${esc(s.text)}">
   <h3>Wann?</h3><div class="chips wrap">${WHEN.map(([k, t]) => `<button data-a="twhen" data-v="${k}" aria-pressed="${s.when === k}">${t}</button>`).join("")}</div>
+  <div class="list uhrz"><div class="f"><label for="tt">Uhrzeit</label><span class="r"><select id="tt"><option value="">egal</option>${opt(QTIMES, s.t, (t) => hm(t) + " Uhr")}</select></span></div></div>
   <h3>An welchen Tagen?</h3><div class="chips wrap tage"><button data-a="tday" data-v="" aria-pressed="${!s.days.length}">Jeden Tag</button>${WD.map(([d, n]) => `<button data-a="tday" data-v="${d}" aria-label="${n}" aria-pressed="${s.days.includes(d)}">${n.slice(0, 2)}</button>`).join("")}</div>
   ${s.days.length ? "" : '<p class="note">Jeden Tag heißt: immer, wenn dein Laden geöffnet hat.</p>'}
-  <button class="btn" id="tsave" data-a="tsave" ${s.text.trim() ? "" : "disabled"}>Speichern</button>${s.id ? '<button class="btn plain red" data-a="tdel">Aufgabe löschen</button>' : `<button class="btn plain" id="tnext" data-a="tnext" ${s.text.trim() ? "" : "disabled"}>Speichern und nächste eintragen</button>`}`;
+  ${s.id ? `<button class="btn" id="tsave" data-a="tsave" ${s.text.trim() ? "" : "disabled"}>Speichern</button><button class="btn plain red" data-a="tdel">Aufgabe löschen</button>` : `<div class="zwei"><button class="btn soft" id="tnext" data-a="tnext" ${s.text.trim() ? "" : "disabled"}>Speichern, nächste</button><button class="btn" id="tsave" data-a="tsave" ${s.text.trim() ? "" : "disabled"}>Speichern</button></div>`}`;
   const taskSave = () => {
-    const s = S.sheet, T = S.todo, text = s.text.trim(), key = dayKey(now()), days = [...s.days].sort(), old = T.items.find((x) => x.id === s.id);
+    const s = S.sheet, T = S.todo, text = s.text.trim(), key = dayKey(now()), days = [...s.days].sort(), old = T.items.find((x2) => x2.id === s.id);
     if (!text) return false;
-    const neu = { id: "a" + Date.now() + T.items.length, text, when: s.when, days, from: key, at: now() };
+    const neu = { id: "a" + Date.now() + T.items.length, text, when: s.when, t: s.t, days, from: key, at: now() };
     if (!old) T.items.push(neu);
     else if (old.from < key && String(old.days) !== String(days)) {
       old.gone = key;
@@ -1621,7 +1633,15 @@ globalThis.Sprachen = {
         T.log[key][neu.id] = d;
         delete T.log[key][old.id];
       }
-    } else Object.assign(old, { text, days }, old.when === s.when ? {} : { when: s.when, at: now() });
+    } else Object.assign(old, { text, days }, old.when === s.when && (old.t ?? null) === s.t ? {} : { when: s.when, t: s.t, at: now() });
+    const x = T.items.find((y) => y.id === (T.items.includes(neu) ? neu : old).id);
+    if (s.t !== null && (!old || (s.t0 ?? null) !== s.t || s.w0 !== s.when)) {
+      const rest = T.items.filter((y) => y !== x), i = rest.findIndex((y) => !y.gone && y.when === x.when && y.t != null && y.t > x.t), l = rest.reduce((a, y, n) => !y.gone && y.when === x.when && y.t != null && y.t <= x.t ? n + 1 : a, -1);
+      if (l >= 0) rest.splice(l, 0, x);
+      else if (i >= 0) rest.splice(i, 0, x);
+      else rest.push(x);
+      T.items = rest;
+    }
     return true;
   };
   const vHeute = () => {
@@ -1766,7 +1786,7 @@ globalThis.Sprachen = {
   };
   const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}` : `<h2 style="margin-bottom:14px">Laden</h2><div class="tiles shp">${Object.entries(SUBS).filter(([k]) => k !== "leistungen" || S.shop.booking).map(([k, [t, v]]) => `<button class="t" data-a="sub" data-v="${k}">${tq(k)}<span class="g"><b>${t}</b><small>${esc(v())}</small></span></button>`).join("")}</div>${APP ? `
   ${CHEF ? `<h3>Nur für dich</h3><div class="chips wrap" role="group" aria-label="Branche">${kinds()}</div><button class="btn soft" data-a="share">Zugang für einen Laden kopieren</button><p class="note">Der Laden wählt beim ersten Öffnen seine Branche und sieht danach nur noch diese.</p>` : ""}
-  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 30.12., 18:41 Uhr</p>` : ""}`;
+  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 30.12., 18:46 Uhr</p>` : ""}`;
   const hits = () => {
     const q = S.sheet.name.trim().toLowerCase();
     if (!q) return "";
@@ -1934,7 +1954,7 @@ globalThis.Sprachen = {
       return `<p class="tn">${TN}</p><h2>Meine Läden</h2><div class="m3"><div><b>${M.list.length}</b><span>${M.list.length === 1 ? "Laden" : "Läden"}</span></div><div><b>${euro(paid.reduce((a, x) => a + x.price, 0))}</b><span>im Monat</span></div><div><b class="${due2 ? "late" : ""}">${due2}</b><span>nicht bezahlt</span></div></div>
     <div class="list">${M.list.map((x) => `<button class="row" data-a="mopen" data-v="${x.id}">${mTile(x)}<span class="g"><b>${esc(x.name)}</b><small>${mInfo(x)}</small></span><span class="pl ${x.state}">${MS[x.state]}</span></button>`).join("")}</div>
     <button class="btn" data-a="mpage" data-v="new">Neuen Laden anlegen</button><button class="btn plain" data-a="mreset">Beispiel zurücksetzen</button>
-    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 30.12., 18:41 Uhr</p>`;
+    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 30.12., 18:46 Uhr</p>`;
     },
     new: () => `<button class="back" data-a="mhome">Zurück</button><h2>Neuer Laden</h2><div class="list" style="margin-top:14px">
     <div class="f"><label for="mf-name">Name</label><input type="text" id="mf-name" data-mf="name" maxlength="30" placeholder="Name vom Laden" autocomplete="off" value="${esc(mf.name)}"></div>
@@ -2484,11 +2504,11 @@ globalThis.Sprachen = {
       S.todo.who = who() === d.v ? "" : d.v;
     },
     tadd: () => {
-      S.sheet = { type: "task", id: "", text: "", when: "m", days: [] };
+      S.sheet = { type: "task", id: "", text: "", when: "m", t: null, days: [] };
     },
     tedit: (d) => {
       const x = S.todo.items.find((x2) => x2.id === d.v);
-      S.sheet = { type: "task", id: x.id, text: x.text, when: x.when, days: [...x.days] };
+      S.sheet = { type: "task", id: x.id, text: x.text, when: x.when, t: x.t ?? null, t0: x.t ?? null, w0: x.when, days: [...x.days] };
     },
     twhen: (d) => {
       S.sheet.when = d.v;
@@ -2502,7 +2522,7 @@ globalThis.Sprachen = {
       if (taskSave()) S.sheet = null;
     },
     tnext: () => {
-      if (taskSave()) S.sheet.text = "";
+      if (taskSave()) Object.assign(S.sheet, { text: "", t: null });
     },
     tdel: () => {
       const T = S.todo, x = T.items.find((x2) => x2.id === S.sheet.id), key = dayKey(now());

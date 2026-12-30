@@ -331,14 +331,26 @@ const vErfolg = () => `<button class="back" data-a="tab" data-v="heute">Zurück<
   <h3>So wird gerechnet</h3><div class="list"><div class="f"><label for="avg">Umsatz pro Besuch in €</label><input type="text" inputmode="decimal" id="avg" maxlength="7" value="${String(S.shop.avg).replace('.', ',')}"></div></div>
   <p class="note">Gezählt wird, wer bis zu 7 Tage nach einer Nachricht einen Stempel bekommt. Ob er nur deswegen kam, weiß die App nicht. Besuche mit Abo zählen mit 0 €.</p>`
 // Ganz oben auf der Startseite: wer als Nächstes kommt
+// Was auf einer Kachel steht, bestimmt der Laden. Ohne eigene Wahl gilt: alles an, nur die Extras aus. Der Betrag vom Tag gilt für große Kachel und Kalender zusammen.
+const EXTRA = ['frei', 'praemie']
+const zeig = k => S.shop.zeig?.[k] ?? !EXTRA.includes(k)
+const INHALT = {
+  hero: () => S.shop.booking ? [['geld', 'Betrag vom Tag', shown().includes('plan') ? 'Gilt auch im Terminkalender' : ''], ['teil', 'Wie viele Termine fertig sind'], ['was', S.shop.useStaff ? 'Leistung und Mitarbeiter' : 'Leistung'], ['miss', 'Hinweis „verpasst“', 'Bei Kunden, die nicht kamen'], ['frei', 'Nächste freie Zeit']] : [['gestern', 'Vergleich mit gestern'], ['zuletzt', 'Wer zuletzt da war'], ['praemie', 'Heute eingelöste Prämien']],
+  plan: () => [['geld', 'Betrag vom Tag', shown().includes('hero') ? 'Gilt auch in der großen Kachel' : '']],
+  erfolg: () => [['egeld', 'Betrag', 'Sonst steht dort, wie viele Kunden kamen']],
+  abo: () => [['ageld', 'Betrag im Monat']]
+}
+const naechsteFrei = () => { for (const d of openDays()) { const l = crew().flatMap(st => freeOf(d, st)).map(x => x[0]); if (l.length) return `${d.i === 0 ? '' : d.name + ' '}${hm(Math.min(...l))}` } return 'gerade keine' }
+const zusatz = () => S.shop.booking ? zeig('frei') ? tagZ(null, 'Nächste freie Zeit', naechsteFrei()) : '' : zeig('praemie') ? tagZ(null, 'Heute eingelöste Prämien', String(S.customers.reduce((a, c) => a + c.log.filter(x => x.k === 'p' && dayKey(x.at) === dayKey(now())).length, 0))) : ''
 // Unterer Teil der großen Kachel: der Tag auf einen Blick
 const tagZ = (teil, links, rechts) => `<span class="hb"><span>${links}</span>${teil === null ? '' : `<i class="hp"><i style="width:${Math.round(Math.min(1, teil) * 100)}%"></i></i>`}${rechts ? `<span>${rechts}</span>` : ''}</span>`
-const summe = l => { const n = l.reduce((a, b) => a + b.price, 0); return n ? euro(n) : '' }
+const summe = l => { const n = l.reduce((a, b) => a + b.price, 0); return n && zeig('geld') ? euro(n) : '' }
 const tagTermine = day => { const l = S.bookings.filter(b => !b.pause && !b.miss && b.d === dayKey(now())), n = l.length, done = l.filter(b => b.t + b.len <= minNow()).length
+  if (!zeig('teil')) { const e = summe(n ? l : dayBookings(day).filter(b => !b.pause && !b.miss)); return e ? tagZ(null, n ? 'Einnahmen heute' : 'Einnahmen an diesem Tag', e) : '' }
   if (!n) { const m = dayBookings(day).filter(b => !b.pause && !b.miss); return tagZ(null, m.length === 1 ? '1 Termin an diesem Tag' : `${m.length} Termine an diesem Tag`, summe(m)) }
   return tagZ(done / n, done === n ? n === 1 ? 'Heute 1 Termin fertig' : `Alle ${n} Termine fertig` : n === 1 ? 'Heute 1 Termin' : `${done} von ${n} Terminen fertig`, summe(l)) }
 // Vergleich mit dem letzten Tag, an dem offen war
-const tagKunden = n => { let k = dayKey(now()), i = 0; do k = addDays(k, -1); while (mkDay(k, S.shop.hours).open === undefined && i++ < 60)
+const tagKunden = n => { if (!zeig('gestern')) return ''; let k = dayKey(now()), i = 0; do k = addDays(k, -1); while (mkDay(k, S.shop.hours).open === undefined && i++ < 60)
   const v = S.customers.filter(c => c.log.some(x => x.k === 's' && dayKey(x.at) === k)).length, wann = i ? 'Am ' + noon(k).toLocaleDateString('de-DE', { weekday: 'long' }) : 'Gestern'
   return v ? tagZ(n / v, n > v ? `Schon mehr als ${i ? wann.replace('Am', 'am') : 'gestern'}` : `${wann} ${v === 1 ? 'war es 1' : 'waren es ' + v}`, n > v ? `${v}` : '') : '' }
 const nextUp = days => {
@@ -346,13 +358,13 @@ const nextUp = days => {
   const day = left.length ? days[0]?.i === 0 ? days[0] : mkDay(dayKey(now()), S.shop.hours) : (k => k && mkDay(k, S.shop.hours))(S.bookings.filter(b => real(b) && b.d > dayKey(now())).map(b => b.d).sort()[0])
   const l = left.length ? left.sort((a, b) => a.t - b.t) : day ? dayBookings(day).filter(real) : []
   const what = b => esc([b.service, S.shop.useStaff && b.staff ? 'bei ' + b.staff : ''].filter(Boolean).join(' ')), f = l[0]
-  const mi = b => missed(b.cid) ? `<span class="mi">${missed(b.cid)}× verpasst</span>` : ''
-  const hero = f ? `<button class="t hero ter" data-a="bopen" data-v="${f.id}"><b class="uz"><span>${hm(f.t)}</span>${mi(f)}</b><span class="g"><small class="st1">${left.length ? f.t <= minNow() ? 'Läuft gerade' : 'Nächster Termin' : `Nächster Termin: ${day.name}`}</small><b>${esc(f.name)}</b><small>${what(f)}</small></span>${tagTermine(day)}</button>` : `<div class="t hero ter"><span class="g"><small class="st1">Termine</small><b>Noch keine Termine</b><small>${shown().includes('plan') ? 'Unten kannst du selbst einen eintragen.' : 'Sobald jemand bucht, steht es hier.'}</small></span></div>`
+  const mi = b => missed(b.cid) && zeig('miss') ? `<span class="mi">${missed(b.cid)}× verpasst</span>` : ''
+  const hero = f ? `<button class="t hero ter" data-a="bopen" data-v="${f.id}"><b class="uz"><span>${hm(f.t)}</span>${mi(f)}</b><span class="g"><small class="st1">${left.length ? f.t <= minNow() ? 'Läuft gerade' : 'Nächster Termin' : `Nächster Termin: ${day.name}`}</small><b>${esc(f.name)}</b>${zeig('was') ? `<small>${what(f)}</small>` : ''}</span>${tagTermine(day)}${zusatz()}</button>` : `<div class="t hero ter"><span class="g"><small class="st1">Termine</small><b>Noch keine Termine</b><small>${shown().includes('plan') ? 'Unten kannst du selbst einen eintragen.' : 'Sobald jemand bucht, steht es hier.'}</small></span></div>`
   const more = `${l.length > 1 ? `<h3 class="nx">Danach<small>${left.length ? 'noch ' : ''}${l.length === 2 ? '1 Termin' : l.length - 1 + ' Termine'}</small></h3>` : ''}<div class="list${l.length > 1 ? '' : ' solo'}">${l.slice(1, 3).map(b => `<button class="row" data-a="bopen" data-v="${b.id}"><time>${hm(b.t)}</time><span class="g"><b>${esc(b.name)}</b><small>${what(b)}${left.length && b.t <= minNow() ? ', läuft gerade' : ''}</small></span>${mi(b)}</button>`).join('')}<button class="row" data-a="tab" data-v="vorbei"><span class="g">Letzte Termine<small>Wer war nicht da?</small></span><span class="sub">${ic('vor')}</span></button></div>`
   return [hero, more]
 }
 const cameToday = () => { const l = S.customers.filter(c => c.last && dayKey(c.last) === dayKey(now())).sort((a, b) => b.last - a.last)
-  return [l.length ? `<button class="t hero ter" data-a="open" data-v="${l[0].id}"><b class="uz">${l.length}</b><span class="g"><small class="st1">Heute</small><b>${l.length === 1 ? 'Kunde war da' : 'Kunden waren da'}</b><small>Zuletzt ${esc(l[0].name)}</small></span>${tagKunden(l.length)}</button>` : '<div class="t hero ter"><span class="g"><small class="st1">Heute</small><b>Noch kein Kunde da</b><small>Sobald du eine Karte scannst, steht es hier.</small></span></div>', ''] }
+  return [l.length ? `<button class="t hero ter" data-a="open" data-v="${l[0].id}"><b class="uz">${l.length}</b><span class="g"><small class="st1">Heute</small><b>${l.length === 1 ? 'Kunde war da' : 'Kunden waren da'}</b>${zeig('zuletzt') ? `<small>Zuletzt ${esc(l[0].name)}</small>` : ''}</span>${tagKunden(l.length)}${zusatz()}</button>` : '<div class="t hero ter"><span class="g"><small class="st1">Heute</small><b>Noch kein Kunde da</b><small>Sobald du eine Karte scannst, steht es hier.</small></span></div>', ''] }
 const vVorbei = () => { const l = S.bookings.filter(b => !b.pause && past(b) && b.d >= addDays(dayKey(now()), -7)).sort((a, b) => b.d.localeCompare(a.d) || b.t - a.t), days = [...new Set(l.map(b => b.d))]
   return `<button class="back" data-a="tab" data-v="heute">Zurück</button><h2>Letzte Termine</h2><p class="sub">War jemand nicht da? Tippe den Termin an.</p>${days.map(d => `<h3>${mkDay(d, S.shop.hours).i === 0 ? 'Heute' : noon(d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</h3><div class="list">${l.filter(b => b.d === d).map(b => `<button class="row" data-a="bopen" data-v="${b.id}"><time>${hm(b.t)}</time><span class="g"><b>${esc(b.name)}</b><small>${esc(b.service)}${S.shop.useStaff && b.staff ? ' bei ' + esc(b.staff) : ''}</small></span>${b.miss ? '<span class="mi">nicht da</span>' : ''}</button>`).join('')}</div>`).join('') || '<p class="note">In den letzten 7 Tagen gab es keine Termine.</p>'}` }
 /* Checkliste: startet leer, jeder Laden trägt nur eigene Aufgaben ein. log merkt sich pro Tag, was wann von wem abgehakt wurde. */
@@ -375,7 +387,7 @@ const overN = () => shown().includes('check') ? over().length : 0
 const checkTile = () => { const key = dayKey(now()), l = due(key), n = l.filter(x => ticked(key)[x.id]).length, all = l.length > 0 && n === l.length, o = over().length
   return `<button class="t wide" data-a="tab" data-v="check">${all ? tq('da') : tq('liste')}<span class="g"><b>Checkliste</b><small>${!live().length ? 'Eigene Aufgaben eintragen' : !l.length ? 'Heute steht nichts an' : all ? 'Alles erledigt' : `${n} von ${l.length} erledigt`}${o ? `<span class="rot">, ${o} überfällig</span>` : ''}</small></span>${l.length ? `<span class="pb tb"><i style="width:${n / l.length * 100}%"></i></span>` : ''}<span class="sub">${ic('vor')}</span></button>` }
 const li = p => `<svg class="li" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`
-const LI = { plus: '<path d="M12 5v14M5 12h14"/>', hoch: '<path d="M6 14.500l6-6 6 6"/>', runter: '<path d="M6 9.500l6 6 6-6"/>' }
+const LI = { stift: '<path d="M7 17l.8-3.300 7.200-7.200 2.500 2.500-7.200 7.200z"/>', bild: '<path d="M5 8.500h3l1.400-2h5.200l1.400 2h3v9.500H5z"/><circle cx="12" cy="13" r="2.700"/>', plus: '<path d="M12 5v14M5 12h14"/>', hoch: '<path d="M6 14.500l6-6 6 6"/>', runter: '<path d="M6 9.500l6 6 6-6"/>' }
 const td = (x, h) => `<div class="td"><div class="sl">${h}</div><button class="lo" data-a="tdel" data-v="${x.id}" tabindex="-1" aria-hidden="true">Löschen</button></div>`
 const vCheck = () => {
   const key = dayKey(now()), l = due(key), done = ticked(key), open = l.filter(x => !done[x.id]), fin = l.filter(x => done[x.id]), rest = live().filter(x => !l.includes(x)), team = S.shop.useStaff ? S.shop.staff : [], late = over(), ed = S.tedit
@@ -487,8 +499,8 @@ const homeBlocks = () => {
     karten: () => tile(tq('karte'), S.customers.length, 'Karten', 'data-a="tab" data-v="kunden" data-late="0"', 'zahl'),
     woche: () => { const week = S.customers.filter(c => c.last && daysOff(c) < 7).length; return tile(tq('da'), week, 'in 7 Tagen da', 'data-a="tab" data-v="kunden" data-late="0"', 'zahl') },
     late: () => { const late = S.customers.filter(isLate).length; return tile(tq('zeiten', '#e8590c'), late, 'lange nicht da', 'data-a="tab" data-v="kunden" data-late="1"', late ? 'zahl late' : 'zahl') },
-    erfolg: () => { const er = total(); return tile(tq('leistungen', '#e09600'), euro(er.eur), 'durch Nachrichten', `data-a="tab" data-v="erfolg" aria-label="Erfolg: ${euro(er.eur)}, ${er.n === 1 ? '1 Kunde kam' : er.n + ' Kunden kamen'} nach Nachrichten"`, 'zahl') },
-    abo: () => { const abos = S.customers.filter(aboOk); return `<button class="t wide" data-a="tab" data-v="kunden" data-late="abo">${tq('abo')}<span class="g"><b>${abos.length === 1 ? '1 Abo' : abos.length + ' Abos'}</b><small>${esc(S.shop.abo.name)}</small></span><span class="num">${euro(abos.reduce((a, c) => a + c.abo.price, 0))} im Monat</span></button>` },
+    erfolg: () => { const er = total(); if (!zeig('egeld')) return tile(tq('leistungen', '#e09600'), er.n, 'durch Nachrichten da', `data-a="tab" data-v="erfolg" aria-label="Erfolg: ${er.n === 1 ? '1 Kunde kam' : er.n + ' Kunden kamen'} nach Nachrichten"`, 'zahl'); return tile(tq('leistungen', '#e09600'), euro(er.eur), 'durch Nachrichten', `data-a="tab" data-v="erfolg" aria-label="Erfolg: ${euro(er.eur)}, ${er.n === 1 ? '1 Kunde kam' : er.n + ' Kunden kamen'} nach Nachrichten"`, 'zahl') },
+    abo: () => { const abos = S.customers.filter(aboOk); return `<button class="t wide" data-a="tab" data-v="kunden" data-late="abo">${tq('abo')}<span class="g"><b>${abos.length === 1 ? '1 Abo' : abos.length + ' Abos'}</b><small>${esc(S.shop.abo.name)}</small></span>${zeig('ageld') ? `<span class="num">${euro(abos.reduce((a, c) => a + c.abo.price, 0))} im Monat</span>` : ''}</button>` },
     scan: () => `<button class="t wide" data-a="tab" data-v="scan">${tq('scan')}<span class="g"><b>Karte scannen</b><small>Stempel geben oder Prämie einlösen</small></span><span class="sub">${ic('vor')}</span></button>`,
     schnell: () => `<h3>Schnell verschicken</h3><div class="list">${S.shop.tpl.map((t, i) => `<button class="row" data-a="tpl" data-v="${i}"><span class="g">${esc(t)}</span></button>`).join('')}</div>`,
     liste: () => { const l = S.customers.filter(isLate).sort((a, b) => daysOff(b) / b.cycle - daysOff(a) / a.cycle).slice(0, 3); return l.length ? `<h3>Lange nicht da</h3><div class="list">${l.map(rowC).join('')}</div>` : '' },
@@ -500,7 +512,7 @@ const homeBlocks = () => {
 const isZ = k => !!k && HOME[k][3] === 'z'
 const breit = (l, i) => { let n = 0; while (isZ(l[i - n - 1])) n++; return !isZ(l[i]) || (n % 2 === 0 && !isZ(l[i + 1])) }
 const what = k => HOME[k][1]() + (HOME[k][2].startsWith('Liste') ? ', Liste' : '')
-const nameH = () => `<h2 class="marke"><span class="mz${S.shop.logo ? ' bild' : ''}" aria-hidden="true">${symb()}</span><span>${esc(S.shop.name)}</span></h2>`
+const nameH = () => `<h2 class="marke"><button class="mz${S.shop.logo ? ' bild' : ''}" data-a="logo" aria-label="${S.shop.logo ? 'Logo ändern' : 'Eigenes Logo hochladen'}">${symb()}${S.shop.logo ? '' : `<i>${li(LI.plus)}</i>`}</button><span>${esc(S.shop.name)}</span></h2>`
 const vHeute = () => {
   const l = shown(), show = homeBlocks()
   // Aufeinanderfolgende Kacheln teilen sich ein Raster
@@ -517,10 +529,13 @@ const block = (k, voll, show, knopf) => `<div class="eb ${HOME[k][3]}${voll ? ' 
 const vStartseite = () => {
   const l = shown(), show = homeBlocks()
   return `${nameH()}<div class="edbar"><button class="hinz" data-a="hadd">${li(LI.plus)}Hinzufügen</button><button class="fert" data-a="tab" data-v="heute">Fertig</button></div>
-  <p class="note edh">${l.length ? 'Halten und ziehen zum Verschieben.' : 'Tippe auf „Hinzufügen“ und wähle aus, was hier stehen soll.'}</p>
-  <div class="tiles edit">${l.map((k, i) => block(k, breit(l, i), show, `<button class="wegb" data-a="hoff" data-v="${k}" aria-label="${what(k)} entfernen">${li('<path d="M6.500 12h11"/>')}</button><span class="pfe"><button data-a="hmove" data-k="-1" data-v="${k}" aria-label="${what(k)} nach oben" ${i ? '' : 'disabled'}>${li(LI.hoch)}</button><button data-a="hmove" data-k="1" data-v="${k}" aria-label="${what(k)} nach unten" ${i < l.length - 1 ? '' : 'disabled'}>${li(LI.runter)}</button></span>`)).join('')}</div>
-  ${S.shop.home ? '<button class="btn plain" data-a="hstd">Wie am Anfang</button>' : ''}`
+  <p class="note edh">${l.length ? 'Ziehen verschiebt, der Stift ändert den Inhalt.' : 'Tippe auf „Hinzufügen“ und wähle aus, was hier stehen soll.'}</p>
+  <div class="tiles edit">${l.map((k, i) => block(k, breit(l, i), show, `<button class="wegb" data-a="hoff" data-v="${k}" aria-label="${what(k)} entfernen">${li('<path d="M6.500 12h11"/>')}</button>${INHALT[k] ? `<button class="stift" data-a="kachel" data-v="${k}" aria-label="${what(k)}: Inhalt ändern">${li(LI.stift)}</button>` : ''}<span class="pfe"><button data-a="hmove" data-k="-1" data-v="${k}" aria-label="${what(k)} nach oben" ${i ? '' : 'disabled'}>${li(LI.hoch)}</button><button data-a="hmove" data-k="1" data-v="${k}" aria-label="${what(k)} nach unten" ${i < l.length - 1 ? '' : 'disabled'}>${li(LI.runter)}</button></span>`)).join('')}</div>
+  ${S.shop.home || S.shop.zeig ? '<button class="btn plain" data-a="hstd">Wie am Anfang</button>' : ''}`
 }
+const kachelSheet = k => `<div class="top"><h2>${HOME[k][1]()}</h2><button class="x" data-a="close" aria-label="Schließen">${ic('x')}</button></div><div class="gal vor">${block(k, true, homeBlocks(), '')}</div>
+  <h3>Was soll hier stehen?</h3><div class="list">${INHALT[k]().map(([x, t, sub]) => `<div class="f"><span class="g">${t}${sub ? `<small>${sub}</small>` : ''}</span><button class="sw" role="switch" aria-checked="${zeig(x)}" aria-label="${t}" data-a="zeig" data-v="${x}"></button></div>`).join('')}</div><button class="btn" data-a="close">Fertig</button>`
+const logoSheet = () => `<div class="top"><h2>Dein Logo</h2><button class="x" data-a="close" aria-label="Schließen">${ic('x')}</button></div><div class="logv"><img src="${S.shop.logo}" alt="Dein Logo"></div><p class="note" style="text-align:center">Es steht auch auf der Karte deiner Kunden.</p><button class="btn" data-a="upl" data-v="logo">Anderes Bild auswählen</button><button class="btn plain red" data-a="updel" data-v="logo">Logo entfernen</button>`
 const addSheet = () => {
   const l = shown(), rest = Object.keys(HOME).filter(k => canShow(k) && !l.includes(k)), show = homeBlocks()
   return `<div class="top"><h2>Hinzufügen</h2><button class="x" data-a="close" aria-label="Schließen">${ic('x')}</button></div>${rest.length ? `<p class="note" style="padding:0 0 4px">Tippe an, was auf deine Startseite soll.</p>${rest.map(k => `<div class="gal"><b>${HOME[k][1]()}</b><small>${HOME[k][2]}</small>${block(k, true, show, `<button class="alles" data-a="hon" data-v="${k}" aria-label="${what(k)} hinzufügen"><i>${li(LI.plus)}</i></button>`)}</div>`).join('')}` : '<div class="leer"><b>Alles ist schon da</b><small>Jeder Baustein steht schon auf deiner Startseite.</small></div>'}`
@@ -544,7 +559,7 @@ const planH = days => {
     const zu = offs().filter(o => o.who ? offAt(day.key, o.who) === o : o.from <= days[days.length - 1].key)
     if (zu.length) h += `<p class="note">${zu.map(o => o.who ? `${esc(o.who)} hat ${day.i === 0 ? 'heute ' : ''}frei` : `Geschlossen: ${rangeT(o)}${o.why ? ` (${esc(o.why)})` : ''}`).join('. ')}.</p>`
     if (g) h += `<button class="btn" data-a="fill">Freie Zeit anbieten: ${hShort(g[0])}–${hShort(g[1])} Uhr</button>`
-    h += `<p class="note">${real.length === 1 ? '1 Termin' : real.length + ' Termine'}${sum ? ', ' + euro(sum) : ''}. Tippe auf eine freie Zeit, um selbst einzutragen.</p><div class="list" style="margin-top:8px">${rows.map(t =>
+    h += `<p class="note">${real.length === 1 ? '1 Termin' : real.length + ' Termine'}${sum && zeig('geld') ? ', ' + euro(sum) : ''}. Tippe auf eine freie Zeit, um selbst einzutragen.</p><div class="list" style="margin-top:8px">${rows.map(t =>
       `<div class="slot"><time>${hm(t)}</time><div>${list.filter(b => b.t === t).map(b => `<button class="${b.pause ? 'pause' : ''}" data-a="bopen" data-v="${b.id}"><b>${esc(b.name)}</b>${[b.service, S.shop.useStaff ? b.staff : ''].filter(Boolean).map(esc).join(' · ')}<br>bis ${hm(b.t + b.len)}${b.miss ? '<i class="mi">nicht da</i>' : missed(b.cid) ? `<i class="mi">${missed(b.cid)}× verpasst</i>` : ''}</button>`).join('')}${free.filter(f => f.t === t).map(f => `<button class="free" data-a="slot" data-t="${t}" data-end="${f.end}" data-v="${esc(f.staff)}"><b>+ Frei</b>${esc(f.staff)}</button>`).join('')}</div></div>`).join('')}</div>`
   }
   return h
@@ -603,7 +618,7 @@ const poster = () => { const s = S.shop, { n, d } = qrPath(), fit = (t, w, max) 
   <svg x="60" y="142" width="90" height="90" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}" fill="#111114"/></svg>
   ${tx(251, 10.5, 'Kamera öffnen und Code scannen', '#111114')}${tx(264, 7.5, 'Deine Stempelkarte liegt dann im Handy.', '#55555d', 400)}${tx(274, 7.5, 'Keine App nötig. Für iPhone und Android.', '#55555d', 400)}</svg>` }
 const SUBS = {
-  karte: ['Karte gestalten', () => S.shop.reward, () => { const up = (k, t, sub) => `<div class="upl"><label><input type="file" accept="image/*" data-up="${k}" aria-label="${t} hochladen">${S.shop[k] ? `<img src="${S.shop[k]}" alt="">` : `<span class="plus">+</span>`}<b>${t}</b><small>${S.shop[k] ? 'Ändern' : sub}</small></label>${S.shop[k] ? `<button class="link red" data-a="updel" data-v="${k}" aria-label="${t} entfernen">Entfernen</button>` : ''}</div>`
+  karte: ['Karte gestalten', () => S.shop.reward, () => { const up = (k, t, sub) => `<div class="upl"><button class="upb" data-a="upl" data-v="${k}" aria-label="${t} hochladen">${S.shop[k] ? `<img src="${S.shop[k]}" alt="">` : `<span class="plus">+</span>`}<b>${t}</b><small>${S.shop[k] ? 'Ändern' : sub}</small></button>${S.shop[k] ? `<button class="link red" data-a="updel" data-v="${k}" aria-label="${t} entfernen">Entfernen</button>` : ''}</div>`
     return `<div class="mini" id="mini">${stampSvg(me())}</div><div class="ups">${up('logo', 'Dein Logo', 'Bild auswählen')}${up('banner', 'Titelbild', 'Foto vom Laden')}</div>
     <h3>Sticker</h3><div class="list"><div class="cols">${[...(S.shop.logo ? ['logo'] : []), ...new Set([...STICK[S.kind], 'stern', 'haken'])].map(n => `<button data-a="symbol" data-v="${n}" aria-label="${STNAME[n]}" title="${STNAME[n]}" aria-pressed="${S.shop.symbol === n}">${sticker(n, '#111114')}</button>`).join('')}</div></div>
     <h3>Farbe</h3><div class="list"><div class="cols">${COLORS.map((c, i) => `<button data-a="color" data-v="${c}" aria-label="Farbe ${i + 1}" aria-pressed="${S.shop.color === c}" style="background:${c}"></button>`).join('')}</div></div>
@@ -662,6 +677,7 @@ const sheet = () => {
   const s = S.sheet; if (!s) return ''
   if (s.type === 'slot' || s.type === 'booking') return slotSheet(s)
   if (s.type === 'hadd') return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${addSheet()}</div></div>`
+  if (s.type === 'kachel' || s.type === 'logo') return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${s.type === 'logo' ? logoSheet() : kachelSheet(s.k)}</div></div>`
   if (s.type === 'off') return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${offSheet(s)}</div></div>`
   if (s.type === 'task') return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${taskSheet(s)}</div></div>`
   const c = cust(s.id), full = c.stamps >= S.shop.goal
@@ -861,6 +877,11 @@ const copy = (url, title, done) => {
   navigator.clipboard.writeText(url).then(() => toast(done), () => prompt('Diesen Link verschicken:', url))
 }
 // Bild vom Handy verkleinern, damit es in den Speicher passt. cover: füllt das Format, sonst passt es ganz hinein.
+// Ein weißes Logo ohne Hintergrund wäre auf Weiß unsichtbar. Dann kommt die Ladenfarbe dahinter.
+const hell = (g, w, h) => { const p = g.getImageData(0, 0, w, h).data; let n = 0, sum = 0
+  for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 128) { n++; sum += .3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2] }
+  if (n && n < w * h * .9 && sum / n > 225) { let x0 = w, y0 = h, x1 = 0, y1 = 0, leer = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (p[(y * w + x) * 4 + 3] > 128) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
+    leer = 1 - n / ((x1 - x0 + 1) * (y1 - y0 + 1)); if (leer > .04) { g.globalCompositeOperation = 'destination-over'; g.fillStyle = S.shop.color; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over' } } }
 const shrink = (file, w, h, cover) => new Promise((ok, no) => {
   const u = URL.createObjectURL(file), i = new Image()
   i.onerror = () => { URL.revokeObjectURL(u); no() }
@@ -869,6 +890,7 @@ const shrink = (file, w, h, cover) => new Promise((ok, no) => {
     c.width = w; c.height = h
     const paint = () => g.drawImage(i, (w - iw * f) / 2, (h - ih * f) / 2, iw * f, ih * f)
     paint(); URL.revokeObjectURL(u)
+    if (!cover) hell(g, w, h)
     let d = cover ? c.toDataURL('image/jpeg', .8) : c.toDataURL('image/png')
     if (d.length > 2e5) { g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); d = c.toDataURL('image/jpeg', .8) }
     ok(d)
@@ -878,7 +900,7 @@ const shrink = (file, w, h, cover) => new Promise((ok, no) => {
 const paper = h => { let e = $('#druck'); if (!e) { e = document.createElement('div'); e.id = 'druck'; document.body.append(e) } e.innerHTML = h; setTimeout(() => window.print(), 150) }
 const A = {
   // Beim Wechsel der Branche fängt alles neu an, nur Checkliste und Startseite bleiben für jede Branche erhalten
-  kind: d => { const all = { ...S.todos, [S.kind]: S.todo }, homes = { ...S.homes, [S.kind]: S.shop.home }; S = seed(d.v); S.todos = all; S.homes = homes; S.shop.home = homes[d.v] ?? null; lastTab = null
+  kind: d => { const all = { ...S.todos, [S.kind]: S.todo }, homes = { ...S.homes, [S.kind]: S.shop.home }, eigen = { ...S.eigen, [S.kind]: { zeig: S.shop.zeig, logo: S.shop.logo, symbol: S.shop.symbol } }, e = eigen[d.v]; S = seed(d.v); S.todos = all; S.homes = homes; S.eigen = eigen; S.shop.home = homes[d.v] ?? null; if (e?.zeig) S.shop.zeig = e.zeig; if (e?.logo) { S.shop.logo = e.logo; S.shop.symbol = e.symbol } lastTab = null
     const mine = all[d.v]; if (mine) { const t = dayKey(now()); S.todo = { ...mine, items: mine.items.map(x => ({ ...x, from: x.from > t ? t : x.from })) } } },
   reset: () => { if (!confirm('Alles zurück auf Anfang? Deine Einträge und Einstellungen werden gelöscht.')) return; S = seed(S.kind); lastTab = null },
   mhome: () => { mv = { open: true, page: 'list', id: '' }; document.body.dataset.side = 'shop'; scrollTo(0, 0) },
@@ -1002,7 +1024,7 @@ const A = {
   miss: () => { const b = S.bookings.find(x => x.id === S.sheet.id); b.miss = !b.miss; return b.miss ? `${b.name} war nicht da. Beim nächsten Termin siehst du das.` : 'Zurückgenommen' },
   cv: d => { S.sheet.v = d.v; S.sheet.all = false },
   logall: () => { S.sheet.all = true },
-  updel: d => { S.shop[d.v] = ''; if (d.v === 'logo' && S.shop.symbol === 'logo') S.shop.symbol = B[S.kind].symbol; return d.v === 'logo' ? 'Logo entfernt' : 'Titelbild entfernt' },
+  updel: d => { S.sheet = null; S.shop[d.v] = ''; if (d.v === 'logo' && S.shop.symbol === 'logo') S.shop.symbol = B[S.kind].symbol; return d.v === 'logo' ? 'Logo entfernt' : 'Titelbild entfernt' },
   print: () => paper(poster()),
   joinlink: () => copy(joinUrl(), S.shop.name, 'Link kopiert. Jetzt bei Instagram einfügen.'),
   gift: () => { me().opened = true; pop = 1 },
@@ -1029,7 +1051,12 @@ const A = {
   // Neues kommt nach oben, damit man es gleich sieht
   hon: d => { vorher = orte($('#shop .edit')); $('#shop .view').scrollTop = 0; S.shop.home = [d.v, ...homeAll().filter(k => k !== d.v)]; S.sheet = null },
   hmove: d => { vorher = orte($('#shop .edit')); const h = [...homeAll()], l = h.filter(canShow), y = l[l.indexOf(d.v) + +d.k]; if (y) { const i = h.indexOf(d.v), j = h.indexOf(y); h[i] = y; h[j] = d.v; S.shop.home = h } },
-  hstd: () => { vorher = orte($('#shop .edit')); S.shop.home = null; return 'Startseite ist wieder wie am Anfang' },
+  kachel: d => { S.sheet = { type: 'kachel', k: d.v } },
+  zeig: d => { S.shop.zeig = { ...S.shop.zeig, [d.v]: !zeig(d.v) } },
+  // Mit Logo erst zeigen, was da ist. Ohne Logo gleich die Fotos öffnen.
+  logo: () => { if (S.shop.logo) S.sheet = { type: 'logo' }; else $('#up-logo').click() },
+  upl: d => { $('#up-' + d.v).click() },
+  hstd: () => { vorher = orte($('#shop .edit')); S.shop.home = null; delete S.shop.zeig; return 'Startseite ist wieder wie am Anfang' },
   offpage: () => { S.tab = 'laden'; S.sub = 'urlaub' },
   oadd: () => { const t = addDays(dayKey(now()), 1); S.sheet = { type: 'off', id: '', who: '', why: '', from: t, to: t } },
   oedit: d => { const o = S.shop.off.find(x => x.id === d.v); S.sheet = { type: 'off', ...o, f0: o.from } },
@@ -1206,9 +1233,11 @@ function start(old) {
     if (e.key === 'Escape' && S?.sheet) { S.sheet = null; all() } })
   document.addEventListener('change', e => {
     const k = e.target.dataset.up, f = e.target.files?.[0]; if (!k || !f) return
+    e.target.value = ''
     shrink(f, ...(k === 'logo' ? [256, 256, false] : [750, 288, true])).then(d => {
       const first = k === 'logo' && !S.shop.logo; S.shop[k] = d; if (first) S.shop.symbol = 'logo'
-      all(); toast(k === 'logo' ? 'Logo ist auf der Karte' : 'Titelbild ist auf der Karte')
+      if (S.sheet?.type === 'logo') S.sheet = null
+      all(); toast(k === 'logo' ? 'Dein Logo ist drin, auch auf der Karte' : 'Titelbild ist auf der Karte')
     }, () => toast('Dieses Bild geht nicht. Nimm bitte ein JPG oder PNG.'))
   })
   document.addEventListener('input', e => {

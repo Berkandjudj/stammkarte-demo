@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="stand" content="1798664165001">
+<meta name="stand" content="1798664681075">
 <title>Tornami</title>
 <link rel="icon" href="logo/tab.png">
 <link rel="apple-touch-icon" href="logo/app-symbol.png">
@@ -266,8 +266,8 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 .nt .ic img.lg{width:42px;height:42px;border-radius:10px}.android .nt .ic img.lg{border-radius:42px}.abo img.lg{width:62px;height:62px;border-radius:14px}.cols img.lg{width:32px;height:32px;border-radius:32px}
 .ups{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .upl{background:#fff;border-radius:16px;text-align:center;padding:14px 8px 10px;display:flex;flex-direction:column;align-items:center}
-.upl label{display:grid;justify-items:center;gap:2px;cursor:pointer;width:100%;position:relative}.upl input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
-.upl label:focus-within{outline:3px solid var(--blue);outline-offset:4px;border-radius:10px}
+.upb{display:grid;justify-items:center;gap:2px;cursor:pointer;width:100%;position:relative}
+.upb:focus-visible{outline:3px solid var(--blue);outline-offset:4px;border-radius:10px}
 .upl img,.plus{height:54px;border-radius:12px;margin-bottom:6px}.upl img{max-width:100%;object-fit:contain}.plus{width:54px;display:grid;place-items:center;background:#e6eeff;color:#0650cf;font-size:30px;font-weight:400}
 .upl b{font-weight:600}.upl small{font-size:14px;color:var(--sub)}.upl .link{margin-bottom:-6px}
 .offer{background:#fff;color:#111114;margin:10px 12px 0;border-radius:12px;padding:9px 12px;font-weight:600;overflow-wrap:anywhere}.offer .lab{color:#0650cf;opacity:1;font-weight:600}
@@ -389,6 +389,8 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 @keyframes wackel{from{transform:rotate(calc(var(--w,.32deg)*-1))}to{transform:rotate(var(--w,.32deg))}}
 .edit .hebt{z-index:4;cursor:grabbing}.edit .hebt .ew{animation:none}.edit .hebt .ei{border-radius:22px;box-shadow:0 14px 34px #0004}.edit .hebt .wegb{opacity:0}
 .wegb{position:absolute;left:-19px;top:-19px;width:46px;height:46px;display:grid;place-items:center;z-index:2;color:#111114}.wegb .li{width:26px;height:26px;border-radius:26px;background:#d4d4da;stroke-width:2.6;box-shadow:0 1px 4px #0003}
+.stift{position:absolute;right:-8px;top:-21px;width:46px;height:46px;display:grid;place-items:center;z-index:2;color:#fff}.stift .li{width:28px;height:28px;border-radius:28px;background:var(--blue);stroke-width:1.9;box-shadow:0 0 0 2px var(--ground),0 1px 5px #0004}.edit .hebt .stift{opacity:0}
+.vor{margin-top:10px}.vor .eb .ei .t{padding-right:16px!important}.sheet .f .g{line-height:1.25;padding:5px 0}.sheet .f .g small{display:block;font-size:14px;color:var(--sub)}.logv{display:grid;place-items:center;padding:14px 0 10px}.logv img{width:132px;height:132px;object-fit:contain;background:#fff;border-radius:34px}
 .pfe{position:absolute;right:8px;top:8px;display:flex;gap:4px;opacity:0;pointer-events:none}.pfe:focus-within{opacity:1}.pfe button{width:36px;height:36px;border-radius:18px;background:#fff;box-shadow:0 1px 5px #0003;display:grid;place-items:center}.pfe .li{width:20px;height:20px}
 .gal{margin-top:18px}.gal>b{font-size:17px;font-weight:600}.gal>small{font-size:14px;color:var(--sub);margin-left:8px}.gal .eb{margin-top:8px}.gal .eb.l .ei{max-height:150px}.gal .eb:not(.l) .ei .t{padding-right:58px}.alles{position:absolute;inset:0;border-radius:22px;width:100%}.alles i{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:16px;background:var(--green);color:#fff;display:grid;place-items:center}.alles .li{width:20px;height:20px;stroke-width:2.4}
 @media(prefers-reduced-motion:reduce){.edit .ew{animation:none}}
@@ -396,8 +398,8 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:#ececf1;border-radius:10px;min-height:40px;min-width:136px;padding:0 10px;font-size:16px;font-variant-numeric:tabular-nums;text-align:center}input[type=date]::-webkit-date-and-time-value{text-align:center}
 #oinfo .row{min-height:54px}#oinfo .mehr{color:var(--blue);font-weight:600;min-height:48px}.zub{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 14px;margin:0 0 12px}.zub .g{min-width:0;overflow-wrap:anywhere}.zub b{display:block;font-weight:600;font-size:17px;line-height:1.25}.zub small{display:block;font-size:15px;color:var(--sub);margin-top:2px}#ow{margin-top:10px}.tk .sub svg{width:18px;height:18px}
 /* Große Kachel in der Farbe vom Laden, darunter der Tag auf einen Blick */
-.marke{display:flex;align-items:center;gap:10px}.view h2.marke{font-size:27px;line-height:1.1}.marke>span:last-child{min-width:0;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}.mz{width:36px;height:36px;border-radius:11px;background:var(--card);display:grid;place-items:center;flex:none;overflow:hidden}.mz svg{width:22px;height:22px}.mz.bild{background:#fff}.mz img.lg{width:36px;height:36px;border-radius:11px}
-.t.hero.ter>.uz{padding-right:13px}.t.hero.ter{flex-wrap:wrap;gap:8px 13px;padding:11px 16px}.t.hero.ter>.g{flex:1 1 0}.hb{flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;line-height:1.25;font-variant-numeric:tabular-nums}.hb>span{flex:none}.hp{flex:1;height:6px;border-radius:6px;background:#ffffff40;overflow:hidden}.hp i{display:block;height:100%;border-radius:6px;background:#fff}
+.marke{display:flex;align-items:center;gap:10px}.view h2.marke{font-size:27px;line-height:1.1}.marke>span{min-width:0;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}.mz{width:36px;height:36px;border-radius:11px;background:var(--card);display:grid;place-items:center;flex:none;position:relative}.mz::after{content:'';position:absolute;inset:-5px -5px -5px -6px}.mz>svg{width:22px;height:22px}.mz i{position:absolute;right:-6px;bottom:-5px;width:18px;height:18px;border-radius:18px;background:#fff;color:#0650cf;display:grid;place-items:center;box-shadow:0 0 0 1px #0000001a}.mz i .li{width:14px;height:14px;stroke-width:2.6}.mz.bild{background:#fff}.mz img.lg{width:36px;height:36px;border-radius:11px}
+.t.hero.ter>.uz{padding-right:13px}.hb+.hb{margin-top:-2px}.t.hero.ter{flex-wrap:wrap;gap:8px 13px;padding:11px 16px}.t.hero.ter>.g{flex:1 1 0}.hb{flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;line-height:1.25;font-variant-numeric:tabular-nums}.hb>span{flex:none}.hp{flex:1;height:6px;border-radius:6px;background:#ffffff40;overflow:hidden}.hp i{display:block;height:100%;border-radius:6px;background:#fff}
 .t.hero.ter>.uz{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}.t.hero.ter .mi{margin:0;letter-spacing:0;font-size:12.5px;line-height:1.2;padding:2px 7px}
 @media(max-width:350px){.view h2.marke{font-size:25px}.t.hero.ter{gap:7px 12px;padding:10px 13px}}
 </style>
@@ -450,6 +452,7 @@ if (!window.stammkarteGeprueft) {
   <section class="phone" id="shop" aria-label="Laden-App"></section>
   <div class="right"><section class="phone" id="kunde" aria-label="Kundenhandy"></section><p class="vf">Nur zum Vorführen</p><div class="acts" id="acts"></div></div>
 </main>
+<input type="file" accept="image/*" id="up-logo" data-up="logo" hidden aria-label="Logo hochladen"><input type="file" accept="image/*" id="up-banner" data-up="banner" hidden aria-label="Titelbild hochladen">
 <script>
 /*! qrcode-generator, MIT, (c) 2009 Kazuhiko Arase */
 var qrcode=(function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h=null,i=[],v={},_=function(a,f){r=n*4+17,t=(function(e){for(var u=new Array(e),o=0;o<e;o+=1){u[o]=new Array(e);for(var d=0;d<e;d+=1)u[o][d]=null}return u})(r),B(0,0),B(r-7,0),B(0,r-7),E(),T(),m(a,f),n>=7&&N(a),h==null&&(h=nr(n,s,i)),U(h,f)},B=function(a,f){for(var e=-1;e<=7;e+=1)if(!(a+e<=-1||r<=a+e))for(var u=-1;u<=7;u+=1)f+u<=-1||r<=f+u||(0<=e&&e<=6&&(u==0||u==6)||0<=u&&u<=6&&(e==0||e==6)||2<=e&&e<=4&&2<=u&&u<=4?t[a+e][f+u]=!0:t[a+e][f+u]=!1)},y=function(){for(var a=0,f=0,e=0;e<8;e+=1){_(!0,e);var u=k.getLostPoint(v);(e==0||a>u)&&(a=u,f=e)}return f},T=function(){for(var a=8;a<r-8;a+=1)t[a][6]==null&&(t[a][6]=a%2==0);for(var f=8;f<r-8;f+=1)t[6][f]==null&&(t[6][f]=f%2==0)},E=function(){for(var a=k.getPatternPosition(n),f=0;f<a.length;f+=1)for(var e=0;e<a.length;e+=1){var u=a[f],o=a[e];if(t[u][o]==null)for(var d=-2;d<=2;d+=1)for(var c=-2;c<=2;c+=1)d==-2||d==2||c==-2||c==2||d==0&&c==0?t[u+d][o+c]=!0:t[u+d][o+c]=!1}},N=function(a){for(var f=k.getBCHTypeNumber(n),e=0;e<18;e+=1){var u=!a&&(f>>e&1)==1;t[Math.floor(e/3)][e%3+r-8-3]=u}for(var e=0;e<18;e+=1){var u=!a&&(f>>e&1)==1;t[e%3+r-8-3][Math.floor(e/3)]=u}},m=function(a,f){for(var e=s<<3|f,u=k.getBCHTypeInfo(e),o=0;o<15;o+=1){var d=!a&&(u>>o&1)==1;o<6?t[o][8]=d:o<8?t[o+1][8]=d:t[r-15+o][8]=d}for(var o=0;o<15;o+=1){var d=!a&&(u>>o&1)==1;o<8?t[8][r-o-1]=d:o<9?t[8][15-o-1+1]=d:t[8][15-o-1]=d}t[r-8][8]=!a},U=function(a,f){for(var e=-1,u=r-1,o=7,d=0,c=k.getMaskFunction(f),p=r-1;p>0;p-=2)for(p==6&&(p-=1);;){for(var b=0;b<2;b+=1)if(t[u][p-b]==null){var C=!1;d<a.length&&(C=(a[d]>>>o&1)==1);var A=c(u,p-b);A&&(C=!C),t[u][p-b]=C,o-=1,o==-1&&(d+=1,o=7)}if(u+=e,u<0||r<=u){u-=e,e=-e;break}}},H=function(a,f){for(var e=0,u=0,o=0,d=new Array(f.length),c=new Array(f.length),p=0;p<f.length;p+=1){var b=f[p].dataCount,C=f[p].totalCount-b;u=Math.max(u,b),o=Math.max(o,C),d[p]=new Array(b);for(var A=0;A<d[p].length;A+=1)d[p][A]=255&a.getBuffer()[A+e];e+=b;var R=k.getErrorCorrectPolynomial(C),I=K(d[p],R.getLength()-1),S=I.mod(R);c[p]=new Array(R.getLength()-1);for(var A=0;A<c[p].length;A+=1){var X=A+S.getLength()-c[p].length;c[p][A]=X>=0?S.getAt(X):0}}for(var Z=0,A=0;A<f.length;A+=1)Z+=f[A].totalCount;for(var J=new Array(Z),Q=0,A=0;A<u;A+=1)for(var p=0;p<f.length;p+=1)A<d[p].length&&(J[Q]=d[p][A],Q+=1);for(var A=0;A<o;A+=1)for(var p=0;p<f.length;p+=1)A<c[p].length&&(J[Q]=c[p][A],Q+=1);return J},nr=function(a,f,e){for(var u=Y.getRSBlocks(a,f),o=G(),d=0;d<e.length;d+=1){var c=e[d];o.put(c.getMode(),4),o.put(c.getLength(),k.getLengthInBits(c.getMode(),a)),c.write(o)}for(var p=0,d=0;d<u.length;d+=1)p+=u[d].dataCount;if(o.getLengthInBits()>p*8)throw"code length overflow. ("+o.getLengthInBits()+">"+p*8+")";for(o.getLengthInBits()+4<=p*8&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=p*8||(o.put(g,8),o.getLengthInBits()>=p*8));)o.put(l,8);return H(o,u)};v.addData=function(a,f){f=f||"Byte";var e=null;switch(f){case"Numeric":e=$(a);break;case"Alphanumeric":e=W(a);break;case"Byte":e=V(a);break;case"Kanji":e=q(a);break;default:throw"mode:"+f}i.push(e),h=null},v.isDark=function(a,f){if(a<0||r<=a||f<0||r<=f)throw a+","+f;return t[a][f]},v.getModuleCount=function(){return r},v.make=function(){if(n<1){for(var a=1;a<40;a++){for(var f=Y.getRSBlocks(a,s),e=G(),u=0;u<i.length;u++){var o=i[u];e.put(o.getMode(),4),e.put(o.getLength(),k.getLengthInBits(o.getMode(),a)),o.write(e)}for(var d=0,u=0;u<f.length;u++)d+=f[u].dataCount;if(e.getLengthInBits()<=d*8)break}n=a}_(!1,y())},v.createTableTag=function(a,f){a=a||2,f=typeof f>"u"?a*4:f;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+f+"px;",e+='">',e+="<tbody>";for(var u=0;u<v.getModuleCount();u+=1){e+="<tr>";for(var o=0;o<v.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+a+"px;",e+=" height: "+a+"px;",e+=" background-color: ",e+=v.isDark(u,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>",e},v.createSvgTag=function(a,f,e,u){var o={};typeof arguments[0]=="object"&&(o=arguments[0],a=o.cellSize,f=o.margin,e=o.alt,u=o.title),a=a||2,f=typeof f>"u"?a*4:f,e=typeof e=="string"?{text:e}:e||{},e.text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,u=typeof u=="string"?{text:u}:u||{},u.text=u.text||null,u.id=u.text?u.id||"qrcode-title":null;var d=v.getModuleCount()*a+f*2,c,p,b,C,A="",R;for(R="l"+a+",0 0,"+a+" -"+a+",0 0,-"+a+"z ",A+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',A+=o.scalable?"":' width="'+d+'px" height="'+d+'px"',A+=' viewBox="0 0 '+d+" "+d+'" ',A+=' preserveAspectRatio="xMinYMin meet"',A+=u.text||e.text?' role="img" aria-labelledby="'+F([u.id,e.id].join(" ").trim())+'"':"",A+=">",A+=u.text?'<title id="'+F(u.id)+'">'+F(u.text)+"</title>":"",A+=e.text?'<description id="'+F(e.id)+'">'+F(e.text)+"</description>":"",A+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',A+='<path d="',b=0;b<v.getModuleCount();b+=1)for(C=b*a+f,c=0;c<v.getModuleCount();c+=1)v.isDark(b,c)&&(p=c*a+f,A+="M"+p+","+C+R);return A+='" stroke="transparent" fill="black"/>',A+="</svg>",A},v.createDataURL=function(a,f){a=a||2,f=typeof f>"u"?a*4:f;var e=v.getModuleCount()*a+f*2,u=f,o=e-f;return er(e,e,function(d,c){if(u<=d&&d<o&&u<=c&&c<o){var p=Math.floor((d-u)/a),b=Math.floor((c-u)/a);return v.isDark(b,p)?0:1}else return 1})},v.createImgTag=function(a,f,e){a=a||2,f=typeof f>"u"?a*4:f;var u=v.getModuleCount()*a+f*2,o="";return o+="<img",o+=' src="',o+=v.createDataURL(a,f),o+='"',o+=' width="',o+=u,o+='"',o+=' height="',o+=u,o+='"',e&&(o+=' alt="',o+=F(e),o+='"'),o+="/>",o};var F=function(a){for(var f="",e=0;e<a.length;e+=1){var u=a.charAt(e);switch(u){case"<":f+="&lt;";break;case">":f+="&gt;";break;case"&":f+="&amp;";break;case'"':f+="&quot;";break;default:f+=u;break}}return f},ar=function(a){var f=1;a=typeof a>"u"?f*2:a;var e=v.getModuleCount()*f+a*2,u=a,o=e-a,d,c,p,b,C,A={"\u2588\u2588":"\u2588","\u2588 ":"\u2580"," \u2588":"\u2584","  ":" "},R={"\u2588\u2588":"\u2580","\u2588 ":"\u2580"," \u2588":" ","  ":" "},I="";for(d=0;d<e;d+=2){for(p=Math.floor((d-u)/f),b=Math.floor((d+1-u)/f),c=0;c<e;c+=1)C="\u2588",u<=c&&c<o&&u<=d&&d<o&&v.isDark(p,Math.floor((c-u)/f))&&(C=" "),u<=c&&c<o&&u<=d+1&&d+1<o&&v.isDark(b,Math.floor((c-u)/f))?C+=" ":C+="\u2588",I+=a<1&&d+1>=o?R[C]:A[C];I+=`
@@ -1198,12 +1201,14 @@ globalThis.Sprachen = {
     document.addEventListener("change", (e) => {
       const k = e.target.dataset.up, f = e.target.files?.[0];
       if (!k || !f) return;
+      e.target.value = "";
       shrink(f, ...k === "logo" ? [256, 256, false] : [750, 288, true]).then((d) => {
         const first = k === "logo" && !S.shop.logo;
         S.shop[k] = d;
         if (first) S.shop.symbol = "logo";
+        if (S.sheet?.type === "logo") S.sheet = null;
         all2();
-        toast2(k === "logo" ? "Logo ist auf der Karte" : "Titelbild ist auf der Karte");
+        toast2(k === "logo" ? "Dein Logo ist drin, auch auf der Karte" : "Titelbild ist auf der Karte");
       }, () => toast2("Dieses Bild geht nicht. Nimm bitte ein JPG oder PNG."));
     });
     document.addEventListener("input", (e) => {
@@ -1781,13 +1786,33 @@ globalThis.Sprachen = {
   const vErfolg = () => `<button class="back" data-a="tab" data-v="heute">Zurück</button><h2>Erfolg</h2><p class="sub">Letzte 30 Tage</p><div id="erf">${erfH()}</div>
   <h3>So wird gerechnet</h3><div class="list"><div class="f"><label for="avg">Umsatz pro Besuch in €</label><input type="text" inputmode="decimal" id="avg" maxlength="7" value="${String(S.shop.avg).replace(".", ",")}"></div></div>
   <p class="note">Gezählt wird, wer bis zu 7 Tage nach einer Nachricht einen Stempel bekommt. Ob er nur deswegen kam, weiß die App nicht. Besuche mit Abo zählen mit 0 €.</p>`;
+  const EXTRA = ["frei", "praemie"];
+  const zeig = (k) => S.shop.zeig?.[k] ?? !EXTRA.includes(k);
+  const INHALT = {
+    hero: () => S.shop.booking ? [["geld", "Betrag vom Tag", shown().includes("plan") ? "Gilt auch im Terminkalender" : ""], ["teil", "Wie viele Termine fertig sind"], ["was", S.shop.useStaff ? "Leistung und Mitarbeiter" : "Leistung"], ["miss", "Hinweis „verpasst“", "Bei Kunden, die nicht kamen"], ["frei", "Nächste freie Zeit"]] : [["gestern", "Vergleich mit gestern"], ["zuletzt", "Wer zuletzt da war"], ["praemie", "Heute eingelöste Prämien"]],
+    plan: () => [["geld", "Betrag vom Tag", shown().includes("hero") ? "Gilt auch in der großen Kachel" : ""]],
+    erfolg: () => [["egeld", "Betrag", "Sonst steht dort, wie viele Kunden kamen"]],
+    abo: () => [["ageld", "Betrag im Monat"]]
+  };
+  const naechsteFrei = () => {
+    for (const d of openDays()) {
+      const l = crew().flatMap((st) => freeOf(d, st)).map((x) => x[0]);
+      if (l.length) return `${d.i === 0 ? "" : d.name + " "}${hm(Math.min(...l))}`;
+    }
+    return "gerade keine";
+  };
+  const zusatz = () => S.shop.booking ? zeig("frei") ? tagZ(null, "Nächste freie Zeit", naechsteFrei()) : "" : zeig("praemie") ? tagZ(null, "Heute eingelöste Prämien", String(S.customers.reduce((a, c) => a + c.log.filter((x) => x.k === "p" && dayKey(x.at) === dayKey(now())).length, 0))) : "";
   const tagZ = (teil, links, rechts) => `<span class="hb"><span>${links}</span>${teil === null ? "" : `<i class="hp"><i style="width:${Math.round(Math.min(1, teil) * 100)}%"></i></i>`}${rechts ? `<span>${rechts}</span>` : ""}</span>`;
   const summe = (l) => {
     const n = l.reduce((a, b) => a + b.price, 0);
-    return n ? euro(n) : "";
+    return n && zeig("geld") ? euro(n) : "";
   };
   const tagTermine = (day) => {
     const l = S.bookings.filter((b) => !b.pause && !b.miss && b.d === dayKey(now())), n = l.length, done = l.filter((b) => b.t + b.len <= minNow()).length;
+    if (!zeig("teil")) {
+      const e = summe(n ? l : dayBookings(day).filter((b) => !b.pause && !b.miss));
+      return e ? tagZ(null, n ? "Einnahmen heute" : "Einnahmen an diesem Tag", e) : "";
+    }
     if (!n) {
       const m = dayBookings(day).filter((b) => !b.pause && !b.miss);
       return tagZ(null, m.length === 1 ? "1 Termin an diesem Tag" : `${m.length} Termine an diesem Tag`, summe(m));
@@ -1795,6 +1820,7 @@ globalThis.Sprachen = {
     return tagZ(done / n, done === n ? n === 1 ? "Heute 1 Termin fertig" : `Alle ${n} Termine fertig` : n === 1 ? "Heute 1 Termin" : `${done} von ${n} Terminen fertig`, summe(l));
   };
   const tagKunden = (n) => {
+    if (!zeig("gestern")) return "";
     let k = dayKey(now()), i = 0;
     do
       k = addDays(k, -1);
@@ -1807,14 +1833,14 @@ globalThis.Sprachen = {
     const day = left.length ? days[0]?.i === 0 ? days[0] : mkDay(dayKey(now()), S.shop.hours) : ((k) => k && mkDay(k, S.shop.hours))(S.bookings.filter((b) => real(b) && b.d > dayKey(now())).map((b) => b.d).sort()[0]);
     const l = left.length ? left.sort((a, b) => a.t - b.t) : day ? dayBookings(day).filter(real) : [];
     const what2 = (b) => esc([b.service, S.shop.useStaff && b.staff ? "bei " + b.staff : ""].filter(Boolean).join(" ")), f = l[0];
-    const mi = (b) => missed(b.cid) ? `<span class="mi">${missed(b.cid)}× verpasst</span>` : "";
-    const hero = f ? `<button class="t hero ter" data-a="bopen" data-v="${f.id}"><b class="uz"><span>${hm(f.t)}</span>${mi(f)}</b><span class="g"><small class="st1">${left.length ? f.t <= minNow() ? "Läuft gerade" : "Nächster Termin" : `Nächster Termin: ${day.name}`}</small><b>${esc(f.name)}</b><small>${what2(f)}</small></span>${tagTermine(day)}</button>` : `<div class="t hero ter"><span class="g"><small class="st1">Termine</small><b>Noch keine Termine</b><small>${shown().includes("plan") ? "Unten kannst du selbst einen eintragen." : "Sobald jemand bucht, steht es hier."}</small></span></div>`;
+    const mi = (b) => missed(b.cid) && zeig("miss") ? `<span class="mi">${missed(b.cid)}× verpasst</span>` : "";
+    const hero = f ? `<button class="t hero ter" data-a="bopen" data-v="${f.id}"><b class="uz"><span>${hm(f.t)}</span>${mi(f)}</b><span class="g"><small class="st1">${left.length ? f.t <= minNow() ? "Läuft gerade" : "Nächster Termin" : `Nächster Termin: ${day.name}`}</small><b>${esc(f.name)}</b>${zeig("was") ? `<small>${what2(f)}</small>` : ""}</span>${tagTermine(day)}${zusatz()}</button>` : `<div class="t hero ter"><span class="g"><small class="st1">Termine</small><b>Noch keine Termine</b><small>${shown().includes("plan") ? "Unten kannst du selbst einen eintragen." : "Sobald jemand bucht, steht es hier."}</small></span></div>`;
     const more = `${l.length > 1 ? `<h3 class="nx">Danach<small>${left.length ? "noch " : ""}${l.length === 2 ? "1 Termin" : l.length - 1 + " Termine"}</small></h3>` : ""}<div class="list${l.length > 1 ? "" : " solo"}">${l.slice(1, 3).map((b) => `<button class="row" data-a="bopen" data-v="${b.id}"><time>${hm(b.t)}</time><span class="g"><b>${esc(b.name)}</b><small>${what2(b)}${left.length && b.t <= minNow() ? ", läuft gerade" : ""}</small></span>${mi(b)}</button>`).join("")}<button class="row" data-a="tab" data-v="vorbei"><span class="g">Letzte Termine<small>Wer war nicht da?</small></span><span class="sub">${ic("vor")}</span></button></div>`;
     return [hero, more];
   };
   const cameToday = () => {
     const l = S.customers.filter((c) => c.last && dayKey(c.last) === dayKey(now())).sort((a, b) => b.last - a.last);
-    return [l.length ? `<button class="t hero ter" data-a="open" data-v="${l[0].id}"><b class="uz">${l.length}</b><span class="g"><small class="st1">Heute</small><b>${l.length === 1 ? "Kunde war da" : "Kunden waren da"}</b><small>Zuletzt ${esc(l[0].name)}</small></span>${tagKunden(l.length)}</button>` : '<div class="t hero ter"><span class="g"><small class="st1">Heute</small><b>Noch kein Kunde da</b><small>Sobald du eine Karte scannst, steht es hier.</small></span></div>', ""];
+    return [l.length ? `<button class="t hero ter" data-a="open" data-v="${l[0].id}"><b class="uz">${l.length}</b><span class="g"><small class="st1">Heute</small><b>${l.length === 1 ? "Kunde war da" : "Kunden waren da"}</b>${zeig("zuletzt") ? `<small>Zuletzt ${esc(l[0].name)}</small>` : ""}</span>${tagKunden(l.length)}${zusatz()}</button>` : '<div class="t hero ter"><span class="g"><small class="st1">Heute</small><b>Noch kein Kunde da</b><small>Sobald du eine Karte scannst, steht es hier.</small></span></div>', ""];
   };
   const vVorbei = () => {
     const l = S.bookings.filter((b) => !b.pause && past(b) && b.d >= addDays(dayKey(now()), -7)).sort((a, b) => b.d.localeCompare(a.d) || b.t - a.t), days = [...new Set(l.map((b) => b.d))];
@@ -1850,7 +1876,7 @@ globalThis.Sprachen = {
     return `<button class="t wide" data-a="tab" data-v="check">${all3 ? tq("da") : tq("liste")}<span class="g"><b>Checkliste</b><small>${!live().length ? "Eigene Aufgaben eintragen" : !l.length ? "Heute steht nichts an" : all3 ? "Alles erledigt" : `${n} von ${l.length} erledigt`}${o ? `<span class="rot">, ${o} überfällig</span>` : ""}</small></span>${l.length ? `<span class="pb tb"><i style="width:${n / l.length * 100}%"></i></span>` : ""}<span class="sub">${ic("vor")}</span></button>`;
   };
   const li = (p) => `<svg class="li" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-  const LI = { plus: '<path d="M12 5v14M5 12h14"/>', hoch: '<path d="M6 14.500l6-6 6 6"/>', runter: '<path d="M6 9.500l6 6 6-6"/>' };
+  const LI = { stift: '<path d="M7 17l.8-3.300 7.200-7.200 2.500 2.500-7.200 7.200z"/>', bild: '<path d="M5 8.500h3l1.400-2h5.200l1.400 2h3v9.500H5z"/><circle cx="12" cy="13" r="2.700"/>', plus: '<path d="M12 5v14M5 12h14"/>', hoch: '<path d="M6 14.500l6-6 6 6"/>', runter: '<path d="M6 9.500l6 6 6-6"/>' };
   const td = (x, h) => `<div class="td"><div class="sl">${h}</div><button class="lo" data-a="tdel" data-v="${x.id}" tabindex="-1" aria-hidden="true">Löschen</button></div>`;
   const vCheck = () => {
     const key = dayKey(now()), l = due(key), done = ticked(key), open = l.filter((x) => !done[x.id]), fin = l.filter((x) => done[x.id]), rest = live().filter((x) => !l.includes(x)), team = S.shop.useStaff ? S.shop.staff : [], late = over(), ed = S.tedit;
@@ -2024,11 +2050,12 @@ globalThis.Sprachen = {
       },
       erfolg: () => {
         const er = total();
+        if (!zeig("egeld")) return tile(tq("leistungen", "#e09600"), er.n, "durch Nachrichten da", `data-a="tab" data-v="erfolg" aria-label="Erfolg: ${er.n === 1 ? "1 Kunde kam" : er.n + " Kunden kamen"} nach Nachrichten"`, "zahl");
         return tile(tq("leistungen", "#e09600"), euro(er.eur), "durch Nachrichten", `data-a="tab" data-v="erfolg" aria-label="Erfolg: ${euro(er.eur)}, ${er.n === 1 ? "1 Kunde kam" : er.n + " Kunden kamen"} nach Nachrichten"`, "zahl");
       },
       abo: () => {
         const abos = S.customers.filter(aboOk);
-        return `<button class="t wide" data-a="tab" data-v="kunden" data-late="abo">${tq("abo")}<span class="g"><b>${abos.length === 1 ? "1 Abo" : abos.length + " Abos"}</b><small>${esc(S.shop.abo.name)}</small></span><span class="num">${euro(abos.reduce((a, c) => a + c.abo.price, 0))} im Monat</span></button>`;
+        return `<button class="t wide" data-a="tab" data-v="kunden" data-late="abo">${tq("abo")}<span class="g"><b>${abos.length === 1 ? "1 Abo" : abos.length + " Abos"}</b><small>${esc(S.shop.abo.name)}</small></span>${zeig("ageld") ? `<span class="num">${euro(abos.reduce((a, c) => a + c.abo.price, 0))} im Monat</span>` : ""}</button>`;
       },
       scan: () => `<button class="t wide" data-a="tab" data-v="scan">${tq("scan")}<span class="g"><b>Karte scannen</b><small>Stempel geben oder Prämie einlösen</small></span><span class="sub">${ic("vor")}</span></button>`,
       schnell: () => `<h3>Schnell verschicken</h3><div class="list">${S.shop.tpl.map((t, i) => `<button class="row" data-a="tpl" data-v="${i}"><span class="g">${esc(t)}</span></button>`).join("")}</div>`,
@@ -2049,7 +2076,7 @@ globalThis.Sprachen = {
     return !isZ(l[i]) || n % 2 === 0 && !isZ(l[i + 1]);
   };
   const what = (k) => HOME[k][1]() + (HOME[k][2].startsWith("Liste") ? ", Liste" : "");
-  const nameH = () => `<h2 class="marke"><span class="mz${S.shop.logo ? " bild" : ""}" aria-hidden="true">${symb()}</span><span>${esc(S.shop.name)}</span></h2>`;
+  const nameH = () => `<h2 class="marke"><button class="mz${S.shop.logo ? " bild" : ""}" data-a="logo" aria-label="${S.shop.logo ? "Logo ändern" : "Eigenes Logo hochladen"}">${symb()}${S.shop.logo ? "" : `<i>${li(LI.plus)}</i>`}</button><span>${esc(S.shop.name)}</span></h2>`;
   const vHeute = () => {
     const l = shown(), show = homeBlocks();
     let h = "", grid = false;
@@ -2070,10 +2097,13 @@ globalThis.Sprachen = {
   const vStartseite = () => {
     const l = shown(), show = homeBlocks();
     return `${nameH()}<div class="edbar"><button class="hinz" data-a="hadd">${li(LI.plus)}Hinzufügen</button><button class="fert" data-a="tab" data-v="heute">Fertig</button></div>
-  <p class="note edh">${l.length ? "Halten und ziehen zum Verschieben." : "Tippe auf „Hinzufügen“ und wähle aus, was hier stehen soll."}</p>
-  <div class="tiles edit">${l.map((k, i) => block(k, breit(l, i), show, `<button class="wegb" data-a="hoff" data-v="${k}" aria-label="${what(k)} entfernen">${li('<path d="M6.500 12h11"/>')}</button><span class="pfe"><button data-a="hmove" data-k="-1" data-v="${k}" aria-label="${what(k)} nach oben" ${i ? "" : "disabled"}>${li(LI.hoch)}</button><button data-a="hmove" data-k="1" data-v="${k}" aria-label="${what(k)} nach unten" ${i < l.length - 1 ? "" : "disabled"}>${li(LI.runter)}</button></span>`)).join("")}</div>
-  ${S.shop.home ? '<button class="btn plain" data-a="hstd">Wie am Anfang</button>' : ""}`;
+  <p class="note edh">${l.length ? "Ziehen verschiebt, der Stift ändert den Inhalt." : "Tippe auf „Hinzufügen“ und wähle aus, was hier stehen soll."}</p>
+  <div class="tiles edit">${l.map((k, i) => block(k, breit(l, i), show, `<button class="wegb" data-a="hoff" data-v="${k}" aria-label="${what(k)} entfernen">${li('<path d="M6.500 12h11"/>')}</button>${INHALT[k] ? `<button class="stift" data-a="kachel" data-v="${k}" aria-label="${what(k)}: Inhalt ändern">${li(LI.stift)}</button>` : ""}<span class="pfe"><button data-a="hmove" data-k="-1" data-v="${k}" aria-label="${what(k)} nach oben" ${i ? "" : "disabled"}>${li(LI.hoch)}</button><button data-a="hmove" data-k="1" data-v="${k}" aria-label="${what(k)} nach unten" ${i < l.length - 1 ? "" : "disabled"}>${li(LI.runter)}</button></span>`)).join("")}</div>
+  ${S.shop.home || S.shop.zeig ? '<button class="btn plain" data-a="hstd">Wie am Anfang</button>' : ""}`;
   };
+  const kachelSheet = (k) => `<div class="top"><h2>${HOME[k][1]()}</h2><button class="x" data-a="close" aria-label="Schließen">${ic("x")}</button></div><div class="gal vor">${block(k, true, homeBlocks(), "")}</div>
+  <h3>Was soll hier stehen?</h3><div class="list">${INHALT[k]().map(([x, t, sub]) => `<div class="f"><span class="g">${t}${sub ? `<small>${sub}</small>` : ""}</span><button class="sw" role="switch" aria-checked="${zeig(x)}" aria-label="${t}" data-a="zeig" data-v="${x}"></button></div>`).join("")}</div><button class="btn" data-a="close">Fertig</button>`;
+  const logoSheet = () => `<div class="top"><h2>Dein Logo</h2><button class="x" data-a="close" aria-label="Schließen">${ic("x")}</button></div><div class="logv"><img src="${S.shop.logo}" alt="Dein Logo"></div><p class="note" style="text-align:center">Es steht auch auf der Karte deiner Kunden.</p><button class="btn" data-a="upl" data-v="logo">Anderes Bild auswählen</button><button class="btn plain red" data-a="updel" data-v="logo">Logo entfernen</button>`;
   const addSheet = () => {
     const l = shown(), rest = Object.keys(HOME).filter((k) => canShow(k) && !l.includes(k)), show = homeBlocks();
     return `<div class="top"><h2>Hinzufügen</h2><button class="x" data-a="close" aria-label="Schließen">${ic("x")}</button></div>${rest.length ? `<p class="note" style="padding:0 0 4px">Tippe an, was auf deine Startseite soll.</p>${rest.map((k) => `<div class="gal"><b>${HOME[k][1]()}</b><small>${HOME[k][2]}</small>${block(k, true, show, `<button class="alles" data-a="hon" data-v="${k}" aria-label="${what(k)} hinzufügen"><i>${li(LI.plus)}</i></button>`)}</div>`).join("")}` : '<div class="leer"><b>Alles ist schon da</b><small>Jeder Baustein steht schon auf deiner Startseite.</small></div>'}`;
@@ -2109,7 +2139,7 @@ globalThis.Sprachen = {
       const zu = offs().filter((o) => o.who ? offAt(day.key, o.who) === o : o.from <= days[days.length - 1].key);
       if (zu.length) h += `<p class="note">${zu.map((o) => o.who ? `${esc(o.who)} hat ${day.i === 0 ? "heute " : ""}frei` : `Geschlossen: ${rangeT(o)}${o.why ? ` (${esc(o.why)})` : ""}`).join(". ")}.</p>`;
       if (g) h += `<button class="btn" data-a="fill">Freie Zeit anbieten: ${hShort(g[0])}–${hShort(g[1])} Uhr</button>`;
-      h += `<p class="note">${real.length === 1 ? "1 Termin" : real.length + " Termine"}${sum ? ", " + euro(sum) : ""}. Tippe auf eine freie Zeit, um selbst einzutragen.</p><div class="list" style="margin-top:8px">${rows.map((t) => `<div class="slot"><time>${hm(t)}</time><div>${list.filter((b) => b.t === t).map((b) => `<button class="${b.pause ? "pause" : ""}" data-a="bopen" data-v="${b.id}"><b>${esc(b.name)}</b>${[b.service, S.shop.useStaff ? b.staff : ""].filter(Boolean).map(esc).join(" · ")}<br>bis ${hm(b.t + b.len)}${b.miss ? '<i class="mi">nicht da</i>' : missed(b.cid) ? `<i class="mi">${missed(b.cid)}× verpasst</i>` : ""}</button>`).join("")}${free.filter((f) => f.t === t).map((f) => `<button class="free" data-a="slot" data-t="${t}" data-end="${f.end}" data-v="${esc(f.staff)}"><b>+ Frei</b>${esc(f.staff)}</button>`).join("")}</div></div>`).join("")}</div>`;
+      h += `<p class="note">${real.length === 1 ? "1 Termin" : real.length + " Termine"}${sum && zeig("geld") ? ", " + euro(sum) : ""}. Tippe auf eine freie Zeit, um selbst einzutragen.</p><div class="list" style="margin-top:8px">${rows.map((t) => `<div class="slot"><time>${hm(t)}</time><div>${list.filter((b) => b.t === t).map((b) => `<button class="${b.pause ? "pause" : ""}" data-a="bopen" data-v="${b.id}"><b>${esc(b.name)}</b>${[b.service, S.shop.useStaff ? b.staff : ""].filter(Boolean).map(esc).join(" · ")}<br>bis ${hm(b.t + b.len)}${b.miss ? '<i class="mi">nicht da</i>' : missed(b.cid) ? `<i class="mi">${missed(b.cid)}× verpasst</i>` : ""}</button>`).join("")}${free.filter((f) => f.t === t).map((f) => `<button class="free" data-a="slot" data-t="${t}" data-end="${f.end}" data-v="${esc(f.staff)}"><b>+ Frei</b>${esc(f.staff)}</button>`).join("")}</div></div>`).join("")}</div>`;
     }
     return h;
   };
@@ -2192,7 +2222,7 @@ globalThis.Sprachen = {
   };
   const SUBS = {
     karte: ["Karte gestalten", () => S.shop.reward, () => {
-      const up = (k, t, sub) => `<div class="upl"><label><input type="file" accept="image/*" data-up="${k}" aria-label="${t} hochladen">${S.shop[k] ? `<img src="${S.shop[k]}" alt="">` : `<span class="plus">+</span>`}<b>${t}</b><small>${S.shop[k] ? "Ändern" : sub}</small></label>${S.shop[k] ? `<button class="link red" data-a="updel" data-v="${k}" aria-label="${t} entfernen">Entfernen</button>` : ""}</div>`;
+      const up = (k, t, sub) => `<div class="upl"><button class="upb" data-a="upl" data-v="${k}" aria-label="${t} hochladen">${S.shop[k] ? `<img src="${S.shop[k]}" alt="">` : `<span class="plus">+</span>`}<b>${t}</b><small>${S.shop[k] ? "Ändern" : sub}</small></button>${S.shop[k] ? `<button class="link red" data-a="updel" data-v="${k}" aria-label="${t} entfernen">Entfernen</button>` : ""}</div>`;
       return `<div class="mini" id="mini">${stampSvg(me())}</div><div class="ups">${up("logo", "Dein Logo", "Bild auswählen")}${up("banner", "Titelbild", "Foto vom Laden")}</div>
     <h3>Sticker</h3><div class="list"><div class="cols">${[...S.shop.logo ? ["logo"] : [], .../* @__PURE__ */ new Set([...STICK[S.kind], "stern", "haken"])].map((n) => `<button data-a="symbol" data-v="${n}" aria-label="${STNAME[n]}" title="${STNAME[n]}" aria-pressed="${S.shop.symbol === n}">${sticker(n, "#111114")}</button>`).join("")}</div></div>
     <h3>Farbe</h3><div class="list"><div class="cols">${COLORS.map((c, i) => `<button data-a="color" data-v="${c}" aria-label="Farbe ${i + 1}" aria-pressed="${S.shop.color === c}" style="background:${c}"></button>`).join("")}</div></div>
@@ -2226,7 +2256,7 @@ globalThis.Sprachen = {
   };
   const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}` : `<h2 style="margin-bottom:14px">Laden</h2><div class="tiles shp">${Object.entries(SUBS).filter(([k]) => k !== "leistungen" || S.shop.booking).map(([k, [t, v]]) => `<button class="t" data-a="sub" data-v="${k}">${tq(k)}<span class="g"><b>${t}</b><small>${esc(v())}</small></span></button>`).join("")}</div>${APP ? `
   ${CHEF ? `<h3>Nur für dich</h3><div class="chips wrap" role="group" aria-label="Branche">${kinds()}</div><button class="btn soft" data-a="share">Zugang für einen Laden kopieren</button><p class="note">Der Laden wählt beim ersten Öffnen seine Branche und sieht danach nur noch diese.</p>` : ""}
-  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 30.12., 21:56 Uhr</p>` : ""}`;
+  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 30.12., 22:04 Uhr</p>` : ""}`;
   const hits = () => {
     const q = S.sheet.name.trim().toLowerCase();
     if (!q) return "";
@@ -2262,6 +2292,7 @@ globalThis.Sprachen = {
     if (!s) return "";
     if (s.type === "slot" || s.type === "booking") return slotSheet(s);
     if (s.type === "hadd") return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${addSheet()}</div></div>`;
+    if (s.type === "kachel" || s.type === "logo") return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${s.type === "logo" ? logoSheet() : kachelSheet(s.k)}</div></div>`;
     if (s.type === "off") return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${offSheet(s)}</div></div>`;
     if (s.type === "task") return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${taskSheet(s)}</div></div>`;
     const c = cust(s.id), full2 = c.stamps >= S.shop.goal;
@@ -2396,7 +2427,7 @@ globalThis.Sprachen = {
       return `<p class="tn">${TN}</p><h2>Meine Läden</h2><div class="m3"><div><b>${M.list.length}</b><span>${M.list.length === 1 ? "Laden" : "Läden"}</span></div><div><b>${euro(paid.reduce((a, x) => a + x.price, 0))}</b><span>im Monat</span></div><div><b class="${due2 ? "late" : ""}">${due2}</b><span>nicht bezahlt</span></div></div>
     <div class="list">${M.list.map((x) => `<button class="row" data-a="mopen" data-v="${x.id}">${mTile(x)}<span class="g"><b>${esc(x.name)}</b><small>${mInfo(x)}</small></span><span class="pl ${x.state}">${MS[x.state]}</span></button>`).join("")}</div>
     <button class="btn" data-a="mpage" data-v="new">Neuen Laden anlegen</button><button class="btn plain" data-a="mreset">Beispiel zurücksetzen</button>
-    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 30.12., 21:56 Uhr</p>`;
+    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 30.12., 22:04 Uhr</p>`;
     },
     new: () => `<button class="back" data-a="mhome">Zurück</button><h2>Neuer Laden</h2><div class="list" style="margin-top:14px">
     <div class="f"><label for="mf-name">Name</label><input type="text" id="mf-name" data-mf="name" maxlength="30" placeholder="Name vom Laden" autocomplete="off" value="${esc(mf.name)}"></div>
@@ -2465,6 +2496,30 @@ globalThis.Sprachen = {
     if (!navigator.clipboard) return prompt("Diesen Link verschicken:", url) && "";
     navigator.clipboard.writeText(url).then(() => toast2(done), () => prompt("Diesen Link verschicken:", url));
   };
+  const hell = (g, w, h) => {
+    const p = g.getImageData(0, 0, w, h).data;
+    let n = 0, sum = 0;
+    for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 128) {
+      n++;
+      sum += 0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2];
+    }
+    if (n && n < w * h * 0.9 && sum / n > 225) {
+      let x0 = w, y0 = h, x1 = 0, y1 = 0, leer = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (p[(y * w + x) * 4 + 3] > 128) {
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y);
+        y1 = Math.max(y1, y);
+      }
+      leer = 1 - n / ((x1 - x0 + 1) * (y1 - y0 + 1));
+      if (leer > 0.04) {
+        g.globalCompositeOperation = "destination-over";
+        g.fillStyle = S.shop.color;
+        g.fillRect(0, 0, w, h);
+        g.globalCompositeOperation = "source-over";
+      }
+    }
+  };
   const shrink = (file, w, h, cover) => new Promise((ok, no) => {
     const u = URL.createObjectURL(file), i = new Image();
     i.onerror = () => {
@@ -2478,6 +2533,7 @@ globalThis.Sprachen = {
       const paint = () => g.drawImage(i, (w - iw * f) / 2, (h - ih * f) / 2, iw * f, ih * f);
       paint();
       URL.revokeObjectURL(u);
+      if (!cover) hell(g, w, h);
       let d = cover ? c.toDataURL("image/jpeg", 0.8) : c.toDataURL("image/png");
       if (d.length > 2e5) {
         g.globalCompositeOperation = "destination-over";
@@ -2502,11 +2558,17 @@ globalThis.Sprachen = {
   const A = {
     // Beim Wechsel der Branche fängt alles neu an, nur Checkliste und Startseite bleiben für jede Branche erhalten
     kind: (d) => {
-      const all3 = { ...S.todos, [S.kind]: S.todo }, homes = { ...S.homes, [S.kind]: S.shop.home };
+      const all3 = { ...S.todos, [S.kind]: S.todo }, homes = { ...S.homes, [S.kind]: S.shop.home }, eigen = { ...S.eigen, [S.kind]: { zeig: S.shop.zeig, logo: S.shop.logo, symbol: S.shop.symbol } }, e = eigen[d.v];
       S = seed2(d.v);
       S.todos = all3;
       S.homes = homes;
+      S.eigen = eigen;
       S.shop.home = homes[d.v] ?? null;
+      if (e?.zeig) S.shop.zeig = e.zeig;
+      if (e?.logo) {
+        S.shop.logo = e.logo;
+        S.shop.symbol = e.symbol;
+      }
       lastTab = null;
       const mine2 = all3[d.v];
       if (mine2) {
@@ -2878,6 +2940,7 @@ globalThis.Sprachen = {
       S.sheet.all = true;
     },
     updel: (d) => {
+      S.sheet = null;
       S.shop[d.v] = "";
       if (d.v === "logo" && S.shop.symbol === "logo") S.shop.symbol = B[S.kind].symbol;
       return d.v === "logo" ? "Logo entfernt" : "Titelbild entfernt";
@@ -2954,9 +3017,24 @@ globalThis.Sprachen = {
         S.shop.home = h;
       }
     },
+    kachel: (d) => {
+      S.sheet = { type: "kachel", k: d.v };
+    },
+    zeig: (d) => {
+      S.shop.zeig = { ...S.shop.zeig, [d.v]: !zeig(d.v) };
+    },
+    // Mit Logo erst zeigen, was da ist. Ohne Logo gleich die Fotos öffnen.
+    logo: () => {
+      if (S.shop.logo) S.sheet = { type: "logo" };
+      else $("#up-logo").click();
+    },
+    upl: (d) => {
+      $("#up-" + d.v).click();
+    },
     hstd: () => {
       vorher = orte($("#shop .edit"));
       S.shop.home = null;
+      delete S.shop.zeig;
       return "Startseite ist wieder wie am Anfang";
     },
     offpage: () => {

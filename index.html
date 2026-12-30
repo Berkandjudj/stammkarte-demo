@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="stand" content="1798662227799">
+<meta name="stand" content="1798662977316">
 <title>Tornami</title>
 <link rel="icon" href="logo/tab.png">
 <link rel="apple-touch-icon" href="logo/app-symbol.png">
@@ -381,9 +381,17 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 .lo{visibility:hidden;transition:visibility 0s .22s}.sl[style*=translate]+.lo{visibility:visible;transition:none}
 /* Startseite bearbeiten */
 .tag{display:flex;align-items:center;justify-content:space-between;gap:10px}.tag .bea{margin:-13px 0 -11px;font-size:15px}.t.ganz{grid-column:1/-1}.list+.tiles{margin-top:14px}
-.hz{display:flex;align-items:center;gap:11px;min-height:60px;padding:8px 0 8px 4px}.hz .g{flex:1;min-width:0;overflow-wrap:anywhere}.hz b{display:block;font-weight:600;line-height:1.25}.hz small{display:block;font-size:14px;color:var(--sub)}.hz .pf{width:38px;min-height:46px;margin-left:-8px}.hz .pf:last-child{margin-right:6px}
-.pm{width:44px;height:46px;flex:none;display:grid;place-items:center;color:#fff;margin-right:-6px}.pm .li{width:24px;height:24px;border-radius:24px;stroke-width:2.4;background:#e5342a}.pm.dazu .li{background:var(--green)}
-@media(max-width:350px){.hz{gap:8px}.hz .tq{width:32px;height:32px}.hz b{font-size:16px}.hz .pf{width:34px}}
+.edbar{position:sticky;top:-4px;z-index:3;display:flex;justify-content:space-between;align-items:center;margin:0 -16px;padding:8px 16px;background:var(--ground)}.edbar button{min-height:44px;border-radius:22px;padding:0 18px;font-weight:600;font-size:16px}.edbar .hinz{background:#fff;color:var(--blue);display:flex;align-items:center;gap:6px;padding-left:13px}.edbar .hinz .li{width:20px;height:20px}.edbar .fert{background:var(--blue);color:#fff}
+.edh{padding:2px 2px 0}.edit{position:relative;gap:14px;margin-top:14px}.edit .eb{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.eb{position:relative;min-width:0}.eb.voll{grid-column:1/-1}.ew{position:relative;height:100%}.ei{height:100%;pointer-events:none}.ei>.t{width:100%;height:100%}.ei h3{margin-top:0!important}
+.eb.l .ei{background:#e6e6ed;border-radius:22px;padding:12px;height:auto;max-height:196px;overflow:hidden}.eb.l .ei.lang{-webkit-mask-image:linear-gradient(#000 60%,#0003);mask-image:linear-gradient(#000 60%,#0003)}
+.edit .ew{animation:wackel .26s ease-in-out infinite alternate}.edit .eb:nth-child(even) .ew{animation-delay:-.13s;animation-duration:.29s}.edit .eb:not(.voll) .ew{--w:.75deg}
+@keyframes wackel{from{transform:rotate(calc(var(--w,.32deg)*-1))}to{transform:rotate(var(--w,.32deg))}}
+.edit .hebt{z-index:4;cursor:grabbing}.edit .hebt .ew{animation:none}.edit .hebt .ei{border-radius:22px;box-shadow:0 14px 34px #0004}.edit .hebt .wegb{opacity:0}
+.wegb{position:absolute;left:-19px;top:-19px;width:46px;height:46px;display:grid;place-items:center;z-index:2;color:#111114}.wegb .li{width:26px;height:26px;border-radius:26px;background:#d4d4da;stroke-width:2.6;box-shadow:0 1px 4px #0003}
+.pfe{position:absolute;right:8px;top:8px;display:flex;gap:4px;opacity:0;pointer-events:none}.pfe:focus-within{opacity:1}.pfe button{width:36px;height:36px;border-radius:18px;background:#fff;box-shadow:0 1px 5px #0003;display:grid;place-items:center}.pfe .li{width:20px;height:20px}
+.gal{margin-top:18px}.gal>b{font-size:17px;font-weight:600}.gal>small{font-size:14px;color:var(--sub);margin-left:8px}.gal .eb{margin-top:8px}.gal .eb.l .ei{max-height:150px}.gal .eb:not(.l) .ei .t{padding-right:58px}.alles{position:absolute;inset:0;border-radius:22px;width:100%}.alles i{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:16px;background:var(--green);color:#fff;display:grid;place-items:center}.alles .li{width:20px;height:20px;stroke-width:2.4}
+@media(prefers-reduced-motion:reduce){.edit .ew{animation:none}}
 /* Urlaub */
 input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:#ececf1;border-radius:10px;min-height:40px;min-width:136px;padding:0 10px;font-size:16px;font-variant-numeric:tabular-nums;text-align:center}input[type=date]::-webkit-date-and-time-value{text-align:center}
 #oinfo .row{min-height:54px}#oinfo .mehr{color:var(--blue);font-weight:600;min-height:48px}.zub{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 14px;margin:0 0 12px}.zub .g{min-width:0;overflow-wrap:anywhere}.zub b{display:block;font-weight:600;font-size:17px;line-height:1.25}.zub small{display:block;font-size:15px;color:var(--sub);margin-top:2px}#ow{margin-top:10px}.tk .sub svg{width:18px;height:18px}
@@ -861,6 +869,10 @@ globalThis.Sprachen = {
     if (lastTab === where()) document.querySelectorAll("#shop .chips").forEach((x, i) => {
       x.scrollLeft = cs[i] ?? 0;
     });
+    document.querySelectorAll("#shop .eb.l .ei").forEach((e) => e.classList.toggle("lang", e.scrollHeight > e.clientHeight + 4));
+    const g = $("#shop .edit");
+    if (g && vorher) gleiten(g, vorher);
+    vorher = null;
     lastTab = where();
     lastDay = dayKey(now());
     clock();
@@ -964,6 +976,152 @@ globalThis.Sprachen = {
     window.addEventListener("hashchange", () => location.reload());
     S = JOIN ? fromLink2() : old?.S?.seeded === dayKey(Date.now()) ? old.S : load() ?? (APP && !CHEF ? null : seed2("barber"));
     if (S && !JOIN) runPlan(now());
+    let zg = null, roll = 0;
+    const bild = (f, z) => {
+      zg === z && requestAnimationFrame((t) => {
+        if (zg === z) {
+          f(t);
+          bild(f, z);
+        }
+      });
+    };
+    const hebe = (z) => {
+      const g = z.el.parentNode, r = z.el.getBoundingClientRect();
+      z.an = true;
+      z.g = g;
+      z.rx = (z.x - r.left) / r.width;
+      z.ry = (z.y - r.top) / r.height;
+      g.classList.add("zieht");
+      z.el.classList.add("hebt");
+      setze(z);
+      bild(() => rand(z), z);
+    };
+    const setze = (z) => {
+      const g = z.g.getBoundingClientRect(), w2 = z.el.offsetWidth, h = z.el.offsetHeight;
+      z.mx = z.x - g.left - z.rx * w2 + w2 / 2;
+      z.my = z.y - g.top - z.ry * h + h / 2;
+      z.el.style.transform = `translate(${z.mx - w2 / 2 - z.el.offsetLeft}px,${z.my - h / 2 - z.el.offsetTop}px) scale(1.04)`;
+      platz(z);
+    };
+    const platz = (z) => {
+      const els = [...z.g.children], ids = els.map((e) => e.dataset.b), k = z.el.dataset.b, rest = ids.filter((x) => x !== k), hoch = Object.fromEntries(els.map((e) => [e.dataset.b, e.offsetHeight])), W = z.g.clientWidth, G = 14, now0 = ids.indexOf(k);
+      const mitte = (l2) => {
+        let y = 0, links = null;
+        for (let i = 0; i < l2.length; i++) {
+          const x = l2[i], h2 = hoch[x], b = breit(l2, i);
+          if (b) {
+            if (x === k) return [W / 2, y + h2 / 2];
+            y += h2 + G;
+          } else if (links === null) {
+            if (x === k) return [W / 4, y + h2 / 2];
+            links = h2;
+          } else {
+            if (x === k) return [W * 0.75, y + h2 / 2];
+            y += Math.max(links, h2) + G;
+            links = null;
+          }
+        }
+      };
+      let best = now0, weg = Infinity;
+      for (let i = 0; i <= rest.length; i++) {
+        if (!isZ(k) && i !== now0 && isZ(rest[i - 1]) && isZ(rest[i])) {
+          let n = 0;
+          while (isZ(rest[i - n - 1])) n++;
+          if (n % 2) continue;
+        }
+        const [x, y] = mitte([...rest.slice(0, i), k, ...rest.slice(i)]), d = Math.hypot(isZ(k) ? x - z.mx : 0, y - z.my) - (i === now0 ? 8 : 0);
+        if (d < weg) {
+          weg = d;
+          best = i;
+        }
+      }
+      if (best === now0) return;
+      const alt = orte(z.g), l = [...rest.slice(0, best), k, ...rest.slice(best)], of = Object.fromEntries(els.map((e) => [e.dataset.b, e]));
+      l.forEach((x, i) => {
+        if (i < best) z.g.insertBefore(of[x], z.el);
+        else if (i > best) z.g.append(of[x]);
+      });
+      l.forEach((x, i) => of[x].classList.toggle("voll", breit(l, i)));
+      z.neu = l;
+      gleiten(z.g, alt, z.el);
+      const w2 = z.el.offsetWidth, h = z.el.offsetHeight;
+      z.el.style.transform = `translate(${z.mx - w2 / 2 - z.el.offsetLeft}px,${z.my - h / 2 - z.el.offsetTop}px) scale(1.04)`;
+    };
+    const rand = (z) => {
+      const v = $("#shop .view"), r = v.getBoundingClientRect(), o = r.top + 76 - z.y, u = z.y - (r.bottom - 104), d = o > 0 ? -Math.min(9, 2 + o / 8) : u > 0 ? Math.min(9, 2 + u / 8) : 0;
+      if (!d) z.seit = 0;
+      else z.seit ||= performance.now();
+      if (d && performance.now() - z.seit > 280) {
+        const t = v.scrollTop;
+        v.scrollTop += d;
+        if (v.scrollTop !== t) setze(z);
+      }
+    };
+    document.addEventListener("pointerdown", (e) => {
+      cancelAnimationFrame(roll);
+      if (zg) return;
+      const el = e.target.closest?.("#shop .edit .eb");
+      const kn = e.target.closest?.("button");
+      if (!el || !e.isPrimary || e.button || kn && e.pointerType === "mouse") return;
+      const z = zg = { el, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, s0: $("#shop .view").scrollTop, spur: [] };
+      if (e.pointerType !== "mouse") z.t = setTimeout(() => {
+        if (zg === z && !z.scrollt && !kn) hebe(z);
+      }, 150);
+    });
+    document.addEventListener("pointermove", (e) => {
+      const z = zg;
+      if (!z || e.pointerId !== z.id) return;
+      z.x = e.clientX;
+      z.y = e.clientY;
+      if (z.an) return setze(z);
+      if (!z.scrollt && Math.hypot(z.x - z.x0, z.y - z.y0) < (z.t ? 9 : 4)) return;
+      if (!z.t) return hebe(z);
+      z.scrollt = true;
+      clearTimeout(z.t);
+      $("#shop .view").scrollTop = z.s0 + z.y0 - z.y;
+      z.spur.push([e.timeStamp, z.y]);
+      while (z.spur[0][0] < e.timeStamp - 90) z.spur.shift();
+    });
+    const lass = (e) => {
+      const z = zg;
+      if (!z || e.pointerId !== z.id) return;
+      zg = null;
+      clearTimeout(z.t);
+      if (z.scrollt) {
+        stopp = Date.now();
+        const a = z.spur[0], b = z.spur[z.spur.length - 1], v = $("#shop .view");
+        let sp = b[0] > a[0] ? (a[1] - b[1]) / (b[0] - a[0]) : 0, t0 = performance.now(), y = v.scrollTop;
+        const lauf = (t) => {
+          const dt = Math.min(40, Math.max(0, t - t0));
+          t0 = t;
+          y += sp * dt;
+          sp *= Math.pow(0.997, dt);
+          v.scrollTop = y;
+          if (Math.abs(sp) > 0.02) roll = requestAnimationFrame(lauf);
+        };
+        if (Math.abs(sp) > 0.1) roll = requestAnimationFrame(lauf);
+        return;
+      }
+      if (!z.an) return;
+      const tr = z.el.style.transform;
+      z.el.style.transform = "";
+      z.el.classList.remove("hebt");
+      z.g.classList.remove("zieht");
+      if (!ruhig()) z.el.animate([{ transform: tr }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.3,1)" });
+      if (z.neu) {
+        const l = [...z.neu];
+        S.shop.home = homeAll().map((k) => canShow(k) ? l.shift() : k);
+        save();
+        setTimeout(() => {
+          if (!zg && S?.tab === "start" && !S.sheet) all2();
+        }, 240);
+      }
+    };
+    document.addEventListener("pointerup", lass);
+    document.addEventListener("pointercancel", lass);
+    document.addEventListener("contextmenu", (e) => {
+      if (e.target.closest?.("#shop .edit")) e.preventDefault();
+    });
     const LO = 92, slide = (el, x) => {
       el.style.transform = x ? `translateX(${x}px)` : "";
       el.classList.toggle("auf", x === -LO);
@@ -1161,7 +1319,7 @@ globalThis.Sprachen = {
     all2();
     setInterval(() => {
       clock();
-      if (S && !JOIN && !mv.open && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && (S.plan.some((p) => p.at <= now()) || lastDay !== dayKey(now()) || lastOver !== overN())) {
+      if (S && !JOIN && !mv.open && !zg && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && (S.plan.some((p) => p.at <= now()) || lastDay !== dayKey(now()) || lastOver !== overN())) {
         runPlan(now());
         all2();
       }
@@ -1622,10 +1780,10 @@ globalThis.Sprachen = {
     const real = (b) => !b.pause && !b.miss, left = S.bookings.filter((b) => real(b) && b.d === dayKey(now()) && b.t + b.len > minNow());
     const day = left.length ? days[0]?.i === 0 ? days[0] : mkDay(dayKey(now()), S.shop.hours) : ((k) => k && mkDay(k, S.shop.hours))(S.bookings.filter((b) => real(b) && b.d > dayKey(now())).map((b) => b.d).sort()[0]);
     const l = left.length ? left.sort((a, b) => a.t - b.t) : day ? dayBookings(day).filter(real) : [];
-    const what = (b) => esc([b.service, S.shop.useStaff && b.staff ? "bei " + b.staff : ""].filter(Boolean).join(" ")), f = l[0];
+    const what2 = (b) => esc([b.service, S.shop.useStaff && b.staff ? "bei " + b.staff : ""].filter(Boolean).join(" ")), f = l[0];
     const mi = (b) => missed(b.cid) ? `<span class="mi">${missed(b.cid)}× verpasst</span>` : "";
-    const hero = f ? `<button class="t hero ter" data-a="bopen" data-v="${f.id}"><b class="uz">${hm(f.t)}</b><span class="g"><small class="st1">${left.length ? f.t <= minNow() ? "Läuft gerade" : "Nächster Termin" : `Nächster Termin: ${day.name}`}</small><b>${esc(f.name)}</b><small>${what(f)}${mi(f)}</small></span></button>` : `<div class="t hero ter"><span class="g"><small class="st1">Termine</small><b>Noch keine Termine</b><small>${shown().includes("plan") ? "Unten kannst du selbst einen eintragen." : "Sobald jemand bucht, steht es hier."}</small></span></div>`;
-    const more = `${l.length > 1 ? `<h3 class="nx">Danach<small>${left.length ? "noch " : ""}${l.length === 2 ? "1 Termin" : l.length - 1 + " Termine"}</small></h3>` : ""}<div class="list${l.length > 1 ? "" : " solo"}">${l.slice(1, 3).map((b) => `<button class="row" data-a="bopen" data-v="${b.id}"><time>${hm(b.t)}</time><span class="g"><b>${esc(b.name)}</b><small>${what(b)}${left.length && b.t <= minNow() ? ", läuft gerade" : ""}</small></span>${mi(b)}</button>`).join("")}<button class="row" data-a="tab" data-v="vorbei"><span class="g">Letzte Termine<small>Wer war nicht da?</small></span><span class="sub">${ic("vor")}</span></button></div>`;
+    const hero = f ? `<button class="t hero ter" data-a="bopen" data-v="${f.id}"><b class="uz">${hm(f.t)}</b><span class="g"><small class="st1">${left.length ? f.t <= minNow() ? "Läuft gerade" : "Nächster Termin" : `Nächster Termin: ${day.name}`}</small><b>${esc(f.name)}</b><small>${what2(f)}${mi(f)}</small></span></button>` : `<div class="t hero ter"><span class="g"><small class="st1">Termine</small><b>Noch keine Termine</b><small>${shown().includes("plan") ? "Unten kannst du selbst einen eintragen." : "Sobald jemand bucht, steht es hier."}</small></span></div>`;
+    const more = `${l.length > 1 ? `<h3 class="nx">Danach<small>${left.length ? "noch " : ""}${l.length === 2 ? "1 Termin" : l.length - 1 + " Termine"}</small></h3>` : ""}<div class="list${l.length > 1 ? "" : " solo"}">${l.slice(1, 3).map((b) => `<button class="row" data-a="bopen" data-v="${b.id}"><time>${hm(b.t)}</time><span class="g"><b>${esc(b.name)}</b><small>${what2(b)}${left.length && b.t <= minNow() ? ", läuft gerade" : ""}</small></span>${mi(b)}</button>`).join("")}<button class="row" data-a="tab" data-v="vorbei"><span class="g">Letzte Termine<small>Wer war nicht da?</small></span><span class="sub">${ic("vor")}</span></button></div>`;
     return [hero, more];
   };
   const cameToday = () => {
@@ -1821,9 +1979,9 @@ globalThis.Sprachen = {
   const homeAll = () => S.shop.home ?? homeStd();
   const shown = () => homeAll().filter(canShow);
   const tagT = () => today().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
-  const vHeute = () => {
-    const days = openDays(), l = shown(), up = S.shop.booking ? nextUp(days) : cameToday();
-    const show = {
+  const homeBlocks = () => {
+    const days = openDays(), up = S.shop.booking ? nextUp(days) : cameToday();
+    return {
       hero: () => up[0],
       danach: () => up[1],
       check: checkTile,
@@ -1849,18 +2007,27 @@ globalThis.Sprachen = {
       scan: () => `<button class="t wide" data-a="tab" data-v="scan">${tq("scan")}<span class="g"><b>Karte scannen</b><small>Stempel geben oder Prämie einlösen</small></span><span class="sub">${ic("vor")}</span></button>`,
       schnell: () => `<h3>Schnell verschicken</h3><div class="list">${S.shop.tpl.map((t, i) => `<button class="row" data-a="tpl" data-v="${i}"><span class="g">${esc(t)}</span></button>`).join("")}</div>`,
       liste: () => {
-        const l2 = S.customers.filter(isLate).sort((a, b) => daysOff(b) / b.cycle - daysOff(a) / a.cycle).slice(0, 3);
-        return l2.length ? `<h3>Lange nicht da</h3><div class="list">${l2.map(rowC).join("")}</div>` : "";
+        const l = S.customers.filter(isLate).sort((a, b) => daysOff(b) / b.cycle - daysOff(a) / a.cycle).slice(0, 3);
+        return l.length ? `<h3>Lange nicht da</h3><div class="list">${l.map(rowC).join("")}</div>` : "";
       },
       bday: () => {
-        const ks = Array.from({ length: 8 }, (_, i) => addDays(dayKey(now()), i)), l2 = ks.flatMap((k) => S.customers.filter((c) => c.bday === k.slice(5)).map((c) => [k, c]));
-        return `<h3>Geburtstage</h3>${l2.length ? `<div class="list">${l2.map(([k, c]) => `<button class="row" data-a="open" data-v="${c.id}"><span class="av">${esc(initials(c.name))}</span><span class="g"><b>${esc(c.name)}</b></span><span class="sub">${k === ks[0] ? "heute" : k === ks[1] ? "morgen" : bdayText(c.bday)}</span></button>`).join("")}</div>` : '<p class="note">In den nächsten 7 Tagen hat niemand Geburtstag.</p>'}`;
+        const ks = Array.from({ length: 8 }, (_, i) => addDays(dayKey(now()), i)), l = ks.flatMap((k) => S.customers.filter((c) => c.bday === k.slice(5)).map((c) => [k, c]));
+        return `<h3>Geburtstage</h3>${l.length ? `<div class="list">${l.map(([k, c]) => `<button class="row" data-a="open" data-v="${c.id}"><span class="av">${esc(initials(c.name))}</span><span class="g"><b>${esc(c.name)}</b></span><span class="sub">${k === ks[0] ? "heute" : k === ks[1] ? "morgen" : bdayText(c.bday)}</span></button>`).join("")}</div>` : '<p class="note">In den nächsten 7 Tagen hat niemand Geburtstag.</p>'}`;
       }
     };
+  };
+  const isZ = (k) => !!k && HOME[k][3] === "z";
+  const breit = (l, i) => {
+    let n = 0;
+    while (isZ(l[i - n - 1])) n++;
+    return !isZ(l[i]) || n % 2 === 0 && !isZ(l[i + 1]);
+  };
+  const what = (k) => HOME[k][1]() + (HOME[k][2].startsWith("Liste") ? ", Liste" : "");
+  const vHeute = () => {
+    const l = shown(), show = homeBlocks();
     let h = "", grid = false;
     l.forEach((k, i) => {
-      const art = HOME[k][3], z = (x) => x && HOME[x][3] === "z";
-      if (art === "l") {
+      if (HOME[k][3] === "l") {
         if (grid) h += "</div>";
         grid = false;
         h += show[k]();
@@ -1868,19 +2035,32 @@ globalThis.Sprachen = {
       }
       if (!grid) h += '<div class="tiles">';
       grid = true;
-      let n = 0;
-      while (z(l[i - n - 1])) n++;
-      h += z(k) && n % 2 === 0 && !z(l[i + 1]) ? show[k]().replace('class="t ', 'class="t ganz ') : show[k]();
+      h += isZ(k) && breit(l, i) ? show[k]().replace('class="t ', 'class="t ganz ') : show[k]();
     });
     return `<h2>${esc(S.shop.name)}</h2><p class="sub tag"><span>${tagT()}</span><button class="bea" data-a="tab" data-v="start" aria-label="Startseite bearbeiten">Bearbeiten</button></p>${h}${grid ? "</div>" : ""}${l.length ? "" : '<div class="leer"><b>Hier ist gerade nichts</b><small>Tippe oben auf „Bearbeiten“ und wähle aus, was auf deiner Startseite stehen soll.</small></div>'}`;
   };
+  const block = (k, voll, show, knopf) => `<div class="eb ${HOME[k][3]}${voll ? " voll" : ""}" data-b="${k}"><div class="ew"><div class="ei" inert aria-hidden="true">${show[k]() || `<div class="t wide">${tq(HOME[k][0], HOME[k][5])}<span class="g"><b>${HOME[k][1]()}</b><small>Gerade ist hier nichts</small></span></div>`}</div>${knopf}</div></div>`;
   const vStartseite = () => {
-    const l = shown(), rest = Object.keys(HOME).filter((k) => canShow(k) && !l.includes(k)), li0 = (k, h) => `<div class="hz">${h}${tq(HOME[k][0], HOME[k][5])}<span class="g"><b>${HOME[k][1]()}</b><small>${HOME[k][2]}</small></span>`;
-    const what = (k) => HOME[k][1]() + (HOME[k][2].startsWith("Liste") ? ", Liste" : "");
-    return `<div class="kopf"><h2>Startseite</h2><button class="bea" data-a="tab" data-v="heute">Fertig</button></div><p class="sub">Bestimme, was auf „Heute“ steht.</p>
-  <h3>Wird angezeigt</h3>${l.length ? `<div class="list">${l.map((k, i) => li0(k, `<button class="pm weg" data-a="hoff" data-v="${k}" aria-label="${what(k)} entfernen">${li('<path d="M7 12h10"/>')}</button>`) + `<button class="pf" data-a="hmove" data-k="-1" data-v="${k}" aria-label="${what(k)} nach oben" ${i ? "" : "disabled"}>${li(LI.hoch)}</button><button class="pf" data-a="hmove" data-k="1" data-v="${k}" aria-label="${what(k)} nach unten" ${i < l.length - 1 ? "" : "disabled"}>${li(LI.runter)}</button></div>`).join("")}</div>` : '<p class="note">Noch nichts ausgewählt.</p>'}
-  ${rest.length ? `<h3>Kannst du hinzufügen</h3><div class="list">${rest.map((k) => li0(k, `<button class="pm dazu" data-a="hon" data-v="${k}" aria-label="${what(k)} hinzufügen">${li('<path d="M12 7v10M7 12h10"/>')}</button>`) + "</div>").join("")}</div>` : ""}
+    const l = shown(), show = homeBlocks();
+    return `<h2>${esc(S.shop.name)}</h2><div class="edbar"><button class="hinz" data-a="hadd">${li(LI.plus)}Hinzufügen</button><button class="fert" data-a="tab" data-v="heute">Fertig</button></div>
+  <p class="note edh">${l.length ? "Halten und ziehen zum Verschieben." : "Tippe auf „Hinzufügen“ und wähle aus, was hier stehen soll."}</p>
+  <div class="tiles edit">${l.map((k, i) => block(k, breit(l, i), show, `<button class="wegb" data-a="hoff" data-v="${k}" aria-label="${what(k)} entfernen">${li('<path d="M6.500 12h11"/>')}</button><span class="pfe"><button data-a="hmove" data-k="-1" data-v="${k}" aria-label="${what(k)} nach oben" ${i ? "" : "disabled"}>${li(LI.hoch)}</button><button data-a="hmove" data-k="1" data-v="${k}" aria-label="${what(k)} nach unten" ${i < l.length - 1 ? "" : "disabled"}>${li(LI.runter)}</button></span>`)).join("")}</div>
   ${S.shop.home ? '<button class="btn plain" data-a="hstd">Wie am Anfang</button>' : ""}`;
+  };
+  const addSheet = () => {
+    const l = shown(), rest = Object.keys(HOME).filter((k) => canShow(k) && !l.includes(k)), show = homeBlocks();
+    return `<div class="top"><h2>Hinzufügen</h2><button class="x" data-a="close" aria-label="Schließen">${ic("x")}</button></div>${rest.length ? `<p class="note" style="padding:0 0 4px">Tippe an, was auf deine Startseite soll.</p>${rest.map((k) => `<div class="gal"><b>${HOME[k][1]()}</b><small>${HOME[k][2]}</small>${block(k, true, show, `<button class="alles" data-a="hon" data-v="${k}" aria-label="${what(k)} hinzufügen"><i>${li(LI.plus)}</i></button>`)}</div>`).join("")}` : '<div class="leer"><b>Alles ist schon da</b><small>Jeder Baustein steht schon auf deiner Startseite.</small></div>'}`;
+  };
+  let vorher = null;
+  const ruhig = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const orte = (g) => new Map([...g.children].map((e) => [e.dataset.b, [e.offsetLeft, e.offsetTop]]));
+  const gleiten = (g, alt, ohne) => {
+    if (!ruhig()) for (const e of g.children) {
+      if (e === ohne) continue;
+      const o = alt.get(e.dataset.b), x = o ? o[0] - e.offsetLeft : 0, y = o ? o[1] - e.offsetTop : 0;
+      if (!o) e.animate([{ transform: "scale(.5)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2,.9,.3,1.2)" });
+      else if (x || y) e.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: "none" }], { duration: 230, easing: "cubic-bezier(.2,.8,.3,1)" });
+    }
   };
   const planH = (days) => {
     let h = "";
@@ -2019,7 +2199,7 @@ globalThis.Sprachen = {
   };
   const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}` : `<h2 style="margin-bottom:14px">Laden</h2><div class="tiles shp">${Object.entries(SUBS).filter(([k]) => k !== "leistungen" || S.shop.booking).map(([k, [t, v]]) => `<button class="t" data-a="sub" data-v="${k}">${tq(k)}<span class="g"><b>${t}</b><small>${esc(v())}</small></span></button>`).join("")}</div>${APP ? `
   ${CHEF ? `<h3>Nur für dich</h3><div class="chips wrap" role="group" aria-label="Branche">${kinds()}</div><button class="btn soft" data-a="share">Zugang für einen Laden kopieren</button><p class="note">Der Laden wählt beim ersten Öffnen seine Branche und sieht danach nur noch diese.</p>` : ""}
-  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 30.12., 21:23 Uhr</p>` : ""}`;
+  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 30.12., 21:36 Uhr</p>` : ""}`;
   const hits = () => {
     const q = S.sheet.name.trim().toLowerCase();
     if (!q) return "";
@@ -2054,6 +2234,7 @@ globalThis.Sprachen = {
     const s = S.sheet;
     if (!s) return "";
     if (s.type === "slot" || s.type === "booking") return slotSheet(s);
+    if (s.type === "hadd") return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${addSheet()}</div></div>`;
     if (s.type === "off") return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${offSheet(s)}</div></div>`;
     if (s.type === "task") return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${taskSheet(s)}</div></div>`;
     const c = cust(s.id), full2 = c.stamps >= S.shop.goal;
@@ -2188,7 +2369,7 @@ globalThis.Sprachen = {
       return `<p class="tn">${TN}</p><h2>Meine Läden</h2><div class="m3"><div><b>${M.list.length}</b><span>${M.list.length === 1 ? "Laden" : "Läden"}</span></div><div><b>${euro(paid.reduce((a, x) => a + x.price, 0))}</b><span>im Monat</span></div><div><b class="${due2 ? "late" : ""}">${due2}</b><span>nicht bezahlt</span></div></div>
     <div class="list">${M.list.map((x) => `<button class="row" data-a="mopen" data-v="${x.id}">${mTile(x)}<span class="g"><b>${esc(x.name)}</b><small>${mInfo(x)}</small></span><span class="pl ${x.state}">${MS[x.state]}</span></button>`).join("")}</div>
     <button class="btn" data-a="mpage" data-v="new">Neuen Laden anlegen</button><button class="btn plain" data-a="mreset">Beispiel zurücksetzen</button>
-    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 30.12., 21:23 Uhr</p>`;
+    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 30.12., 21:36 Uhr</p>`;
     },
     new: () => `<button class="back" data-a="mhome">Zurück</button><h2>Neuer Laden</h2><div class="list" style="margin-top:14px">
     <div class="f"><label for="mf-name">Name</label><input type="text" id="mf-name" data-mf="name" maxlength="30" placeholder="Name vom Laden" autocomplete="off" value="${esc(mf.name)}"></div>
@@ -2722,13 +2903,22 @@ globalThis.Sprachen = {
       T.items = T.items.filter((x) => !x.gone || x.gone > from);
       if (l[d.v]) return due(key).every((x) => l[x.id]) ? "Super, für heute ist alles erledigt" : "Erledigt: " + T.items.find((x) => x.id === d.v).text;
     },
+    hadd: () => {
+      S.sheet = { type: "hadd" };
+    },
     hoff: (d) => {
+      vorher = orte($("#shop .edit"));
       S.shop.home = homeAll().filter((k) => k !== d.v);
     },
+    // Neues kommt nach oben, damit man es gleich sieht
     hon: (d) => {
-      S.shop.home = [...homeAll().filter((k) => k !== d.v), d.v];
+      vorher = orte($("#shop .edit"));
+      $("#shop .view").scrollTop = 0;
+      S.shop.home = [d.v, ...homeAll().filter((k) => k !== d.v)];
+      S.sheet = null;
     },
     hmove: (d) => {
+      vorher = orte($("#shop .edit"));
       const h = [...homeAll()], l = h.filter(canShow), y = l[l.indexOf(d.v) + +d.k];
       if (y) {
         const i = h.indexOf(d.v), j = h.indexOf(y);
@@ -2738,6 +2928,7 @@ globalThis.Sprachen = {
       }
     },
     hstd: () => {
+      vorher = orte($("#shop .edit"));
       S.shop.home = null;
       return "Startseite ist wieder wie am Anfang";
     },

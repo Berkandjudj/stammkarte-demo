@@ -470,9 +470,9 @@ const canShow = k => !!HOME[k] && (HOME[k][4]?.() ?? true)
 const homeAll = () => S.shop.home ?? homeStd()
 const shown = () => homeAll().filter(canShow)
 const tagT = () => today().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
-const vHeute = () => {
-  const days = openDays(), l = shown(), up = S.shop.booking ? nextUp(days) : cameToday()
-  const show = {
+const homeBlocks = () => {
+  const days = openDays(), up = S.shop.booking ? nextUp(days) : cameToday()
+  return {
     hero: () => up[0], danach: () => up[1], check: checkTile, frei: offTile, plan: () => planH(days),
     karten: () => tile(tq('karte'), S.customers.length, 'Karten', 'data-a="tab" data-v="kunden" data-late="0"', 'zahl'),
     woche: () => { const week = S.customers.filter(c => c.last && daysOff(c) < 7).length; return tile(tq('da'), week, 'in 7 Tagen da', 'data-a="tab" data-v="kunden" data-late="0"', 'zahl') },
@@ -485,25 +485,41 @@ const vHeute = () => {
     bday: () => { const ks = Array.from({ length: 8 }, (_, i) => addDays(dayKey(now()), i)), l = ks.flatMap(k => S.customers.filter(c => c.bday === k.slice(5)).map(c => [k, c]))
       return `<h3>Geburtstage</h3>${l.length ? `<div class="list">${l.map(([k, c]) => `<button class="row" data-a="open" data-v="${c.id}"><span class="av">${esc(initials(c.name))}</span><span class="g"><b>${esc(c.name)}</b></span><span class="sub">${k === ks[0] ? 'heute' : k === ks[1] ? 'morgen' : bdayText(c.bday)}</span></button>`).join('')}</div>` : '<p class="note">In den nächsten 7 Tagen hat niemand Geburtstag.</p>'}` }
   }
-  // Aufeinanderfolgende Kacheln teilen sich ein Raster. Bleibt eine Zahl allein, bekommt sie die ganze Breite.
+}
+// Zahlen stehen zu zweit nebeneinander. Bleibt eine allein, bekommt sie die ganze Breite.
+const isZ = k => !!k && HOME[k][3] === 'z'
+const breit = (l, i) => { let n = 0; while (isZ(l[i - n - 1])) n++; return !isZ(l[i]) || (n % 2 === 0 && !isZ(l[i + 1])) }
+const what = k => HOME[k][1]() + (HOME[k][2].startsWith('Liste') ? ', Liste' : '')
+const vHeute = () => {
+  const l = shown(), show = homeBlocks()
+  // Aufeinanderfolgende Kacheln teilen sich ein Raster
   let h = '', grid = false
   l.forEach((k, i) => {
-    const art = HOME[k][3], z = x => x && HOME[x][3] === 'z'
-    if (art === 'l') { if (grid) h += '</div>'; grid = false; h += show[k](); return }
+    if (HOME[k][3] === 'l') { if (grid) h += '</div>'; grid = false; h += show[k](); return }
     if (!grid) h += '<div class="tiles">'; grid = true
-    let n = 0; while (z(l[i - n - 1])) n++
-    h += z(k) && n % 2 === 0 && !z(l[i + 1]) ? show[k]().replace('class="t ', 'class="t ganz ') : show[k]()
+    h += isZ(k) && breit(l, i) ? show[k]().replace('class="t ', 'class="t ganz ') : show[k]()
   })
   return `<h2>${esc(S.shop.name)}</h2><p class="sub tag"><span>${tagT()}</span><button class="bea" data-a="tab" data-v="start" aria-label="Startseite bearbeiten">Bearbeiten</button></p>${h}${grid ? '</div>' : ''}${l.length ? '' : '<div class="leer"><b>Hier ist gerade nichts</b><small>Tippe oben auf „Bearbeiten“ und wähle aus, was auf deiner Startseite stehen soll.</small></div>'}`
 }
+/* Startseite bearbeiten wie auf dem iPhone: dieselbe Seite, alles wackelt. Halten und ziehen verschiebt, Minus entfernt, Plus fügt hinzu. */
+const block = (k, voll, show, knopf) => `<div class="eb ${HOME[k][3]}${voll ? ' voll' : ''}" data-b="${k}"><div class="ew"><div class="ei" inert aria-hidden="true">${show[k]() || `<div class="t wide">${tq(HOME[k][0], HOME[k][5])}<span class="g"><b>${HOME[k][1]()}</b><small>Gerade ist hier nichts</small></span></div>`}</div>${knopf}</div></div>`
 const vStartseite = () => {
-  const l = shown(), rest = Object.keys(HOME).filter(k => canShow(k) && !l.includes(k)), li0 = (k, h) => `<div class="hz">${h}${tq(HOME[k][0], HOME[k][5])}<span class="g"><b>${HOME[k][1]()}</b><small>${HOME[k][2]}</small></span>`
-  const what = k => HOME[k][1]() + (HOME[k][2].startsWith('Liste') ? ', Liste' : '')
-  return `<div class="kopf"><h2>Startseite</h2><button class="bea" data-a="tab" data-v="heute">Fertig</button></div><p class="sub">Bestimme, was auf „Heute“ steht.</p>
-  <h3>Wird angezeigt</h3>${l.length ? `<div class="list">${l.map((k, i) => li0(k, `<button class="pm weg" data-a="hoff" data-v="${k}" aria-label="${what(k)} entfernen">${li('<path d="M7 12h10"/>')}</button>`) + `<button class="pf" data-a="hmove" data-k="-1" data-v="${k}" aria-label="${what(k)} nach oben" ${i ? '' : 'disabled'}>${li(LI.hoch)}</button><button class="pf" data-a="hmove" data-k="1" data-v="${k}" aria-label="${what(k)} nach unten" ${i < l.length - 1 ? '' : 'disabled'}>${li(LI.runter)}</button></div>`).join('')}</div>` : '<p class="note">Noch nichts ausgewählt.</p>'}
-  ${rest.length ? `<h3>Kannst du hinzufügen</h3><div class="list">${rest.map(k => li0(k, `<button class="pm dazu" data-a="hon" data-v="${k}" aria-label="${what(k)} hinzufügen">${li('<path d="M12 7v10M7 12h10"/>')}</button>`) + '</div>').join('')}</div>` : ''}
+  const l = shown(), show = homeBlocks()
+  return `<h2>${esc(S.shop.name)}</h2><div class="edbar"><button class="hinz" data-a="hadd">${li(LI.plus)}Hinzufügen</button><button class="fert" data-a="tab" data-v="heute">Fertig</button></div>
+  <p class="note edh">${l.length ? 'Halten und ziehen zum Verschieben.' : 'Tippe auf „Hinzufügen“ und wähle aus, was hier stehen soll.'}</p>
+  <div class="tiles edit">${l.map((k, i) => block(k, breit(l, i), show, `<button class="wegb" data-a="hoff" data-v="${k}" aria-label="${what(k)} entfernen">${li('<path d="M6.500 12h11"/>')}</button><span class="pfe"><button data-a="hmove" data-k="-1" data-v="${k}" aria-label="${what(k)} nach oben" ${i ? '' : 'disabled'}>${li(LI.hoch)}</button><button data-a="hmove" data-k="1" data-v="${k}" aria-label="${what(k)} nach unten" ${i < l.length - 1 ? '' : 'disabled'}>${li(LI.runter)}</button></span>`)).join('')}</div>
   ${S.shop.home ? '<button class="btn plain" data-a="hstd">Wie am Anfang</button>' : ''}`
 }
+const addSheet = () => {
+  const l = shown(), rest = Object.keys(HOME).filter(k => canShow(k) && !l.includes(k)), show = homeBlocks()
+  return `<div class="top"><h2>Hinzufügen</h2><button class="x" data-a="close" aria-label="Schließen">${ic('x')}</button></div>${rest.length ? `<p class="note" style="padding:0 0 4px">Tippe an, was auf deine Startseite soll.</p>${rest.map(k => `<div class="gal"><b>${HOME[k][1]()}</b><small>${HOME[k][2]}</small>${block(k, true, show, `<button class="alles" data-a="hon" data-v="${k}" aria-label="${what(k)} hinzufügen"><i>${li(LI.plus)}</i></button>`)}</div>`).join('')}` : '<div class="leer"><b>Alles ist schon da</b><small>Jeder Baustein steht schon auf deiner Startseite.</small></div>'}`
+}
+// Merkt sich, wo die Bausteine standen, damit sie beim nächsten Zeichnen an ihren neuen Platz gleiten
+let vorher = null
+const ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches
+const orte = g => new Map([...g.children].map(e => [e.dataset.b, [e.offsetLeft, e.offsetTop]]))
+const gleiten = (g, alt, ohne) => { if (!ruhig()) for (const e of g.children) { if (e === ohne) continue; const o = alt.get(e.dataset.b), x = o ? o[0] - e.offsetLeft : 0, y = o ? o[1] - e.offsetTop : 0
+  if (!o) e.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.9,.3,1.2)' }); else if (x || y) e.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { duration: 230, easing: 'cubic-bezier(.2,.8,.3,1)' }) } }
 const planH = days => {
   let h = ''
   const day = days[S.day] ?? days[0]
@@ -634,6 +650,7 @@ const soonOf = c => S.shop.booking && S.bookings.filter(b => b.cid === c.id && !
 const sheet = () => {
   const s = S.sheet; if (!s) return ''
   if (s.type === 'slot' || s.type === 'booking') return slotSheet(s)
+  if (s.type === 'hadd') return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${addSheet()}</div></div>`
   if (s.type === 'off') return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${offSheet(s)}</div></div>`
   if (s.type === 'task') return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${taskSheet(s)}</div></div>`
   const c = cust(s.id), full = c.stamps >= S.shop.goal
@@ -664,6 +681,8 @@ function shop() {
   $('#shop').innerHTML = (APP ? `<div class="abar">${CHEF && !ALLE ? '<button class="zl" data-a="mhome">Meine Läden</button>' : `<b class="tn">${TN}</b>`}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button data-a="tab" data-v="${k}" aria-label="${l}${k === 'heute' && lastOver ? `, ${lastOver} überfällig` : ''}" title="${l}" ${S.tab === k || (k === 'heute' && VIEWS[S.tab] && !TABI[S.tab]) ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABI[k]}</svg>${k === 'heute' && lastOver ? '<i class="pkt"></i>' : ''}</button>`).join('')}</nav>${sheet()}`
   $('#shop .view').scrollTop = top
   if (lastTab === where()) document.querySelectorAll('#shop .chips').forEach((x, i) => { x.scrollLeft = cs[i] ?? 0 })
+  document.querySelectorAll('#shop .eb.l .ei').forEach(e => e.classList.toggle('lang', e.scrollHeight > e.clientHeight + 4))
+  const g = $('#shop .edit'); if (g && vorher) gleiten(g, vorher); vorher = null
   lastTab = where(); lastDay = dayKey(now()); clock()
 }
 
@@ -994,10 +1013,12 @@ const A = {
     if (l[d.v]) delete l[d.v]; else l[d.v] = { at: now(), by: who() }
     const from = addDays(key, -8); for (const k of Object.keys(T.log)) if (k < from) delete T.log[k]; T.items = T.items.filter(x => !x.gone || x.gone > from)
     if (l[d.v]) return due(key).every(x => l[x.id]) ? 'Super, für heute ist alles erledigt' : 'Erledigt: ' + T.items.find(x => x.id === d.v).text },
-  hoff: d => { S.shop.home = homeAll().filter(k => k !== d.v) },
-  hon: d => { S.shop.home = [...homeAll().filter(k => k !== d.v), d.v] },
-  hmove: d => { const h = [...homeAll()], l = h.filter(canShow), y = l[l.indexOf(d.v) + +d.k]; if (y) { const i = h.indexOf(d.v), j = h.indexOf(y); h[i] = y; h[j] = d.v; S.shop.home = h } },
-  hstd: () => { S.shop.home = null; return 'Startseite ist wieder wie am Anfang' },
+  hadd: () => { S.sheet = { type: 'hadd' } },
+  hoff: d => { vorher = orte($('#shop .edit')); S.shop.home = homeAll().filter(k => k !== d.v) },
+  // Neues kommt nach oben, damit man es gleich sieht
+  hon: d => { vorher = orte($('#shop .edit')); $('#shop .view').scrollTop = 0; S.shop.home = [d.v, ...homeAll().filter(k => k !== d.v)]; S.sheet = null },
+  hmove: d => { vorher = orte($('#shop .edit')); const h = [...homeAll()], l = h.filter(canShow), y = l[l.indexOf(d.v) + +d.k]; if (y) { const i = h.indexOf(d.v), j = h.indexOf(y); h[i] = y; h[j] = d.v; S.shop.home = h } },
+  hstd: () => { vorher = orte($('#shop .edit')); S.shop.home = null; return 'Startseite ist wieder wie am Anfang' },
   offpage: () => { S.tab = 'laden'; S.sub = 'urlaub' },
   oadd: () => { const t = addDays(dayKey(now()), 1); S.sheet = { type: 'off', id: '', who: '', why: '', from: t, to: t } },
   oedit: d => { const o = S.shop.off.find(x => x.id === d.v); S.sheet = { type: 'off', ...o, f0: o.from } },
@@ -1079,6 +1100,60 @@ function start(old) {
   window.addEventListener('hashchange', () => location.reload())
   S = JOIN ? fromLink() : old?.S?.seeded === dayKey(Date.now()) ? old.S : load() ?? (APP && !CHEF ? null : seed('barber'))
   if (S && !JOIN) runPlan(now())
+  // Bausteine der Startseite verschieben. Kurz halten hebt an, schnelles Wischen scrollt. Das Scrollen übernehmen wir hier selbst, damit sich beides nie in die Quere kommt.
+  let zg = null, roll = 0
+  const bild = (f, z) => { zg === z && requestAnimationFrame(t => { if (zg === z) { f(t); bild(f, z) } }) }
+  const hebe = z => { const g = z.el.parentNode, r = z.el.getBoundingClientRect(); z.an = true; z.g = g; z.rx = (z.x - r.left) / r.width; z.ry = (z.y - r.top) / r.height; g.classList.add('zieht'); z.el.classList.add('hebt'); setze(z); bild(() => rand(z), z) }
+  const setze = z => { const g = z.g.getBoundingClientRect(), w = z.el.offsetWidth, h = z.el.offsetHeight
+    z.mx = z.x - g.left - z.rx * w + w / 2; z.my = z.y - g.top - z.ry * h + h / 2
+    z.el.style.transform = `translate(${z.mx - w / 2 - z.el.offsetLeft}px,${z.my - h / 2 - z.el.offsetTop}px) scale(1.04)`; platz(z) }
+  // Für jede mögliche Stelle ausrechnen, wo der Baustein stünde, und die nächste zum Finger nehmen
+  const platz = z => {
+    const els = [...z.g.children], ids = els.map(e => e.dataset.b), k = z.el.dataset.b, rest = ids.filter(x => x !== k), hoch = Object.fromEntries(els.map(e => [e.dataset.b, e.offsetHeight])), W = z.g.clientWidth, G = 14, now0 = ids.indexOf(k)
+    const mitte = l => { let y = 0, links = null; for (let i = 0; i < l.length; i++) { const x = l[i], h = hoch[x], b = breit(l, i); if (b) { if (x === k) return [W / 2, y + h / 2]; y += h + G } else if (links === null) { if (x === k) return [W / 4, y + h / 2]; links = h } else { if (x === k) return [W * .75, y + h / 2]; y += Math.max(links, h) + G; links = null } } }
+    let best = now0, weg = Infinity
+    for (let i = 0; i <= rest.length; i++) {
+      // Breite Bausteine schieben sich nicht zwischen zwei Zahlen, die nebeneinander stehen
+      if (!isZ(k) && i !== now0 && isZ(rest[i - 1]) && isZ(rest[i])) { let n = 0; while (isZ(rest[i - n - 1])) n++; if (n % 2) continue }
+      const [x, y] = mitte([...rest.slice(0, i), k, ...rest.slice(i)]), d = Math.hypot(isZ(k) ? x - z.mx : 0, y - z.my) - (i === now0 ? 8 : 0)
+      if (d < weg) { weg = d; best = i }
+    }
+    if (best === now0) return
+    const alt = orte(z.g), l = [...rest.slice(0, best), k, ...rest.slice(best)], of = Object.fromEntries(els.map(e => [e.dataset.b, e]))
+    // Der gezogene Baustein selbst bleibt im Dokument, wo er ist, sonst verliert das iPhone den Finger
+    l.forEach((x, i) => { if (i < best) z.g.insertBefore(of[x], z.el); else if (i > best) z.g.append(of[x]) })
+    l.forEach((x, i) => of[x].classList.toggle('voll', breit(l, i))); z.neu = l
+    gleiten(z.g, alt, z.el); const w = z.el.offsetWidth, h = z.el.offsetHeight
+    z.el.style.transform = `translate(${z.mx - w / 2 - z.el.offsetLeft}px,${z.my - h / 2 - z.el.offsetTop}px) scale(1.04)`
+  }
+  // Am oberen und unteren Rand läuft die Seite mit, aber erst, wenn der Finger dort kurz bleibt
+  const rand = z => { const v = $('#shop .view'), r = v.getBoundingClientRect(), o = r.top + 76 - z.y, u = z.y - (r.bottom - 104), d = o > 0 ? -Math.min(9, 2 + o / 8) : u > 0 ? Math.min(9, 2 + u / 8) : 0; if (!d) z.seit = 0; else z.seit ||= performance.now(); if (d && performance.now() - z.seit > 280) { const t = v.scrollTop; v.scrollTop += d; if (v.scrollTop !== t) setze(z) } }
+  document.addEventListener('pointerdown', e => {
+    cancelAnimationFrame(roll); if (zg) return
+    const el = e.target.closest?.('#shop .edit .eb'); const kn = e.target.closest?.('button'); if (!el || !e.isPrimary || e.button || (kn && e.pointerType === 'mouse')) return
+    // Auf dem Minus geht nur Tippen und Scrollen, kein Anheben
+    const z = zg = { el, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, s0: $('#shop .view').scrollTop, spur: [] }
+    if (e.pointerType !== 'mouse') z.t = setTimeout(() => { if (zg === z && !z.scrollt && !kn) hebe(z) }, 150)
+  })
+  document.addEventListener('pointermove', e => {
+    const z = zg; if (!z || e.pointerId !== z.id) return
+    z.x = e.clientX; z.y = e.clientY
+    if (z.an) return setze(z)
+    if (!z.scrollt && Math.hypot(z.x - z.x0, z.y - z.y0) < (z.t ? 9 : 4)) return
+    if (!z.t) return hebe(z)
+    z.scrollt = true; clearTimeout(z.t); $('#shop .view').scrollTop = z.s0 + z.y0 - z.y; z.spur.push([e.timeStamp, z.y]); while (z.spur[0][0] < e.timeStamp - 90) z.spur.shift()
+  })
+  const lass = e => {
+    const z = zg; if (!z || e.pointerId !== z.id) return
+    zg = null; clearTimeout(z.t)
+    if (z.scrollt) { stopp = Date.now(); const a = z.spur[0], b = z.spur[z.spur.length - 1], v = $('#shop .view'); let sp = b[0] > a[0] ? (a[1] - b[1]) / (b[0] - a[0]) : 0, t0 = performance.now(), y = v.scrollTop
+      const lauf = t => { const dt = Math.min(40, Math.max(0, t - t0)); t0 = t; y += sp * dt; sp *= Math.pow(.997, dt); v.scrollTop = y; if (Math.abs(sp) > .02) roll = requestAnimationFrame(lauf) }; if (Math.abs(sp) > .1) roll = requestAnimationFrame(lauf); return }
+    if (!z.an) return
+    const tr = z.el.style.transform; z.el.style.transform = ''; z.el.classList.remove('hebt'); z.g.classList.remove('zieht'); if (!ruhig()) z.el.animate([{ transform: tr }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' })
+    if (z.neu) { const l = [...z.neu]; S.shop.home = homeAll().map(k => canShow(k) ? l.shift() : k); save(); setTimeout(() => { if (!zg && S?.tab === 'start' && !S.sheet) all() }, 240) }
+  }
+  document.addEventListener('pointerup', lass); document.addEventListener('pointercancel', lass)
+  document.addEventListener('contextmenu', e => { if (e.target.closest?.('#shop .edit')) e.preventDefault() })
   // Aufgabe nach links wischen: dahinter liegt der rote Löschen-Knopf. Senkrecht scrollt die Seite wie immer.
   const LO = 92, slide = (el, x) => { el.style.transform = x ? `translateX(${x}px)` : ''; el.classList.toggle('auf', x === -LO) }
   let w = null, stopp = 0
@@ -1152,7 +1227,7 @@ function start(old) {
     save()
   })
   window.claude?.hot?.snapshot?.(() => ({ S }))
-  sideBtns(); all(); setInterval(() => { clock(); if (S && !JOIN && !mv.open && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && (S.plan.some(p => p.at <= now()) || lastDay !== dayKey(now()) || lastOver !== overN())) { runPlan(now()); all() } }, 15000)
+  sideBtns(); all(); setInterval(() => { clock(); if (S && !JOIN && !mv.open && !zg && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && (S.plan.some(p => p.at <= now()) || lastDay !== dayKey(now()) || lastOver !== overN())) { runPlan(now()); all() } }, 15000)
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {})
 }

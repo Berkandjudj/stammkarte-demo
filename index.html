@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="stand" content="1798664681075">
+<meta name="stand" content="1798671210830">
 <title>Tornami</title>
 <link rel="icon" href="logo/tab.png">
 <link rel="apple-touch-icon" href="logo/app-symbol.png">
@@ -402,6 +402,22 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:#ec
 .t.hero.ter>.uz{padding-right:13px}.hb+.hb{margin-top:-2px}.t.hero.ter{flex-wrap:wrap;gap:8px 13px;padding:11px 16px}.t.hero.ter>.g{flex:1 1 0}.hb{flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;line-height:1.25;font-variant-numeric:tabular-nums}.hb>span{flex:none}.hp{flex:1;height:6px;border-radius:6px;background:#ffffff40;overflow:hidden}.hp i{display:block;height:100%;border-radius:6px;background:#fff}
 .t.hero.ter>.uz{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}.t.hero.ter .mi{margin:0;letter-spacing:0;font-size:12.5px;line-height:1.2;padding:2px 7px}
 @media(max-width:350px){.view h2.marke{font-size:25px}.t.hero.ter{gap:7px 12px;padding:10px 13px}}
+/* Karte im Wallet und ihre Details */
+.wlt{flex:1;overflow-y:auto;padding:16px 14px 20px;background:var(--ground)}#kunde:has(.wlt),#kunde:has(.web){background:var(--ground)}
+.wtop{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:14px;font-size:17px}.wtop b{font-size:22px;letter-spacing:-.02em}.wtop button{min-height:44px;color:var(--blue);font-weight:600}
+.wtop .dots{width:44px;border-radius:50%;background:#dfe8fb;display:flex;align-items:center;justify-content:center;gap:4px;position:relative}.dots i{width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.dots::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 3px var(--blue);opacity:0;animation:tipp 1.6s ease-out 3}@keyframes tipp{0%{opacity:.8;transform:none}100%{opacity:0;transform:scale(1.55)}}
+.lks{background:#fff;border-radius:22px;margin-top:14px;overflow:hidden}.lks>*{display:block;width:100%;min-height:54px;padding:12px 16px;text-align:left;font-size:17px;overflow-wrap:anywhere}.lks>*+*{border-top:1px solid #e8e8ec}.lks button{color:var(--blue);font-weight:600}.lks small{display:block;font-size:14px;color:var(--sub)}
+.wtop+.lks{margin-top:0}
+/* Leiste vom Browser */
+.web{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:#e6e6eb;padding:0 8px;font-size:15px}.web button{justify-self:start;display:flex;align-items:center;min-height:44px;padding-right:10px;color:var(--blue);font-weight:600}.web .li{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.web span{color:#56565e}
+[data-app] .wlt{padding-top:26px}#kunde .web+div{padding-top:14px}
+@media(max-width:899px){[data-app] .wlt{padding-top:calc(var(--sat) + 10px)}[data-app] .web{padding-top:var(--sat)}[data-alle] .wlt{padding-top:8px}[data-alle] .web{padding-top:0}}
+@media(min-width:900px){[data-app] .web{padding-top:8px}}
+#kunde .web+.bk{padding-top:4px}
+/* Leiste flach halten, damit auf der Seite alle Knöpfe ohne Scrollen zu sehen sind */
+.web button{margin-block:-5px;position:relative;z-index:1}#kunde .web+.wal{padding-top:4px}
+@media(max-width:899px){.web+.wal h2{margin-top:0}.web+.wal .sub{margin-bottom:5px}.web+.wal .go{margin-top:8px}.web+.wal .go .t{min-height:58px;padding-block:8px}}
 </style>
 <script>
 if (!window.stammkarteGeprueft) {
@@ -566,7 +582,12 @@ globalThis.Sprachen = {
     "Besuche": "visits",
     "Wäsche": "wash",
     "Wäschen": "washes",
-    "Zurück zur Karte": "Back to card",
+    "Zurück": "Back",
+    "Fertig": "Done",
+    "Details": "Details",
+    "Details der Karte": "Card details",
+    "oben auf ••• tippen": "tap ••• at the top",
+    "Zurück zum Wallet": "Back to Wallet",
     "Zur Karte": "Go to card",
     "Abbrechen": "Cancel",
     "{0} im Monat": "{0} per month",
@@ -688,7 +709,12 @@ globalThis.Sprachen = {
     "Besuche": "ziyaret",
     "Wäsche": "yıkama",
     "Wäschen": "yıkama",
-    "Zurück zur Karte": "Karta dön",
+    "Zurück": "Geri",
+    "Fertig": "Bitti",
+    "Details": "Ayrıntılar",
+    "Details der Karte": "Kart ayrıntıları",
+    "oben auf ••• tippen": "yukarıda ••• simgesine dokun",
+    "Zurück zum Wallet": "Wallet’a dön",
     "Zur Karte": "Karta git",
     "Abbrechen": "Vazgeç",
     "{0} im Monat": "Ayda {0}",
@@ -885,24 +911,25 @@ globalThis.Sprachen = {
     lastDay = dayKey(now());
     clock();
   }, kunde2 = function() {
-    const c = me(), el = $("#kunde"), sy = lastPhone === S.phone ? el.querySelector(".bk,.wal")?.scrollTop ?? 0 : 0, cl = [...el.querySelectorAll(".chips")].map((x) => x.scrollLeft);
+    const c = me(), el = $("#kunde"), sy = lastPhone === S.phone ? el.querySelector(".bk,.wal,.wlt")?.scrollTop ?? 0 : 0, cl = [...el.querySelectorAll(".chips")].map((x) => x.scrollLeft);
     el.className = "phone " + S.os;
     el.style.setProperty("--card", S.shop.color);
     el.style.setProperty("--shop", S.shop.color);
     $("#shop").style.setProperty("--card", S.shop.color);
     if (S.phone === "book" && !S.shop.booking || S.phone === "abo" && !S.shop.abo.on && !aboOk(c) || S.phone === "invite" && !S.shop.invite) S.phone = "wallet";
+    if (S.phone === "info" && S.os !== "iphone") S.phone = "card";
     const lang = el.lang = klang();
     speak(() => {
       if (S.phone === "lock") el.innerHTML = `<div class="lock">${APP ? "" : status}<div class="clock"><p>${today().toLocaleDateString(LOC[UL], { weekday: "long", day: "numeric", month: "long" })}</p><b data-clock></b></div>
-    <div class="stack" aria-live="polite">${S.nts.slice(-4).map((n2, i, a) => `<button class="nt ${fresh && i === a.length - 1 ? "new" : ""}" ${n2.rev ? `data-a="review" data-v="${S.nts.indexOf(n2)}"` : 'data-a="phone" data-v="wallet"'}><span class="ic">${symb()}</span><span><b>${esc(S.shop.name)}<i>${esc(L(n2.when))}</i></b>${esc(n2.text)}</span></button>`).join("")}</div><div class="home"></div></div>`;
-      else el.innerHTML = (APP ? "" : status) + (S.phone === "wallet" ? walletV() : S.phone === "book" ? bookV() : S.phone === "abo" ? aboV() : S.phone === "invite" ? inviteV() : S.phone === "visits" ? visitsV() : joinV()) + '<div class="home" style="margin-top:8px"></div>';
+    <div class="stack" aria-live="polite">${S.nts.slice(-4).map((n2, i, a) => `<button class="nt ${fresh && i === a.length - 1 ? "new" : ""}" ${n2.rev ? `data-a="review" data-v="${S.nts.indexOf(n2)}"` : 'data-a="phone" data-v="card"'}><span class="ic">${symb()}</span><span><b>${esc(S.shop.name)}<i>${esc(L(n2.when))}</i></b>${esc(n2.text)}</span></button>`).join("")}</div><div class="home"></div></div>`;
+      else el.innerHTML = (APP ? "" : status) + (S.phone === "card" ? cardW() : S.phone === "info" ? infoV() : webV() + (S.phone === "wallet" ? walletV() : S.phone === "book" ? bookV() : S.phone === "abo" ? aboV() : S.phone === "invite" ? inviteV() : S.phone === "visits" ? visitsV() : joinV())) + '<div class="home" style="margin-top:8px"></div>';
     }, lang);
-    const n = el.querySelector(".bk,.wal");
+    const n = el.querySelector(".bk,.wal,.wlt");
     if (n) n.scrollTop = sy;
     el.querySelectorAll(".chips").forEach((x, i) => {
       x.scrollLeft = cl[i] ?? 0;
     });
-    $("#acts").innerHTML = JOIN ? "" : `<small class="vfs">Nur zum Vorführen</small>${APP ? '<button class="on" data-a="side" data-v="shop">Zurück zur App</button>' : ""}<button data-a="phone" data-v="${S.phone === "lock" ? "wallet" : "lock"}">${S.phone === "lock" ? "Karte öffnen" : "Sperrbildschirm"}</button>${aboOk(c) ? "" : '<button data-a="fillup">Volle Karte zeigen</button>'}<button data-a="next">Nächster Tag</button><button data-a="near">Am Laden vorbeigehen</button><button data-a="phone" data-v="join">Neuer Kunde</button><button data-a="os">${S.os === "iphone" ? "Android zeigen" : "iPhone zeigen"}</button>`;
+    $("#acts").innerHTML = JOIN ? "" : `<small class="vfs">Nur zum Vorführen</small>${APP ? '<button class="on" data-a="side" data-v="shop">Zurück zur App</button>' : ""}<button data-a="phone" data-v="${S.phone === "lock" ? "card" : "lock"}">${S.phone === "lock" ? "Karte öffnen" : "Sperrbildschirm"}</button>${/^(lock|card|info)$/.test(S.phone) ? '<button data-a="phone" data-v="wallet">Code scannen</button>' : ""}${aboOk(c) ? "" : '<button data-a="fillup">Volle Karte zeigen</button>'}<button data-a="next">Nächster Tag</button><button data-a="near">Am Laden vorbeigehen</button><button data-a="phone" data-v="join">Neuer Kunde</button><button data-a="os">${S.os === "iphone" ? "Android zeigen" : "iPhone zeigen"}</button>`;
     lastPhone = S.phone;
     pop = 0;
     fresh = 0;
@@ -2256,7 +2283,7 @@ globalThis.Sprachen = {
   };
   const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}` : `<h2 style="margin-bottom:14px">Laden</h2><div class="tiles shp">${Object.entries(SUBS).filter(([k]) => k !== "leistungen" || S.shop.booking).map(([k, [t, v]]) => `<button class="t" data-a="sub" data-v="${k}">${tq(k)}<span class="g"><b>${t}</b><small>${esc(v())}</small></span></button>`).join("")}</div>${APP ? `
   ${CHEF ? `<h3>Nur für dich</h3><div class="chips wrap" role="group" aria-label="Branche">${kinds()}</div><button class="btn soft" data-a="share">Zugang für einen Laden kopieren</button><p class="note">Der Laden wählt beim ersten Öffnen seine Branche und sieht danach nur noch diese.</p>` : ""}
-  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 30.12., 22:04 Uhr</p>` : ""}`;
+  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 30.12., 23:53 Uhr</p>` : ""}`;
   const hits = () => {
     const q = S.sheet.name.trim().toLowerCase();
     if (!q) return "";
@@ -2319,12 +2346,25 @@ globalThis.Sprachen = {
   const GIFT = '<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ff5a4e" d="M10 30h44v24a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z"/><path fill="#ffd35c" d="M27 30h10v28H27z"/><g class="lid"><path fill="none" stroke="#ffd35c" stroke-width="5" stroke-linejoin="round" d="M32 18C26 4 12 6 16 14c2 4 10 4 16 4zM32 18c6-14 20-12 16-4-2 4-10 4-16 4z"/><rect x="6" y="18" width="52" height="13" rx="3" fill="#ff766b"/><path fill="#ffe08a" d="M27 18h10v13H27z"/></g></svg>';
   let pop = 0;
   const confetti = () => `<span class="conf" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="--x:${Math.round(Math.cos(i * 2.4) * (60 + i * 5))}px;--y:${Math.round(Math.sin(i * 2.4) * (40 + i * 3) - 30)}px;--r:${i * 83}deg;background:${["#1246e6", "#ff5a4e", "#2fb457", "#fff", "#a34be0"][i % 5]}"></i>`).join("")}</span>`;
-  const passV = (c) => {
-    const f = full(c), won = f && c.opened, a = aboOk(c), o = offerFor(c), next = S.shop.booking && mine()[0], one = (l, v) => `<div><span class="lab">${l}</span>${v}</div>`;
-    const strip = a ? `<div class="strip">${cardV(c)}</div>` : won ? `<div class="strip won">${pop ? GIFT + confetti() : ""}<div><b>${esc(S.shop.reward)}</b><span>${L("Zeig den Code an der Kasse")}</span></div></div>` : f ? `<button class="strip gift" data-a="gift" aria-label="${L("Geschenk öffnen")}">${GIFT}<span>${L("Antippen zum Öffnen")}</span></button>` : stampSvg(c).replace("<svg ", '<svg class="strip" ');
-    return `<div class="pass ${won ? "gold" : ""} ${won && pop ? "pop" : ""}"><div class="h">${symb(won ? "#4a3200" : "#fff")}<span class="g">${esc(S.shop.name)}</span><span style="text-align:right">${a ? `<span class="lab">${L("Abo")}</span>${L("Aktiv")}` : `<span class="lab">${L("Stempel")}</span>${c.stamps}/${S.shop.goal}`}</span></div>
-  ${strip}${o ? `<div class="offer"><span class="lab">${L("Angebot bis {0}", till(o.until))}</span>${esc(o.text)}</div>` : ""}<div class="foot"><div>${one(L("Karte von"), esc(c.name))}${a ? one(L("Stempel"), L("{0} gesammelt", c.stamps)) : f ? "" : one(L("Deine Prämie"), esc(S.shop.reward))}${next ? one(L("Nächster Termin"), `${mkDay(next.d, S.shop.hours).short}, ${uhr(next.t)}`) : ""}</div><span class="qr">${QR}</span></div></div>`;
+  const passV = (c, w) => {
+    const f = full(c), won = f && (w || c.opened), knall = pop && !w, a = aboOk(c), o = offerFor(c), next = S.shop.booking && mine()[0], one = (l, v) => `<div><span class="lab">${l}</span>${v}</div>`;
+    const strip = a ? `<div class="strip">${cardV(c)}</div>` : won ? `<div class="strip won">${knall ? GIFT + confetti() : ""}<div><b>${esc(S.shop.reward)}</b><span>${L("Zeig den Code an der Kasse")}</span></div></div>` : f ? `<button class="strip gift" data-a="gift" aria-label="${L("Geschenk öffnen")}">${GIFT}<span>${L("Antippen zum Öffnen")}</span></button>` : stampSvg(c).replace("<svg ", '<svg class="strip" ');
+    return `<div class="pass ${won ? "gold" : ""} ${won && knall ? "pop" : ""}"><div class="h">${symb(won ? "#4a3200" : "#fff")}<span class="g">${esc(S.shop.name)}</span><span style="text-align:right">${a ? `<span class="lab">${L("Abo")}</span>${L("Aktiv")}` : `<span class="lab">${L("Stempel")}</span>${c.stamps}/${S.shop.goal}`}</span></div>
+  ${strip}${o ? `<div class="offer"><span class="lab">${L("Angebot bis {0}", till(o.until))}</span>${esc(o.text)}</div>` : ""}<div class="foot"><div>${one(L("Karte von"), esc(c.name))}${a ? one(L("Stempel"), L("{0} gesammelt", c.stamps)) : f ? "" : one(L("Deine Prämie"), esc(S.shop.reward))}${next ? one(L("Nächster Termin"), `${mkDay(next.d, S.shop.hours).short}, ${uhr(next.t)}`) : w && S.shop.booking && S.os === "iphone" ? one(L("Termin buchen"), L("oben auf ••• tippen")) : ""}</div><span class="qr">${QR}</span></div></div>`;
   };
+  const linksV = () => {
+    const ab = S.shop.abo, one = (v, t) => `<button data-a="phone" data-v="${v}">${t}</button>`;
+    return `${S.shop.booking ? one("book", L("Termin buchen")) : ""}${one("visits", L("Meine Besuche"))}${ab.on || aboOk(me()) ? one("abo", esc(ab.name)) : ""}${S.shop.invite ? one("invite", L("Freund einladen")) : ""}`;
+  };
+  const cardW = () => {
+    const ios = S.os === "iphone";
+    return `<div class="wlt"><div class="wtop"><button data-a="phone" data-v="lock">${L("Fertig")}</button>${ios ? `<button class="dots" data-a="phone" data-v="info" aria-label="${L("Details der Karte")}"><i></i><i></i><i></i></button>` : ""}</div>${passV(me(), 1)}${ios ? "" : `<div class="lks">${linksV()}</div>`}</div>`;
+  };
+  const infoV = () => {
+    const c = me();
+    return `<div class="wlt"><div class="wtop"><b>${L("Details")}</b><button data-a="phone" data-v="card">${L("Fertig")}</button></div><div class="lks">${linksV()}</div><div class="lks inf">${[["Deine Prämie", S.shop.reward], ["Karte von", c.name]].map(([l, v]) => `<div><small>${L(l)}</small>${esc(v)}</div>`).join("")}</div></div>`;
+  };
+  const webV = () => JOIN || S.phone === "join" ? "" : `<div class="web"><button data-a="phone" data-v="card" aria-label="${L("Zurück zum Wallet")}">${li('<path d="M14.5 6l-6 6 6 6"/>')}Wallet</button><span>${S.os === "iphone" ? "Safari" : "Chrome"}</span></div>`;
   const walletV = () => {
     const c = me(), n = S.shop.goal - c.stamps, free = /gratis|kostenlos|umsonst/i.test(S.shop.reward), ab = S.shop.abo;
     const kachel = (v, icon, t2, sub2, cls = "") => `<button class="t ${cls}" data-a="phone" data-v="${v}">${tq(icon)}<span class="g"><b>${t2}</b>${sub2 ? `<small>${sub2}</small>` : ""}</span></button>`;
@@ -2341,7 +2381,7 @@ globalThis.Sprachen = {
   ${next.length ? `<h3>${L("Nächster Termin")}</h3><div class="list">${next.map((x) => `<button class="row" data-a="phone" data-v="book"><span class="g"><b>${dayName(x.d)}, ${uhr(x.t)}</b><small>${x.staff && S.shop.useStaff ? L("{0} bei {1}", esc(x.service), esc(x.staff)) : esc(x.service)}</small></span><span class="sub">${ic("vor")}</span></button>`).join("")}</div>` : ""}
   <h3>${L("Bisher")}</h3>${l.length ? `<div class="list">${l.map((x) => `<div class="row"><span class="g"><b>${x.sv ? x.st && S.shop.useStaff ? L("{0} bei {1}", esc(x.sv), esc(x.st)) : esc(x.sv) : L("Besuch im Laden")}</b>${x.miss || x.gift ? `<small>${L(x.miss ? "Termin verpasst" : "Prämie bekommen")}</small>` : ""}</span><span class="sub">${dShort(x.d)}</span></div>`).join("")}</div>` : `<p class="note">${L("Noch kein Besuch.")}</p>`}</div>`;
   };
-  const backB = () => `<button class="back" data-a="phone" data-v="wallet">${L("Zurück zur Karte")}</button>`;
+  const backB = () => `<button class="back" data-a="phone" data-v="wallet">${L("Zurück")}</button>`;
   const aboV = () => {
     const c = me(), a = S.shop.abo;
     if (aboOk(c)) return `<div class="bk">${backB()}<h2>${esc(a.name)}</h2><p class="sub">${esc(S.shop.name)}</p><div class="mini" style="margin:14px 0">${cardV(c)}</div><div class="list"><div class="f">${L("Preis")}<span class="r sub">${L("{0} im Monat", euro(c.abo.price))}</span></div><div class="f">${L(c.abo.stop ? "Endet am" : "Verlängert sich am")}<span class="r sub">${dateS(c.abo.stop ? c.abo.until : addDays(c.abo.until, 1))}</span></div></div><button class="btn ${c.abo.stop ? "" : "del"}" data-a="abostop">${L(c.abo.stop ? "Doch behalten" : "Abo kündigen")}</button></div>`;
@@ -2349,7 +2389,7 @@ globalThis.Sprachen = {
   };
   const bookV = () => {
     const b = S.bk;
-    if (b.done) return `<div class="bk"><div class="ok" style="padding-top:90px"><span class="c">${ic("ok")}</span><h2>${b.title}</h2><p class="sub">${esc(b.done)}</p></div><button class="btn" data-a="phone" data-v="wallet">${L("Zur Karte")}</button></div>`;
+    if (b.done) return `<div class="bk"><div class="ok" style="padding-top:90px"><span class="c">${ic("ok")}</span><h2>${b.title}</h2><p class="sub">${esc(b.done)}</p></div><button class="btn" data-a="phone" data-v="${JOIN ? "wallet" : "card"}">${L("Zur Karte")}</button></div>`;
     const days = openDays(), day = days[b.day] ?? days[0], staffed = crew()[0] !== "", opts = staffed ? [L("Egal wer"), ...crew()] : [], sv = S.shop.services[b.service], old = S.bookings.find((x) => x.id === b.move);
     const list = day ? starts(day, staffed && b.staff > 0 ? [opts[b.staff]] : crew(), sv.min, b.move) : [];
     if (!list.includes(b.t)) b.t = null;
@@ -2427,7 +2467,7 @@ globalThis.Sprachen = {
       return `<p class="tn">${TN}</p><h2>Meine Läden</h2><div class="m3"><div><b>${M.list.length}</b><span>${M.list.length === 1 ? "Laden" : "Läden"}</span></div><div><b>${euro(paid.reduce((a, x) => a + x.price, 0))}</b><span>im Monat</span></div><div><b class="${due2 ? "late" : ""}">${due2}</b><span>nicht bezahlt</span></div></div>
     <div class="list">${M.list.map((x) => `<button class="row" data-a="mopen" data-v="${x.id}">${mTile(x)}<span class="g"><b>${esc(x.name)}</b><small>${mInfo(x)}</small></span><span class="pl ${x.state}">${MS[x.state]}</span></button>`).join("")}</div>
     <button class="btn" data-a="mpage" data-v="new">Neuen Laden anlegen</button><button class="btn plain" data-a="mreset">Beispiel zurücksetzen</button>
-    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 30.12., 22:04 Uhr</p>`;
+    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 30.12., 23:53 Uhr</p>`;
     },
     new: () => `<button class="back" data-a="mhome">Zurück</button><h2>Neuer Laden</h2><div class="list" style="margin-top:14px">
     <div class="f"><label for="mf-name">Name</label><input type="text" id="mf-name" data-mf="name" maxlength="30" placeholder="Name vom Laden" autocomplete="off" value="${esc(mf.name)}"></div>

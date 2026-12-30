@@ -31,6 +31,8 @@ Das ist noch kein Login. Alles liegt nur im Browser des jeweiligen Geräts.
 
 ## Handy vom Kunden
 
+Der Weg entspricht dem echten Ablauf: Karte im Wallet (`card`) → „•••“ → Details mit Links (`info`) → Seite im Browser (`book`, `visits`, `abo`, `invite`). Auf Android stehen die Links direkt unter der Karte. „Code scannen“ öffnet die Übersicht im Browser (`wallet` heißt im Code diese Seite, nicht die Wallet-Karte). Über den Kundenlink `#karte=…` gibt es nur die Seiten im Browser.
+
 Termin, Besuche, Abo, Einladen und Sprache liegen auf dem Handy selbst. Unter bzw. neben dem Handy stehen nur Knöpfe zum Vorführen. Ist die Karte voll, liegt dort ein Geschenk; nach dem Öffnen bleibt die Karte golden, bis der Laden die Prämie einlöst.
 
 ## Logo

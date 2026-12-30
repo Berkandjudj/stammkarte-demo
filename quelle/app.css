@@ -388,3 +388,19 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:#ec
 .t.hero.ter>.uz{padding-right:13px}.hb+.hb{margin-top:-2px}.t.hero.ter{flex-wrap:wrap;gap:8px 13px;padding:11px 16px}.t.hero.ter>.g{flex:1 1 0}.hb{flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;line-height:1.25;font-variant-numeric:tabular-nums}.hb>span{flex:none}.hp{flex:1;height:6px;border-radius:6px;background:#ffffff40;overflow:hidden}.hp i{display:block;height:100%;border-radius:6px;background:#fff}
 .t.hero.ter>.uz{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}.t.hero.ter .mi{margin:0;letter-spacing:0;font-size:12.5px;line-height:1.2;padding:2px 7px}
 @media(max-width:350px){.view h2.marke{font-size:25px}.t.hero.ter{gap:7px 12px;padding:10px 13px}}
+/* Karte im Wallet und ihre Details */
+.wlt{flex:1;overflow-y:auto;padding:16px 14px 20px;background:var(--ground)}#kunde:has(.wlt),#kunde:has(.web){background:var(--ground)}
+.wtop{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:14px;font-size:17px}.wtop b{font-size:22px;letter-spacing:-.02em}.wtop button{min-height:44px;color:var(--blue);font-weight:600}
+.wtop .dots{width:44px;border-radius:50%;background:#dfe8fb;display:flex;align-items:center;justify-content:center;gap:4px;position:relative}.dots i{width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.dots::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 3px var(--blue);opacity:0;animation:tipp 1.6s ease-out 3}@keyframes tipp{0%{opacity:.8;transform:none}100%{opacity:0;transform:scale(1.55)}}
+.lks{background:#fff;border-radius:22px;margin-top:14px;overflow:hidden}.lks>*{display:block;width:100%;min-height:54px;padding:12px 16px;text-align:left;font-size:17px;overflow-wrap:anywhere}.lks>*+*{border-top:1px solid #e8e8ec}.lks button{color:var(--blue);font-weight:600}.lks small{display:block;font-size:14px;color:var(--sub)}
+.wtop+.lks{margin-top:0}
+/* Leiste vom Browser */
+.web{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:#e6e6eb;padding:0 8px;font-size:15px}.web button{justify-self:start;display:flex;align-items:center;min-height:44px;padding-right:10px;color:var(--blue);font-weight:600}.web .li{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.web span{color:#56565e}
+[data-app] .wlt{padding-top:26px}#kunde .web+div{padding-top:14px}
+@media(max-width:899px){[data-app] .wlt{padding-top:calc(var(--sat) + 10px)}[data-app] .web{padding-top:var(--sat)}[data-alle] .wlt{padding-top:8px}[data-alle] .web{padding-top:0}}
+@media(min-width:900px){[data-app] .web{padding-top:8px}}
+#kunde .web+.bk{padding-top:4px}
+/* Leiste flach halten, damit auf der Seite alle Knöpfe ohne Scrollen zu sehen sind */
+.web button{margin-block:-5px;position:relative;z-index:1}#kunde .web+.wal{padding-top:4px}
+@media(max-width:899px){.web+.wal h2{margin-top:0}.web+.wal .sub{margin-bottom:5px}.web+.wal .go{margin-top:8px}.web+.wal .go .t{min-height:58px;padding-block:8px}}

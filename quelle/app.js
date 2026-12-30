@@ -482,13 +482,21 @@ const sheet = () => {
     ${aboOk(c) ? `<button class="btn" data-a="stamp">${esc(S.shop.unit)} eintragen</button>` : full ? '<button class="btn" data-a="redeem">Prämie einlösen</button>' : '<button class="btn" data-a="stamp">Stempel geben</button>'}<button class="btn soft" data-a="write" ${c.consent ? '' : 'disabled'}>Nachricht schreiben</button>`
   return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`
 }
+// Leiste unten: schwebend, nur Symbole. Der Name steht für Vorlesehilfen in aria-label.
+const TABI = {
+  heute: '<path d="M4 10.600a2 2 0 0 1 .7-1.500l5.900-5.200a2.100 2.100 0 0 1 2.800 0l5.900 5.200a2 2 0 0 1 .7 1.500v8a1.900 1.900 0 0 1-1.900 1.900H15V16a3 3 0 0 0-6 0v4.500H5.900A1.900 1.900 0 0 1 4 18.600z"/>',
+  kunden: '<circle cx="9.200" cy="8" r="3.700"/><path d="M2.800 19.800c0-3.500 2.800-5.900 6.400-5.900s6.400 2.400 6.400 5.900M16.200 4.700a3.500 3.500 0 0 1 0 6.600M18.300 14.500c1.900.8 3 2.700 3 5.300"/>',
+  scan: '<path d="M3.500 8.500V7A3.500 3.500 0 0 1 7 3.500h1.500M15.500 3.500H17A3.500 3.500 0 0 1 20.500 7v1.500M20.500 15.500V17a3.500 3.500 0 0 1-3.500 3.500h-1.500M8.500 20.500H7A3.500 3.500 0 0 1 3.500 17v-1.500M7.500 12h9"/>',
+  nachricht: '<path d="M4.700 4.200h14.600a1.700 1.700 0 0 1 1.500 2.600l-7 12.600a1.700 1.700 0 0 1-3.100-.4l-1.900-7.200-5.200-4.700a1.700 1.700 0 0 1 1.100-2.900zM8.900 11.700l6-3.600"/>',
+  laden: '<path d="M4.500 11.300V18A2.300 2.300 0 0 0 6.800 20.300h10.400A2.300 2.300 0 0 0 19.500 18v-6.700M3.200 9.300l1.500-4a2.200 2.200 0 0 1 2-1.400h10.600a2.200 2.200 0 0 1 2 1.400l1.500 4a2.900 2.900 0 0 1-5.800.3 2.950 2.950 0 0 1-6 0 2.900 2.900 0 0 1-5.800-.3zM10 16.300h4"/>'
+}
 const TABS = [['heute', 'Heute'], ['kunden', 'Kunden'], ['scan', 'Scannen'], ['nachricht', 'Nachricht'], ['laden', 'Laden']]
 const VIEWS = { vorbei: vVorbei, erfolg: vErfolg, heute: vHeute, kunden: vKunden, scan: vScan, nachricht: vNachricht, laden: vLaden }
 let lastTab
 const where = () => S.tab + S.sub + (S.tab === 'nachricht' ? S.msgTab : '')
 function shop() {
   const v = $('#shop .view'), top = v && lastTab === where() ? v.scrollTop : 0, cs = [...document.querySelectorAll('#shop .chips')].map(x => x.scrollLeft)
-  $('#shop').innerHTML = (APP ? `<div class="abar">${CHEF && !ALLE ? '<button class="zl" data-a="mhome">Meine Läden</button>' : `<b class="tn">${TN}</b>`}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === 'scan' ? 'scan' : ''}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${l}</button>`).join('')}</nav>${sheet()}`
+  $('#shop').innerHTML = (APP ? `<div class="abar">${CHEF && !ALLE ? '<button class="zl" data-a="mhome">Meine Läden</button>' : `<b class="tn">${TN}</b>`}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button data-a="tab" data-v="${k}" aria-label="${l}" title="${l}" ${S.tab === k || (k === 'heute' && VIEWS[S.tab] && !TABI[S.tab]) ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABI[k]}</svg></button>`).join('')}</nav>${sheet()}`
   $('#shop .view').scrollTop = top
   if (lastTab === where()) document.querySelectorAll('#shop .chips').forEach((x, i) => { x.scrollLeft = cs[i] ?? 0 })
   lastTab = where(); clock()

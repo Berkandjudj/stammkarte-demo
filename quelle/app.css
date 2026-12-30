@@ -79,10 +79,9 @@ textarea.in{min-height:104px;resize:none;display:block}
 .cols button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--blue)}
 .cols svg{width:24px;height:24px}
 .note{font-size:14px;color:var(--sub);padding:8px 14px 0}
-.tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:#fffffff2;border-top:1px solid var(--line);padding:6px 6px 16px}
-.tabs button{display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--sub);min-height:48px;letter-spacing:-.02em}
-.tabs button[aria-current=page]{color:var(--blue);font-weight:600}
-.tabs .scan svg{background:var(--blue);color:#fff;border-radius:14px;width:44px;height:34px;padding:5px 9px;margin:-3px 0 -4px}
+.tabs{position:absolute;z-index:3;left:14px;right:14px;bottom:14px;height:62px;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-radius:31px;padding:5px;box-shadow:0 0 0 .5px #00000024,0 6px 34px #00000021}
+.tabs button{display:grid;place-items:center;border-radius:26px;color:#0b0d10}.tabs svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{background:#ededf0}
 .finder{background:#1c1c20;border-radius:24px;aspect-ratio:1;margin-top:14px;display:grid;place-items:center;position:relative}
 .finder::before{content:"";position:absolute;inset:11%;border-radius:26px;border:4px solid #fff;-webkit-mask:conic-gradient(#000 0 0) 0 0/52px 52px no-repeat,conic-gradient(#000 0 0) 100% 0/52px 52px no-repeat,conic-gradient(#000 0 0) 0 100%/52px 52px no-repeat,conic-gradient(#000 0 0) 100% 100%/52px 52px no-repeat;mask:conic-gradient(#000 0 0) 0 0/52px 52px no-repeat,conic-gradient(#000 0 0) 100% 0/52px 52px no-repeat,conic-gradient(#000 0 0) 0 100%/52px 52px no-repeat,conic-gradient(#000 0 0) 100% 100%/52px 52px no-repeat}
 .finder svg{width:46%;background:#fff;border-radius:12px;padding:8px}
@@ -192,7 +191,7 @@ select{appearance:none;-webkit-appearance:none;border:0;background:#ececf1;borde
 [data-app] .wal,[data-app] .bk,[data-app] .lock{padding-top:calc(var(--sat) + 16px)}
 [data-app] .acts{flex:none;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;align-self:stretch;scrollbar-width:none;margin:0;padding:10px 16px calc(12px + var(--sab))}
 [data-app] .acts button{flex:none;border-radius:22px}
-[data-app] .tabs{padding-bottom:calc(8px + var(--sab))}
+[data-app] .tabs{bottom:max(14px,calc(var(--sab) - 6px))}[data-app] #shop .toast,[data-app] .neu{bottom:calc(90px + var(--sab))}
 [data-app] .sheet{padding-bottom:calc(20px + var(--sab))}
 }
 /* App-Ansicht am Computer: App und Kundenhandy nebeneinander */
@@ -315,12 +314,12 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 @media(min-width:900px){.abar .tn{padding:10px 0 0 6px}}
 [data-join] .tn{display:none!important}
 /* Kacheln in der Laden-App. Das Kundenhandy bleibt davon unberührt. */
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .t{background:#fff;border-radius:22px;padding:14px;min-height:122px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;overflow-wrap:anywhere}
-.t small{font-size:15px;line-height:1.3;color:var(--sub)}.t>b{font-size:36px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:auto;padding-top:8px;white-space:nowrap}.t>b.s{font-size:28px}.t>b.xs{font-size:21px}
+.t small{font-size:15px;line-height:1.3;color:var(--sub)}.t>b{font-size:36px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:auto;padding-top:5px;white-space:nowrap}.t>b.s{font-size:28px}.t>b.xs{font-size:21px}
 .t.late>b{color:var(--red)}
 .tq{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}.tq svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.t.hero{grid-column:1/-1;background:linear-gradient(145deg,#2670f5,#0a50dc);color:#fff;min-height:114px;padding:15px 16px}.t.hero small{color:#fff}.t.hero>b{font-size:27px;line-height:1.15;margin:auto 0;padding:4px 0;white-space:normal}.t.hero .mi{margin-left:8px}
+.t.hero{grid-column:1/-1;background:linear-gradient(145deg,#2670f5,#0a50dc);color:#fff;min-height:106px;padding:13px 16px}.t.hero small{color:#fff}.t.hero>b{font-size:27px;line-height:1.15;margin:auto 0;padding:4px 0;white-space:normal}.t.hero .mi{margin-left:8px}
 .t.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:66px}.t .g{flex:1;min-width:0}.t.wide .g b,.shp .g b{display:block;font-weight:600}.t.wide .g b{font-size:17px}
 .shp .t{min-height:118px;gap:10px;justify-content:space-between}.shp .g{flex:none;width:100%}.shp .g b{font-size:16px;line-height:1.2}.shp .t:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center;min-height:66px;gap:12px}.shp .t:last-child:nth-child(odd) .g{flex:1;width:auto}
 .flt{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin:12px 0}.flt .t{min-height:78px;padding:12px 14px}.flt .t>b{font-size:28px;padding:0}.flt .t[aria-pressed=true]{background:var(--blue);color:#fff}.flt .t[aria-pressed=true] small{color:#fff}
@@ -331,3 +330,8 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 .tiles .t:not(.hero) small{font-size:14px}.flt .t>b{margin-top:0}
 @media(max-width:350px){.tiles .t:not(.hero){padding:12px 11px}.tiles .t:not(.hero) small{font-size:13px}.shp .g b{font-size:14.5px}}
 @media(max-height:620px){.tiles:not(.shp):not(.flt){gap:8px;margin-top:10px}.tiles:not(.shp):not(.flt) .t:not(.wide):not(.hero){min-height:0;padding:10px 11px}.t.hero{min-height:92px;padding:11px 14px}.tiles:not(.shp) .tq{width:30px;height:30px;border-radius:9px}.t:not(.hero)>b{font-size:30px;padding-top:5px}}
+/* Schwebende Leiste: Inhalt läuft darunter weich aus, der Scan-Knopf bleibt frei */
+#shop .view{padding-bottom:calc(98px + var(--sab,0px));scroll-padding-bottom:98px}
+#shop::after{content:"";position:absolute;z-index:2;left:0;right:0;bottom:0;height:calc(84px + var(--sab,0px));pointer-events:none;background:linear-gradient(#f2f2f600,#f2f2f6e6 55%,#f2f2f6)}
+#shop .finder{aspect-ratio:auto;height:clamp(150px,calc(100vh - 480px),330px)}#shop .finder svg{width:auto;height:min(58%,165px)}
+@media(max-width:899px){#shop .finder{height:clamp(130px,calc(100dvh - 396px),358px)}}

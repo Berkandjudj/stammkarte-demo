@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="stand" content="1798650516369">
+<meta name="stand" content="1798650891814">
 <title>Tornami</title>
 <link rel="icon" href="logo/tab.png">
 <link rel="apple-touch-icon" href="logo/app-symbol.png">
@@ -93,10 +93,9 @@ textarea.in{min-height:104px;resize:none;display:block}
 .cols button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--blue)}
 .cols svg{width:24px;height:24px}
 .note{font-size:14px;color:var(--sub);padding:8px 14px 0}
-.tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:#fffffff2;border-top:1px solid var(--line);padding:6px 6px 16px}
-.tabs button{display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--sub);min-height:48px;letter-spacing:-.02em}
-.tabs button[aria-current=page]{color:var(--blue);font-weight:600}
-.tabs .scan svg{background:var(--blue);color:#fff;border-radius:14px;width:44px;height:34px;padding:5px 9px;margin:-3px 0 -4px}
+.tabs{position:absolute;z-index:3;left:14px;right:14px;bottom:14px;height:62px;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-radius:31px;padding:5px;box-shadow:0 0 0 .5px #00000024,0 6px 34px #00000021}
+.tabs button{display:grid;place-items:center;border-radius:26px;color:#0b0d10}.tabs svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{background:#ededf0}
 .finder{background:#1c1c20;border-radius:24px;aspect-ratio:1;margin-top:14px;display:grid;place-items:center;position:relative}
 .finder::before{content:"";position:absolute;inset:11%;border-radius:26px;border:4px solid #fff;-webkit-mask:conic-gradient(#000 0 0) 0 0/52px 52px no-repeat,conic-gradient(#000 0 0) 100% 0/52px 52px no-repeat,conic-gradient(#000 0 0) 0 100%/52px 52px no-repeat,conic-gradient(#000 0 0) 100% 100%/52px 52px no-repeat;mask:conic-gradient(#000 0 0) 0 0/52px 52px no-repeat,conic-gradient(#000 0 0) 100% 0/52px 52px no-repeat,conic-gradient(#000 0 0) 0 100%/52px 52px no-repeat,conic-gradient(#000 0 0) 100% 100%/52px 52px no-repeat}
 .finder svg{width:46%;background:#fff;border-radius:12px;padding:8px}
@@ -206,7 +205,7 @@ select{appearance:none;-webkit-appearance:none;border:0;background:#ececf1;borde
 [data-app] .wal,[data-app] .bk,[data-app] .lock{padding-top:calc(var(--sat) + 16px)}
 [data-app] .acts{flex:none;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;align-self:stretch;scrollbar-width:none;margin:0;padding:10px 16px calc(12px + var(--sab))}
 [data-app] .acts button{flex:none;border-radius:22px}
-[data-app] .tabs{padding-bottom:calc(8px + var(--sab))}
+[data-app] .tabs{bottom:max(14px,calc(var(--sab) - 6px))}[data-app] #shop .toast,[data-app] .neu{bottom:calc(90px + var(--sab))}
 [data-app] .sheet{padding-bottom:calc(20px + var(--sab))}
 }
 /* App-Ansicht am Computer: App und Kundenhandy nebeneinander */
@@ -329,12 +328,12 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 @media(min-width:900px){.abar .tn{padding:10px 0 0 6px}}
 [data-join] .tn{display:none!important}
 /* Kacheln in der Laden-App. Das Kundenhandy bleibt davon unberührt. */
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .t{background:#fff;border-radius:22px;padding:14px;min-height:122px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;overflow-wrap:anywhere}
-.t small{font-size:15px;line-height:1.3;color:var(--sub)}.t>b{font-size:36px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:auto;padding-top:8px;white-space:nowrap}.t>b.s{font-size:28px}.t>b.xs{font-size:21px}
+.t small{font-size:15px;line-height:1.3;color:var(--sub)}.t>b{font-size:36px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:auto;padding-top:5px;white-space:nowrap}.t>b.s{font-size:28px}.t>b.xs{font-size:21px}
 .t.late>b{color:var(--red)}
 .tq{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}.tq svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.t.hero{grid-column:1/-1;background:linear-gradient(145deg,#2670f5,#0a50dc);color:#fff;min-height:114px;padding:15px 16px}.t.hero small{color:#fff}.t.hero>b{font-size:27px;line-height:1.15;margin:auto 0;padding:4px 0;white-space:normal}.t.hero .mi{margin-left:8px}
+.t.hero{grid-column:1/-1;background:linear-gradient(145deg,#2670f5,#0a50dc);color:#fff;min-height:106px;padding:13px 16px}.t.hero small{color:#fff}.t.hero>b{font-size:27px;line-height:1.15;margin:auto 0;padding:4px 0;white-space:normal}.t.hero .mi{margin-left:8px}
 .t.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:66px}.t .g{flex:1;min-width:0}.t.wide .g b,.shp .g b{display:block;font-weight:600}.t.wide .g b{font-size:17px}
 .shp .t{min-height:118px;gap:10px;justify-content:space-between}.shp .g{flex:none;width:100%}.shp .g b{font-size:16px;line-height:1.2}.shp .t:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center;min-height:66px;gap:12px}.shp .t:last-child:nth-child(odd) .g{flex:1;width:auto}
 .flt{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin:12px 0}.flt .t{min-height:78px;padding:12px 14px}.flt .t>b{font-size:28px;padding:0}.flt .t[aria-pressed=true]{background:var(--blue);color:#fff}.flt .t[aria-pressed=true] small{color:#fff}
@@ -345,6 +344,11 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 .tiles .t:not(.hero) small{font-size:14px}.flt .t>b{margin-top:0}
 @media(max-width:350px){.tiles .t:not(.hero){padding:12px 11px}.tiles .t:not(.hero) small{font-size:13px}.shp .g b{font-size:14.5px}}
 @media(max-height:620px){.tiles:not(.shp):not(.flt){gap:8px;margin-top:10px}.tiles:not(.shp):not(.flt) .t:not(.wide):not(.hero){min-height:0;padding:10px 11px}.t.hero{min-height:92px;padding:11px 14px}.tiles:not(.shp) .tq{width:30px;height:30px;border-radius:9px}.t:not(.hero)>b{font-size:30px;padding-top:5px}}
+/* Schwebende Leiste: Inhalt läuft darunter weich aus, der Scan-Knopf bleibt frei */
+#shop .view{padding-bottom:calc(98px + var(--sab,0px));scroll-padding-bottom:98px}
+#shop::after{content:"";position:absolute;z-index:2;left:0;right:0;bottom:0;height:calc(84px + var(--sab,0px));pointer-events:none;background:linear-gradient(#f2f2f600,#f2f2f6e6 55%,#f2f2f6)}
+#shop .finder{aspect-ratio:auto;height:clamp(150px,calc(100vh - 480px),330px)}#shop .finder svg{width:auto;height:min(58%,165px)}
+@media(max-width:899px){#shop .finder{height:clamp(130px,calc(100dvh - 396px),358px)}}
 </style>
 <script>
 if (!window.stammkarteGeprueft) {
@@ -793,7 +797,7 @@ globalThis.Sprachen = {
     });
   }, shop2 = function() {
     const v = $("#shop .view"), top2 = v && lastTab === where() ? v.scrollTop : 0, cs = [...document.querySelectorAll("#shop .chips")].map((x) => x.scrollLeft);
-    $("#shop").innerHTML = (APP ? `<div class="abar">${CHEF && !ALLE ? '<button class="zl" data-a="mhome">Meine Läden</button>' : `<b class="tn">${TN}</b>`}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? "<i></i>" : ""}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button class="${k === "scan" ? "scan" : ""}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ""}>${ic(k)}${l}</button>`).join("")}</nav>${sheet()}`;
+    $("#shop").innerHTML = (APP ? `<div class="abar">${CHEF && !ALLE ? '<button class="zl" data-a="mhome">Meine Läden</button>' : `<b class="tn">${TN}</b>`}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? "<i></i>" : ""}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button data-a="tab" data-v="${k}" aria-label="${l}" title="${l}" ${S.tab === k || k === "heute" && VIEWS[S.tab] && !TABI[S.tab] ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${TABI[k]}</svg></button>`).join("")}</nav>${sheet()}`;
     $("#shop .view").scrollTop = top2;
     if (lastTab === where()) document.querySelectorAll("#shop .chips").forEach((x, i) => {
       x.scrollLeft = cs[i] ?? 0;
@@ -1630,7 +1634,7 @@ globalThis.Sprachen = {
   };
   const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}` : `<h2 style="margin-bottom:14px">Laden</h2><div class="tiles shp">${Object.entries(SUBS).filter(([k]) => k !== "leistungen" || S.shop.booking).map(([k, [t, v]]) => `<button class="t" data-a="sub" data-v="${k}">${tq(k)}<span class="g"><b>${t}</b><small>${esc(v())}</small></span></button>`).join("")}</div>${APP ? `
   ${CHEF ? `<h3>Nur für dich</h3><div class="chips wrap" role="group" aria-label="Branche">${kinds()}</div><button class="btn soft" data-a="share">Zugang für einen Laden kopieren</button><p class="note">Der Laden wählt beim ersten Öffnen seine Branche und sieht danach nur noch diese.</p>` : ""}
-  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 30.12., 18:08 Uhr</p>` : ""}`;
+  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 30.12., 18:14 Uhr</p>` : ""}`;
   const hits = () => {
     const q = S.sheet.name.trim().toLowerCase();
     if (!q) return "";
@@ -1674,6 +1678,13 @@ globalThis.Sprachen = {
     else h = head(esc(c.name)) + `<div class="seg"><button data-a="cv" data-v="" aria-pressed="${!s.v}">Überblick</button><button data-a="cv" data-v="log" aria-pressed="${s.v === "log"}">Verlauf</button></div>` + (s.v === "log" ? verlauf(c, s.all) : `<div style="margin-top:12px">${mini(c)}</div><div class="list" style="margin-top:12px">${favorite(c) ? dl(favorite(c)) : ""}${soonOf(c) ? dl(["Nächster Termin", `${mkDay(soonOf(c).d, S.shop.hours).short}, ${hm(soonOf(c).t)} Uhr`]) : ""}${missed(c.id) ? `<div class="f">Termin verpasst<span class="r late">${missT(missed(c.id))}</span></div>` : ""}<div class="f">Letzter Besuch<span class="r sub">${ago(c)}</span></div><div class="f">Kommt etwa alle<span class="r sub">${c.cycle} Tage</span></div><div class="f">Prämien bisher<span class="r sub">${c.rewards}</span></div>${c.bday ? `<div class="f">Geburtstag<span class="r sub">${bdayText(c.bday)}</span></div>` : ""}${c.ref && cust(c.ref) ? `<div class="f">Geworben von<span class="r sub">${esc(cust(c.ref).name)}</span></div>` : ""}<div class="f">Nachrichten<span class="r sub">${c.consent ? "erlaubt" : "nicht erlaubt"}</span></div></div>`) + `
     ${aboOk(c) ? `<button class="btn" data-a="stamp">${esc(S.shop.unit)} eintragen</button>` : full2 ? '<button class="btn" data-a="redeem">Prämie einlösen</button>' : '<button class="btn" data-a="stamp">Stempel geben</button>'}<button class="btn soft" data-a="write" ${c.consent ? "" : "disabled"}>Nachricht schreiben</button>`;
     return `<div class="shade" data-a="close" data-self><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`;
+  };
+  const TABI = {
+    heute: '<path d="M4 10.600a2 2 0 0 1 .7-1.500l5.900-5.200a2.100 2.100 0 0 1 2.800 0l5.900 5.200a2 2 0 0 1 .7 1.500v8a1.900 1.900 0 0 1-1.900 1.900H15V16a3 3 0 0 0-6 0v4.500H5.900A1.900 1.900 0 0 1 4 18.600z"/>',
+    kunden: '<circle cx="9.200" cy="8" r="3.700"/><path d="M2.800 19.800c0-3.500 2.800-5.900 6.400-5.900s6.400 2.400 6.400 5.900M16.200 4.700a3.500 3.500 0 0 1 0 6.600M18.300 14.500c1.900.8 3 2.700 3 5.300"/>',
+    scan: '<path d="M3.500 8.500V7A3.500 3.500 0 0 1 7 3.500h1.500M15.500 3.500H17A3.500 3.500 0 0 1 20.500 7v1.500M20.500 15.500V17a3.500 3.500 0 0 1-3.500 3.500h-1.500M8.500 20.500H7A3.500 3.500 0 0 1 3.500 17v-1.500M7.500 12h9"/>',
+    nachricht: '<path d="M4.700 4.200h14.600a1.700 1.700 0 0 1 1.500 2.600l-7 12.600a1.700 1.700 0 0 1-3.100-.4l-1.900-7.200-5.200-4.700a1.700 1.700 0 0 1 1.100-2.900zM8.900 11.700l6-3.600"/>',
+    laden: '<path d="M4.500 11.300V18A2.300 2.300 0 0 0 6.800 20.300h10.400A2.300 2.300 0 0 0 19.500 18v-6.700M3.200 9.300l1.500-4a2.200 2.200 0 0 1 2-1.400h10.600a2.200 2.200 0 0 1 2 1.400l1.500 4a2.900 2.900 0 0 1-5.800.3 2.950 2.950 0 0 1-6 0 2.900 2.900 0 0 1-5.800-.3zM10 16.300h4"/>'
   };
   const TABS = [["heute", "Heute"], ["kunden", "Kunden"], ["scan", "Scannen"], ["nachricht", "Nachricht"], ["laden", "Laden"]];
   const VIEWS = { vorbei: vVorbei, erfolg: vErfolg, heute: vHeute, kunden: vKunden, scan: vScan, nachricht: vNachricht, laden: vLaden };
@@ -1790,7 +1801,7 @@ globalThis.Sprachen = {
       return `<p class="tn">${TN}</p><h2>Meine Läden</h2><div class="m3"><div><b>${M.list.length}</b><span>${M.list.length === 1 ? "Laden" : "Läden"}</span></div><div><b>${euro(paid.reduce((a, x) => a + x.price, 0))}</b><span>im Monat</span></div><div><b class="${due ? "late" : ""}">${due}</b><span>nicht bezahlt</span></div></div>
     <div class="list">${M.list.map((x) => `<button class="row" data-a="mopen" data-v="${x.id}">${mTile(x)}<span class="g"><b>${esc(x.name)}</b><small>${mInfo(x)}</small></span><span class="pl ${x.state}">${MS[x.state]}</span></button>`).join("")}</div>
     <button class="btn" data-a="mpage" data-v="new">Neuen Laden anlegen</button><button class="btn plain" data-a="mreset">Beispiel zurücksetzen</button>
-    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 30.12., 18:08 Uhr</p>`;
+    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 30.12., 18:14 Uhr</p>`;
     },
     new: () => `<button class="back" data-a="mhome">Zurück</button><h2>Neuer Laden</h2><div class="list" style="margin-top:14px">
     <div class="f"><label for="mf-name">Name</label><input type="text" id="mf-name" data-mf="name" maxlength="30" placeholder="Name vom Laden" autocomplete="off" value="${esc(mf.name)}"></div>

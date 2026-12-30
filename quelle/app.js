@@ -61,7 +61,7 @@ const uhr = t => UL === 'de' ? hm(t) + ' Uhr' : hm(t)
 const hShort = t => t % 60 ? hm(t) : String(t / 60)
 const euro = n => n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'
 const minNow = () => today().getHours() * 60 + today().getMinutes()
-// Urlaub und freie Tage: S.shop.off = [{ id, who, from, to }]. who leer heißt: der ganze Laden ist zu, sonst hat ein Mitarbeiter frei.
+// Urlaub und freie Tage: S.shop.off = [{ id, who, from, to, why }]. who leer heißt: der ganze Laden ist zu, sonst hat ein Mitarbeiter frei. why sehen auch die Kunden.
 const offAt = (key, who = '') => S?.shop?.off?.find(o => o.who === who && o.from <= key && key <= o.to)
 const mkDay = (key, hours) => {
   const d = noon(key), i = Math.round((d - noon(dayKey(now()))) / DAY), h = hours === S?.shop?.hours && offAt(key) ? null : hours[d.getDay()], loc = LOC[UL], short = d.toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'numeric' }), rel = i === 0 ? L('Heute') : i === 1 ? L('Morgen') : ''
@@ -110,7 +110,7 @@ const pastVisits = (s, c, i) => {
 }
 const upgrade = s => {
   s.shop.avg ??= AVG[s.kind]; s.shop.invite ??= true; s.shop.reviewUrl ??= ''; s.shop.auto.review ??= { on: true, text: REVIEW }; s.rev ??= { asked: 0, taps: 0 }
-  s.shop.home ??= null; s.shop.off ??= []
+  s.shop.home ??= null; s.shop.off ??= []; s.shop.off.forEach(o => { o.why ??= '' })
   s.todo ??= { items: [], log: {}, who: '' }
   s.shop.logo ??= ''; s.shop.banner ??= ''; s.plan ??= []; s.offer ??= null; s.tg ??= 'Allgemein'; s.comp ??= { later: false, d: '', h: 600, until: '' }; s.join.lang ??= 'de'
   s.customers.forEach((c, i) => { c.log ??= pastVisits(s, c, i) })
@@ -417,15 +417,22 @@ const dayL = key => noon(key).toLocaleDateString('de-DE', { weekday: 'long', day
 const rangeT = o => o.from === o.to ? dayL(o.from) : `${o.from.slice(0, 7) === o.to.slice(0, 7) ? noon(o.from).getDate() + '.' : dateS(o.from)} bis ${dateS(o.to)}`
 // Termine, die in die freie Zeit fallen
 const offHits = o => S.bookings.filter(b => !b.pause && !past(b) && b.d >= o.from && b.d <= o.to && (!o.who || b.staff === o.who)).sort((a, b) => a.d.localeCompare(b.d) || a.t - b.t)
+// Gründe zum Antippen, daneben geht jeder eigene Text
+const WHY = { Urlaub: 'Wegen Urlaub', Feiertag: 'Wegen des Feiertags', Krankheit: 'Wegen Krankheit', Umbau: 'Wegen Umbau', Fortbildung: 'Wegen Fortbildung' }
+const whyL = o => WHY[o.why] ? L(o.why) : o.why
+// Hinweis auf dem Kundenhandy: wann und warum geschlossen ist
+const zuB = o => { const key = dayKey(now()), on = o.from <= key
+  return `<div class="zub">${tq(o.why === 'Urlaub' ? 'urlaub' : 'zeiten')}<span class="g"><b>${L(on ? 'Heute geschlossen' : 'Geschlossen')}${o.why ? ': ' + esc(whyL(o)) : ''}</b>${on && o.to === key ? '' : `<small>${on ? L('bis {0}', dateS(o.to)) : o.from === o.to ? dateS(o.from) : L('{0} bis {1}', dateS(o.from), dateS(o.to))}</small>`}</span></div>` }
 const offText = o => { const key = dayKey(now()); let k = addDays(o.to, 1), i = 0; while (mkDay(k, S.shop.hours).open === undefined && i++ < 60) k = addDays(k, 1)
-  return `${o.from === o.to ? (o.from === key ? 'Heute' : `Am ${dayL(o.from)}`) + ' haben wir geschlossen.' : o.from <= key ? `Wir haben bis ${dateS(o.to)} geschlossen.` : `Wir haben vom ${rangeT(o)} geschlossen.`} Ab ${dayL(k)} sind wir wieder für dich da.` }
+  const wann = o.from === o.to ? o.from === key ? 'heute' : 'am ' + dayL(o.from) : o.from <= key ? 'bis ' + dateS(o.to) : 'vom ' + rangeT(o)
+  return `${WHY[o.why] ? `${WHY[o.why]} haben wir ${wann} geschlossen.` : `Wir haben ${wann} geschlossen${o.why ? ': ' + o.why.replace(/\.$/, '') : ''}${/[!?]$/.test(o.why) ? '' : '.'}`} Ab ${dayL(k)} sind wir wieder für dich da.` }
 const offState = () => { const o = offs().find(x => !x.who) ?? offs()[0], key = dayKey(now()); if (!o) return ['', 'nichts eingetragen']; const on = o.from <= key
-  return o.who ? [`${o.who} hat ${on ? '' : 'bald '}frei`, rangeT(o)] : [on ? 'Heute geschlossen' : 'Bald geschlossen', on ? o.to === key ? 'nur heute' : 'bis ' + dateS(o.to) : rangeT(o)] }
-const offTile = () => { const [a, b] = offState(); return `<button class="t wide" data-a="offpage">${tq('urlaub')}<span class="g"><b>${esc(a || 'Urlaub eintragen')}</b><small>${esc(a ? b : 'Tage, an denen du geschlossen hast')}</small></span><span class="sub">${ic('vor')}</span></button>` }
+  return o.who ? [`${o.who} hat ${on ? '' : 'bald '}frei`, rangeT(o)] : [on ? 'Heute geschlossen' : 'Bald geschlossen', (on ? o.to === key ? 'nur heute' : 'bis ' + dateS(o.to) : rangeT(o)) + (o.why ? ', ' + o.why : '')] }
+const offTile = () => { const [a, b] = offState(); return `<button class="t wide" data-a="offpage">${tq('urlaub')}<span class="g"><b>${esc(a || 'Urlaub und Feiertage')}</b><small>${esc(a ? b : 'Tage, an denen du geschlossen hast')}</small></span><span class="sub">${ic('vor')}</span></button>` }
 const vOff = () => { const l = offs(), shop = l.find(o => !o.who)
-  return `${l.length ? `<div class="list">${l.map(o => { const n = S.shop.booking ? offHits(o).length : 0; return `<div class="td"><div class="sl"><button class="tk" data-a="oedit" data-v="${o.id}"><span class="g"><b>${rangeT(o)}</b><small>${o.who ? esc(o.who) + ' hat frei' : 'Laden geschlossen'}${n ? `<span class="rot">, ${n === 1 ? '1 Termin' : n + ' Termine'} noch eingetragen</span>` : ''}</small></span><span class="sub">${ic('vor')}</span></button></div><button class="lo" data-a="odel" data-v="${o.id}" tabindex="-1" aria-hidden="true">Löschen</button></div>` }).join('')}</div>`
-    : `<div class="leer">${tq('urlaub')}<b>Kein Urlaub eingetragen</b><small>Trage ein, wann du geschlossen hast.${S.shop.booking ? ' An diesen Tagen kann niemand buchen.' : ''}</small></div>`}
-  <button class="btn ${l.length ? 'soft' : ''}" data-a="oadd">${l.length ? li(LI.plus) : ''}Urlaub eintragen</button>
+  return `${l.length ? `<div class="list">${l.map(o => { const n = S.shop.booking ? offHits(o).length : 0; return `<div class="td"><div class="sl"><button class="tk" data-a="oedit" data-v="${o.id}"><span class="g"><b>${rangeT(o)}</b><small>${o.who ? esc(o.who) + ' hat frei' : 'Laden geschlossen' + (o.why ? ', ' + esc(o.why) : '')}${n ? `<span class="rot">, ${n === 1 ? '1 Termin' : n + ' Termine'} noch eingetragen</span>` : ''}</small></span><span class="sub">${ic('vor')}</span></button></div><button class="lo" data-a="odel" data-v="${o.id}" tabindex="-1" aria-hidden="true">Löschen</button></div>` }).join('')}</div>`
+    : `<div class="leer">${tq('urlaub')}<b>Nichts eingetragen</b><small>Trage ein, wann du geschlossen hast.${S.shop.booking ? ' An diesen Tagen kann niemand buchen.' : ''}</small></div>`}
+  <button class="btn ${l.length ? 'soft' : ''}" data-a="oadd">${l.length ? li(LI.plus) : ''}Freie Tage eintragen</button>
   ${shop ? `<h3>Kunden Bescheid geben</h3><div class="list"><button class="row" data-a="omsg" data-v="${shop.id}"><span class="g">${esc(offText(shop))}</span><span class="sub">${ic('vor')}</span></button></div><p class="note">Tippe den Text an. Du kannst ihn vor dem Senden noch ändern.</p>` : ''}
   <p class="note">An freien Tagen ruht auch die Checkliste${S.shop.auto.lunch ? ', und Mittagsangebote werden nicht verschickt' : ''}.</p>` }
 const offOk = s => { const min = s.id && s.f0 < dayKey(now()) ? s.f0 : dayKey(now()); return /^\d{4}-\d\d-\d\d$/.test(s.from) && /^\d{4}-\d\d-\d\d$/.test(s.to) && s.from >= min && s.to >= s.from && s.to >= dayKey(now()) && s.to <= addDays(dayKey(now()), 400) }
@@ -435,10 +442,11 @@ const offInfo = s => {
   return `<p class="note">${days === 1 ? '1 Tag' : days + ' Tage'}: ${s.from === s.to ? dayL(s.from) : `${dayL(s.from)} bis ${dayL(s.to)}`}</p>${n ? `<h3>${n === 1 ? 'Da liegt schon 1 Termin' : `Da liegen schon ${nt}`}</h3><div class="list">${l.slice(0, s.all || n < 5 ? n : 3).map(b => `<div class="row"><span class="g"><b>${esc(b.name)}</b><small>${[b.service, S.shop.useStaff && b.staff ? 'bei ' + b.staff : ''].filter(Boolean).map(esc).join(' ')}</small></span><span class="sub">${mkDay(b.d, S.shop.hours).short}, ${hm(b.t)}</span></div>`).join('')}${s.all || n < 5 ? '' : `<button class="row mehr" data-a="oall">Alle ${n} zeigen</button>`}</div>
     <p class="note">Beim Absagen bekommen die Kunden eine Nachricht.${no.length ? ` ${no.map(esc).join(', ')} ${no.length === 1 ? 'hat' : 'haben'} keine Karte. Bitte sag selbst Bescheid.` : ''}</p><button class="btn" data-a="osave" data-v="weg">${w} und ${nt} absagen</button><button class="btn soft" data-a="osave">${w}, ${n === 1 ? 'Termin' : 'Termine'} behalten</button>` : `<button class="btn" data-a="osave">${w}</button>`}` }
 const offSheet = s => { const team = S.shop.booking && S.shop.useStaff ? S.shop.staff : [], key = dayKey(now()), min = s.id && s.f0 < key ? s.f0 : key
-  return `<div class="top"><h2>${s.id ? 'Urlaub ändern' : 'Urlaub eintragen'}</h2><button class="x" data-a="close" aria-label="Schließen">${ic('x')}</button></div>
+  return `<div class="top"><h2>${s.id ? 'Freie Tage ändern' : 'Freie Tage eintragen'}</h2><button class="x" data-a="close" aria-label="Schließen">${ic('x')}</button></div>
   ${team.length ? `<h3>Wer hat frei?</h3><div class="chips wrap"><button data-a="owho" data-v="" aria-pressed="${!s.who}">Ganzer Laden</button>${team.map(x => `<button data-a="owho" data-v="${esc(x)}" aria-pressed="${s.who === x}">${esc(x)}</button>`).join('')}</div>` : ''}
-  <div class="list" style="margin-top:14px"><div class="f"><label for="of">Erster Tag</label><span class="r"><input type="date" id="of" min="${min}" value="${s.from}"></span></div><div class="f"><label for="ot">Letzter Tag</label><span class="r"><input type="date" id="ot" min="${min}" value="${s.to}"></span></div></div>
-  <div id="oinfo">${offInfo(s)}</div>${s.id ? '<button class="btn plain red" data-a="odel">Urlaub löschen</button>' : ''}` }
+  ${s.who ? '' : `<h3>Warum?</h3><div class="chips wrap">${Object.keys(WHY).map(x => `<button data-a="owhy" data-v="${x}" aria-pressed="${s.why === x}">${x}</button>`).join('')}</div><input class="in" id="ow" maxlength="40" placeholder="Oder selbst schreiben" aria-label="Warum geschlossen ist" autocomplete="off" value="${esc(s.why)}"><p class="note">Das sehen deine Kunden. Du kannst es auch leer lassen.</p>`}
+  <h3>Wann?</h3><div class="list"><div class="f"><label for="of">Erster Tag</label><span class="r"><input type="date" id="of" min="${min}" value="${s.from}"></span></div><div class="f"><label for="ot">Letzter Tag</label><span class="r"><input type="date" id="ot" min="${min}" value="${s.to}"></span></div></div>
+  <div id="oinfo">${offInfo(s)}</div>${s.id ? '<button class="btn plain red" data-a="odel">Freie Tage löschen</button>' : ''}` }
 /* Startseite: jeder Laden bestimmt selbst, was auf „Heute“ steht. art: k = Kachel, z = Zahl (halbe Breite), l = Liste */
 const HOME = {
   hero: ['termine', () => S.shop.booking ? 'Nächster Termin' : 'Kunden heute', 'Große Kachel', 'k'],
@@ -454,7 +462,7 @@ const HOME = {
   liste: ['kunden', () => 'Lange nicht da', 'Liste mit Namen', 'l'],
   bday: ['bday', () => 'Geburtstage', 'Liste, nächste 7 Tage', 'l'],
   scan: ['scan', () => 'Karte scannen', 'Kachel zum Antippen', 'k'],
-  frei: ['urlaub', () => 'Urlaub', 'Kachel', 'k']
+  frei: ['urlaub', () => 'Urlaub und Feiertage', 'Kachel', 'k']
 }
 // Urlaub steht von selbst oben, sobald er in den nächsten 7 Tagen beginnt oder läuft
 const homeStd = () => [...(offs().some(o => o.from <= addDays(dayKey(now()), 7)) ? ['frei'] : []), 'hero', 'check', 'karten', 'woche', 'late', 'erfolg', 'abo', 'danach', 'plan', ...(S.shop.booking ? [] : ['schnell']), 'liste']
@@ -507,7 +515,7 @@ const planH = days => {
     const rows = [...new Set([...list, ...free].map(x => x.t))].sort((a, b) => a - b)
     h += `<h3>Termine</h3><div class="chips">${days.map((d, i) => `<button data-a="day" data-v="${i}" aria-pressed="${d === day}">${d.short}</button>`).join('')}</div>`
     const zu = offs().filter(o => o.who ? offAt(day.key, o.who) === o : o.from <= days[days.length - 1].key)
-    if (zu.length) h += `<p class="note">${zu.map(o => o.who ? `${esc(o.who)} hat ${day.i === 0 ? 'heute ' : ''}frei` : `Geschlossen: ${rangeT(o)}`).join('. ')}.</p>`
+    if (zu.length) h += `<p class="note">${zu.map(o => o.who ? `${esc(o.who)} hat ${day.i === 0 ? 'heute ' : ''}frei` : `Geschlossen: ${rangeT(o)}${o.why ? ` (${esc(o.why)})` : ''}`).join('. ')}.</p>`
     if (g) h += `<button class="btn" data-a="fill">Freie Zeit anbieten: ${hShort(g[0])}–${hShort(g[1])} Uhr</button>`
     h += `<p class="note">${real.length === 1 ? '1 Termin' : real.length + ' Termine'}${sum ? ', ' + euro(sum) : ''}. Tippe auf eine freie Zeit, um selbst einzutragen.</p><div class="list" style="margin-top:8px">${rows.map(t =>
       `<div class="slot"><time>${hm(t)}</time><div>${list.filter(b => b.t === t).map(b => `<button class="${b.pause ? 'pause' : ''}" data-a="bopen" data-v="${b.id}"><b>${esc(b.name)}</b>${[b.service, S.shop.useStaff ? b.staff : ''].filter(Boolean).map(esc).join(' · ')}<br>bis ${hm(b.t + b.len)}${b.miss ? '<i class="mi">nicht da</i>' : missed(b.cid) ? `<i class="mi">${missed(b.cid)}× verpasst</i>` : ''}</button>`).join('')}${free.filter(f => f.t === t).map(f => `<button class="free" data-a="slot" data-t="${t}" data-end="${f.end}" data-v="${esc(f.staff)}"><b>+ Frei</b>${esc(f.staff)}</button>`).join('')}</div></div>`).join('')}</div>`
@@ -575,7 +583,7 @@ const SUBS = {
     <h3>Text</h3><div class="list">${txt('name', 'Name')}${txt('reward', 'Prämie')}${step('goal', 'Stempel', '')}</div>` }],
   zeiten: ['Öffnungszeiten', () => { const n = S.shop.hours.filter(Boolean).length; return n === 1 ? '1 Tag offen' : n + ' Tage offen' }, () => `<div class="list">${WD.map(([d, n]) => { const h = S.shop.hours[d]
     return `<div class="f hrs"><span class="l">${n}</span>${h ? `<span class="r"><select id="h${d}a" data-hr="${d}" data-e="0" aria-label="${n} von">${opt(TIMES, h[0], hm)}</select>–<select id="h${d}z" data-hr="${d}" data-e="1" aria-label="${n} bis">${opt(TIMES, h[1], hm)}</select></span>` : '<span class="r sub">geschlossen</span>'}<button class="sw" role="switch" aria-checked="${!!h}" aria-label="${n} geöffnet" data-a="open1" data-v="${d}"></button></div>` }).join('')}</div><p class="note">Kunden können nur in dieser Zeit buchen. Schon eingetragene Termine bleiben stehen.</p>`],
-  urlaub: ['Urlaub', () => { const [a, b] = offState(); return /^Heute/.test(a) ? 'heute geschlossen' : b }, vOff],
+  urlaub: ['Urlaub und Feiertage', () => { const [a, b] = offState(); return /^Heute/.test(a) ? 'heute geschlossen' : b }, vOff],
   leistungen: ['Leistungen und Preise', () => S.shop.services.length === 1 ? '1 Leistung' : S.shop.services.length + ' Leistungen', () => S.shop.services.map((x, i) => `<div class="list" style="margin-bottom:12px"><div class="f"><input type="text" id="sv${i}n" data-sv="${i}" data-e="name" maxlength="30" aria-label="Leistung" value="${esc(x.name)}" style="text-align:left;color:inherit;font-weight:600">${S.shop.services.length > 1 ? `<button class="link" data-a="svdel" data-v="${i}" aria-label="${esc(x.name)} entfernen">Entfernen</button>` : ''}</div>
     <div class="f"><label for="sv${i}p">Preis in €</label><input type="text" inputmode="decimal" id="sv${i}p" data-sv="${i}" data-e="price" maxlength="7" value="${String(x.price).replace('.', ',')}"></div>
     <div class="f"><label for="sv${i}m">Dauer</label><span class="r"><select id="sv${i}m" data-sv="${i}" data-e="min">${opt(Array.from({ length: 16 }, (_, k) => 15 + k * 15), x.min, m => m + ' Min')}</select></span></div></div>`).join('') + `<button class="btn soft" data-a="svadd">Leistung hinzufügen</button><p class="note">Bei 0 € sieht der Kunde keinen Preis.</p>`],
@@ -672,9 +680,9 @@ const passV = c => { const f = full(c), won = f && c.opened, a = aboOk(c), o = o
 const walletV = () => { const c = me(), n = S.shop.goal - c.stamps, free = /gratis|kostenlos|umsonst/i.test(S.shop.reward), ab = S.shop.abo
   const kachel = (v, icon, t, sub, cls = '') => `<button class="t ${cls}" data-a="phone" data-v="${v}">${tq(icon)}<span class="g"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`
   const [t, sub] = aboOk(c) ? [esc(ab.name), L('{0} in diesem Monat', units(c.abo.used))] : full(c) ? c.opened ? [L('Geschafft!'), L('Deine Prämie wartet im Laden auf dich.')] : [L('Deine Karte ist voll'), L('Da ist ein Geschenk für dich.')] : [L(free ? 'Noch {0} bis gratis' : 'Noch {0} bis zur Prämie', n), L(c.stamps === 1 ? '1 Stempel hast du schon.' : c.stamps ? '{0} Stempel hast du schon.' : 'Beim ersten Besuch geht es los.', c.stamps)]
-  const ap = S.shop.booking && mine()[0]
+  const ap = S.shop.booking && mine()[0], zu = offs().find(o => !o.who && o.from <= addDays(dayKey(now()), 14))
   // Der Termin steht groß oben und zusätzlich auf der Karte. Ein Tipp darauf ändert ihn.
-  return `<div class="wal"><h2>${t}</h2><p class="sub">${sub}</p>${ap ? `<button class="apt" data-a="phone" data-v="book">${tq('termine')}<span class="g"><small>${L('Dein nächster Termin')}</small><b>${dayName(ap.d)}, ${uhr(ap.t)}</b><small>${ap.staff && S.shop.useStaff ? L('{0} bei {1}', esc(ap.service), esc(ap.staff)) : esc(ap.service)}</small></span><span class="chg">${L('Ändern')}</span></button>` : ''}
+  return `<div class="wal"><h2>${t}</h2><p class="sub">${sub}</p>${ap ? `<button class="apt" data-a="phone" data-v="book">${tq('termine')}<span class="g"><small>${L('Dein nächster Termin')}</small><b>${dayName(ap.d)}, ${uhr(ap.t)}</b><small>${ap.staff && S.shop.useStaff ? L('{0} bei {1}', esc(ap.service), esc(ap.staff)) : esc(ap.service)}</small></span><span class="chg">${L('Ändern')}</span></button>` : ''}${zu ? zuB(zu) : ''}
   ${passV(c)}<div class="tiles go">${S.shop.booking ? kachel('book', 'termine', L('Termin buchen'), '', 'blau') : ''}${kachel('visits', 'da', L('Meine Besuche'), '')}${ab.on || aboOk(c) ? kachel('abo', 'abo', esc(ab.name), aboOk(c) ? L(c.abo.stop ? 'Endet am {0}' : 'Läuft bis {0}', dateS(c.abo.until)) : L('{0} im Monat', euro(ab.price))) : ''}${S.shop.invite ? kachel('invite', 'freunde', L('Freund einladen'), L('1 Stempel extra für euch beide')) : ''}</div>
   ${langV()}</div>` }
 const langV = () => `<div class="seg lng" role="group" aria-label="${L('Sprache')}">${Object.entries(LANGS).map(([k, n]) => `<button data-a="lang" data-v="${k}" lang="${k}" aria-pressed="${UL === k}">${n}</button>`).join('')}</div>`
@@ -697,7 +705,7 @@ const bookV = () => {
   ${!old && mine().length ? `<h3>${L('Deine Termine')}</h3>${mine().map(x => `<div class="list" style="margin-bottom:8px"><div class="row"><span class="g"><b>${dayName(x.d)}, ${uhr(x.t)}</b><small>${x.staff && S.shop.useStaff ? L('{0} bei {1}', esc(x.service), esc(x.staff)) : esc(x.service)}</small></span></div><div class="duo"><button data-a="move" data-v="${x.id}">${L('Verschieben')}</button><button class="red" data-a="cancel" data-v="${x.id}">${L('Absagen')}</button></div></div>`).join('')}` : ''}
   <h3>${L('Was brauchst du?')}</h3><div class="list">${S.shop.services.map((x, i) => `<button class="row pick" data-a="bk" data-k="service" data-v="${i}" aria-pressed="${b.service === i}"><span class="g"><b>${esc(x.name)}</b><small>${L('{0} Min', x.min)}</small></span>${x.price ? `<span class="num">${euro(x.price)}</span>` : ''}<i></i></button>`).join('')}</div>
   ${staffed ? `<h3>${L('Bei wem?')}</h3><div class="chips">${opts.map((x, i) => `<button data-a="bk" data-k="staff" data-v="${i}" aria-pressed="${b.staff === i}">${esc(x)}</button>`).join('')}</div>` : ''}
-  <h3>${L('Wann?')}</h3>${offs().filter(o => !o.who && (!day || o.from <= days[days.length - 1].key)).map(o => `<p class="note zu">${L('Geschlossen: {0}', o.from === o.to ? dateS(o.from) : L('{0} bis {1}', dateS(o.from), dateS(o.to)))}</p>`).join('')}${day ? `<div class="chips">${days.map((d, i) => `<button data-a="bk" data-k="day" data-v="${i}" aria-pressed="${d === day}">${d.short}</button>`).join('')}</div>
+  <h3>${L('Wann?')}</h3>${offs().filter(o => !o.who && (!day || o.from <= days[days.length - 1].key)).map(zuB).join('')}${day ? `<div class="chips">${days.map((d, i) => `<button data-a="bk" data-k="day" data-v="${i}" aria-pressed="${d === day}">${d.short}</button>`).join('')}</div>
   ${list.length ? `<div class="times" style="margin-top:10px">${list.map(t => `<button data-a="bk" data-k="t" data-v="${t}" aria-pressed="${b.t === t}">${hm(t)}</button>`).join('')}</div>` : `<p class="note">${L('An diesem Tag ist dafür nichts mehr frei.')}</p>`}` : `<p class="note">${L('Gerade ist kein Termin möglich.')}</p>`}
   <button class="btn" data-a="book" ${b.t === null ? 'disabled' : ''}>${b.t === null ? L('Uhrzeit wählen') : L(old ? '{0}, {1} nehmen' : '{0}, {1} buchen', day.name, uhr(b.t))}</button></div>`
 }
@@ -991,18 +999,19 @@ const A = {
   hmove: d => { const h = [...homeAll()], l = h.filter(canShow), y = l[l.indexOf(d.v) + +d.k]; if (y) { const i = h.indexOf(d.v), j = h.indexOf(y); h[i] = y; h[j] = d.v; S.shop.home = h } },
   hstd: () => { S.shop.home = null; return 'Startseite ist wieder wie am Anfang' },
   offpage: () => { S.tab = 'laden'; S.sub = 'urlaub' },
-  oadd: () => { const t = addDays(dayKey(now()), 1); S.sheet = { type: 'off', id: '', who: '', from: t, to: t } },
+  oadd: () => { const t = addDays(dayKey(now()), 1); S.sheet = { type: 'off', id: '', who: '', why: '', from: t, to: t } },
   oedit: d => { const o = S.shop.off.find(x => x.id === d.v); S.sheet = { type: 'off', ...o, f0: o.from } },
   oall: () => { S.sheet.all = true },
+  owhy: d => { S.sheet.why = S.sheet.why === d.v ? '' : d.v },
   owho: d => { S.sheet.who = d.v },
   osave: d => { const s = S.sheet; if (!offOk(s)) return 'Bitte wähle Tage ab heute'
-    const o = { id: s.id || 'u' + Date.now(), who: s.who, from: s.from, to: s.to }, weg = d.v === 'weg' ? offHits(o) : [], ids = [...new Set(weg.map(b => b.cid))].map(cust).filter(Boolean)
+    const o = { id: s.id || 'u' + Date.now(), who: s.who, from: s.from, to: s.to, why: s.who ? '' : s.why.trim() }, weg = d.v === 'weg' ? offHits(o) : [], ids = [...new Set(weg.map(b => b.cid))].map(cust).filter(Boolean)
     S.shop.off = [...S.shop.off.filter(x => x.id !== o.id), o]; S.bookings = S.bookings.filter(b => !weg.includes(b)); S.day = 0; S.bk = { service: 0, staff: 0, day: 0, t: null }; S.sheet = null
-    weg.filter(b => b.cid === S.me).forEach(b => notify(speak(() => L('Dein Termin fällt aus: {0}, {1}', dayName(b.d), uhr(b.t)))))
-    if (ids.length) logSent('Dein Termin fällt aus. Buche dir gern einen neuen.', 'Urlaub', ids, false)
-    return weg.length ? `Eingetragen, ${weg.length === 1 ? '1 Termin' : weg.length + ' Termine'} abgesagt` : s.id ? 'Urlaub geändert' : 'Urlaub eingetragen' },
+    weg.filter(b => b.cid === S.me).forEach(b => notify(speak(() => L('Dein Termin fällt aus: {0}, {1}', dayName(b.d), uhr(b.t)) + (o.why ? '. ' + L('Grund: {0}', whyL(o)) : ''))))
+    if (ids.length) logSent(`Dein Termin fällt aus.${o.why ? ` Grund: ${o.why.replace(/[.!?]$/, '')}.` : ''} Buche dir gern einen neuen.`, 'Abgesagte Termine', ids, false)
+    return weg.length ? `Eingetragen, ${weg.length === 1 ? '1 Termin' : weg.length + ' Termine'} abgesagt` : s.id ? 'Gespeichert' : 'Freie Tage eingetragen' },
   // Läuft der Urlaub schon, endet er gestern. So stimmt der Rückblick der Checkliste weiter.
-  odel: d => { const o = S.shop.off.find(x => x.id === (d.v ?? S.sheet.id)), key = dayKey(now()); if (o.from < key) o.to = addDays(key, -1); else S.shop.off = S.shop.off.filter(x => x !== o); S.sheet = null; S.day = 0; S.bk.day = 0; return 'Urlaub gelöscht' },
+  odel: d => { const o = S.shop.off.find(x => x.id === (d.v ?? S.sheet.id)), key = dayKey(now()); if (o.from < key) o.to = addDays(key, -1); else S.shop.off = S.shop.off.filter(x => x !== o); S.sheet = null; S.day = 0; S.bk.day = 0; return 'Freie Tage gelöscht' },
   omsg: d => write(offText(S.shop.off.find(x => x.id === d.v)), 'all'),
   tfold: () => { S.tfold = !S.tfold },
   tmode: () => { S.tedit = !S.tedit },
@@ -1127,6 +1136,7 @@ function start(old) {
     else if (t.id === 'bn') { S.sheet.name = t.value; $('#hits').innerHTML = hits(); $('#bsave').disabled = !slotOk(S.sheet) }
     // Die Tageszeit springt passend zur Uhrzeit mit, ohne das offene Auswahlrad neu zu zeichnen
     else if (t.id === 'tt') { const x = S.sheet; x.t = t.value === '' ? null : +t.value; if (x.t !== null) x.when = whenOf(x.t); document.querySelectorAll('#shop [data-a=twhen]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === x.when)) }
+    else if (t.id === 'ow') { S.sheet.why = t.value; document.querySelectorAll('#shop [data-a=owhy]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === t.value.trim())) }
     // Datumsfelder nicht neu zeichnen, sonst schließt sich der Kalender
     else if (t.id === 'of' || t.id === 'ot') { const x = S.sheet; x[t.id === 'of' ? 'from' : 'to'] = t.value; if (t.id === 'of' && t.value >= dayKey(now()) && x.to < t.value) { x.to = t.value; $('#ot').value = t.value } $('#oinfo').innerHTML = offInfo(x) }
     else if (t.id === 'tn') { S.sheet.text = t.value; for (const b of ['#tsave', '#tnext']) if ($(b)) $(b).disabled = !t.value.trim() }

@@ -372,4 +372,4 @@ img.lg{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#f
 @media(max-width:350px){.hz{gap:8px}.hz .tq{width:32px;height:32px}.hz b{font-size:16px}.hz .pf{width:34px}}
 /* Urlaub */
 input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:#ececf1;border-radius:10px;min-height:40px;min-width:136px;padding:0 10px;font-size:16px;font-variant-numeric:tabular-nums;text-align:center}input[type=date]::-webkit-date-and-time-value{text-align:center}
-#oinfo .row{min-height:54px}#oinfo .mehr{color:var(--blue);font-weight:600;min-height:48px}.note.zu{margin:-2px 0 10px}.tk .sub svg{width:18px;height:18px}
+#oinfo .row{min-height:54px}#oinfo .mehr{color:var(--blue);font-weight:600;min-height:48px}.zub{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 14px;margin:0 0 12px}.zub .g{min-width:0;overflow-wrap:anywhere}.zub b{display:block;font-weight:600;font-size:17px;line-height:1.25}.zub small{display:block;font-size:15px;color:var(--sub);margin-top:2px}#ow{margin-top:10px}.tk .sub svg{width:18px;height:18px}

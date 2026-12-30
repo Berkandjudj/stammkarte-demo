@@ -357,6 +357,7 @@ const checkTile = () => { const key = dayKey(now()), l = due(key), n = l.filter(
   return `<button class="t wide" data-a="tab" data-v="check">${all ? tq('da') : tq('liste')}<span class="g"><b>Checkliste</b><small>${!live().length ? 'Eigene Aufgaben eintragen' : !l.length ? 'Heute steht nichts an' : all ? 'Alles erledigt' : `${n} von ${l.length} erledigt`}${o ? `<span class="rot">, ${o} überfällig</span>` : ''}</small></span>${l.length ? `<span class="pb tb"><i style="width:${n / l.length * 100}%"></i></span>` : ''}<span class="sub">${ic('vor')}</span></button>` }
 const li = p => `<svg class="li" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`
 const LI = { plus: '<path d="M12 5v14M5 12h14"/>', hoch: '<path d="M6 14.500l6-6 6 6"/>', runter: '<path d="M6 9.500l6 6 6-6"/>' }
+const td = (x, h) => `<div class="td"><div class="sl">${h}</div><button class="lo" data-a="tdel" data-v="${x.id}" tabindex="-1" aria-hidden="true">Löschen</button></div>`
 const vCheck = () => {
   const key = dayKey(now()), l = due(key), done = ticked(key), open = l.filter(x => !done[x.id]), fin = l.filter(x => done[x.id]), rest = live().filter(x => !l.includes(x)), team = S.shop.useStaff ? S.shop.staff : [], late = over(), ed = S.tedit
   const head = b => `<button class="back" data-a="tab" data-v="heute">Zurück</button><div class="kopf"><h2>Checkliste</h2>${b}</div><p class="sub">${today().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>`
@@ -365,14 +366,14 @@ const vCheck = () => {
   if (!live().length) return `${head('')}<div class="leer">${tq('liste')}<b>Noch keine Aufgaben</b><small>Trage ein, was in deinem Laden zu tun ist. Jeden Tag beginnt die Liste wieder ohne Haken.</small></div><button class="btn" data-a="tadd">Erste Aufgabe eintragen</button>${old.length ? hist : ''}`
   const add = `<button class="btn soft" data-a="tadd">${li(LI.plus)}Aufgabe hinzufügen</button>`
   // Bearbeiten: alle Aufgaben, antippen zum Ändern, Pfeile für die Reihenfolge
-  if (ed) return `${head('<button class="bea" data-a="tmode">Fertig</button>')}${WHEN.map(([k, t]) => { const a = live().filter(x => x.when === k); return a.length ? `<h3>${t}</h3><div class="list">${a.map((x, i) => `<div class="td"><button class="tk" data-a="tedit" data-v="${x.id}"><span class="g"><b>${esc(x.text)}</b><small>${daysT(x)[0].toUpperCase() + daysT(x).slice(1)}${x.t != null ? `, ${hm(x.t)} Uhr` : ''}</small></span></button><button class="pf" data-a="tmove" data-k="-1" data-v="${x.id}" aria-label="${esc(x.text)} nach oben" ${i ? '' : 'disabled'}>${li(LI.hoch)}</button><button class="pf" data-a="tmove" data-k="1" data-v="${x.id}" aria-label="${esc(x.text)} nach unten" ${i < a.length - 1 ? '' : 'disabled'}>${li(LI.runter)}</button></div>`).join('')}</div>` : '' }).join('')}<p class="note">Tippe eine Aufgabe an, um sie zu ändern oder zu löschen.</p>${add}`
-  const row = x => { const d = done[x.id]; return `<div class="td"><button class="tk" data-a="tick" data-v="${x.id}" aria-pressed="${!!d}"><i>${d ? ic('ok') : ''}</i><span class="g"><b>${esc(x.text)}</b>${d ? `<small>${d.by ? esc(d.by) + ', ' : ''}${hm(minOf(d.at))} Uhr</small>` : late.includes(x) ? '<small class="rot">überfällig</small>' : ''}</span>${x.t != null ? `<time class="${late.includes(x) ? 'rot' : ''}">${hm(x.t)}</time>` : ''}</button></div>` }
+  if (ed) return `${head('<button class="bea" data-a="tmode">Fertig</button>')}${WHEN.map(([k, t]) => { const a = live().filter(x => x.when === k); return a.length ? `<h3>${t}</h3><div class="list">${a.map((x, i) => td(x, `<button class="tk" data-a="tedit" data-v="${x.id}"><span class="g"><b>${esc(x.text)}</b><small>${daysT(x)[0].toUpperCase() + daysT(x).slice(1)}${x.t != null ? `, ${hm(x.t)} Uhr` : ''}</small></span></button><button class="pf" data-a="tmove" data-k="-1" data-v="${x.id}" aria-label="${esc(x.text)} nach oben" ${i ? '' : 'disabled'}>${li(LI.hoch)}</button><button class="pf" data-a="tmove" data-k="1" data-v="${x.id}" aria-label="${esc(x.text)} nach unten" ${i < a.length - 1 ? '' : 'disabled'}>${li(LI.runter)}</button>`)).join('')}</div>` : '' }).join('')}<p class="note">Zum Ändern antippen. Zum Löschen nach links wischen.</p>${add}`
+  const row = x => { const d = done[x.id]; return td(x, `<button class="tk" data-a="tick" data-v="${x.id}" aria-pressed="${!!d}"><i>${d ? ic('ok') : ''}</i><span class="g"><b>${esc(x.text)}</b>${d ? `<small>${d.by ? esc(d.by) + ', ' : ''}${hm(minOf(d.at))} Uhr</small>` : late.includes(x) ? '<small class="rot">überfällig</small>' : ''}</span>${x.t != null ? `<time class="${late.includes(x) ? 'rot' : ''}">${hm(x.t)}</time>` : ''}</button>`) }
   return `${head('<button class="bea" data-a="tmode">Bearbeiten</button>')}${l.length ? `<div class="stand"><div><b>${open.length ? `${fin.length} von ${l.length} erledigt` : 'Alles erledigt'}</b>${late.length ? `<span class="rot">${late.length} überfällig</span>` : ''}</div><span class="pb"><i style="width:${fin.length / l.length * 100}%"></i></span></div>` : '<p class="note">Heute steht nichts an.</p>'}
   ${open.length && team.length ? `<div class="wer"><span>Wer hakt ab?</span><div class="chips">${team.map(x => `<button data-a="twho" data-v="${esc(x)}" aria-pressed="${who() === x}">${esc(x)}</button>`).join('')}</div></div>` : ''}
   ${WHEN.map(([k, t]) => { const a = open.filter(x => x.when === k); return a.length ? `<h3>${t}${a.some(x => x.t == null) ? `<small>bis ${hm(limit(k))} Uhr</small>` : ''}</h3><div class="list">${a.map(row).join('')}</div>` : '' }).join('')}
   ${fin.length ? `<div class="list fin"><button class="row" data-a="tfold" aria-expanded="${!!S.tfold}"><span class="g"><b>${fin.length} erledigt</b></span>${li(S.tfold ? LI.hoch : LI.runter)}</button>${S.tfold ? fin.map(row).join('') : ''}</div>` : ''}
   ${add}
-  ${rest.length ? `<h3>Nicht heute</h3><div class="list">${rest.map(x => `<div class="td"><span class="tk"><span class="g"><b>${esc(x.text)}</b><small>${WHEN.find(w => w[0] === x.when)[1]}, ${daysT(x)}</small></span>${x.t != null ? `<time>${hm(x.t)}</time>` : ''}</span></div>`).join('')}</div>` : ''}${hist}`
+  ${rest.length ? `<h3>Nicht heute</h3><div class="list">${rest.map(x => td(x, `<span class="tk"><span class="g"><b>${esc(x.text)}</b><small>${WHEN.find(w => w[0] === x.when)[1]}, ${daysT(x)}</small></span>${x.t != null ? `<time>${hm(x.t)}</time>` : ''}</span>`)).join('')}</div>` : ''}${hist}`
 }
 // Wochenzettel: die letzten 7 Tage samt heute. Gleiche Aufgaben stehen in einer Zeile, auch wenn ihre Tage geändert wurden.
 const week = () => {
@@ -905,9 +906,9 @@ const A = {
   tedit: d => { const x = S.todo.items.find(x => x.id === d.v); S.sheet = { type: 'task', id: x.id, text: x.text, when: x.when, t: x.t ?? null, t0: x.t ?? null, w0: x.when, days: [...x.days] } },
   twhen: d => { S.sheet.when = d.v },
   tday: d => { const s = S.sheet, n = +d.v; s.days = d.v === '' ? [] : s.days.includes(n) ? s.days.filter(x => x !== n) : [...s.days, n]; if (s.days.length === 7) s.days = [] },
-  tsave: () => { if (taskSave()) S.sheet = null },
+  tsave: () => { const neu = !S.sheet.id; if (!taskSave()) return; S.sheet = null; if (neu && live().length === 1) return 'Tipp: Zum Löschen eine Aufgabe nach links wischen.' },
   tnext: () => { if (taskSave()) Object.assign(S.sheet, { text: '', t: null }) },
-  tdel: () => { const T = S.todo, x = T.items.find(x => x.id === S.sheet.id), key = dayKey(now()); if (x.from < key) x.gone = key; else T.items = T.items.filter(y => y !== x); delete ticked(key)[x.id]; S.sheet = null; return 'Aufgabe gelöscht' },
+  tdel: d => { const T = S.todo, x = T.items.find(x => x.id === (d.v ?? S.sheet.id)), key = dayKey(now()); if (x.from < key) x.gone = key; else T.items = T.items.filter(y => y !== x); delete ticked(key)[x.id]; S.sheet = null; return 'Aufgabe gelöscht' },
   color: d => { S.shop.color = d.v }, symbol: d => { S.shop.symbol = d.v },
   step: d => { const [lo, hi] = d.k === 'goal' ? [3, 12] : [3, 90]; S.shop[d.k] = Math.min(hi, Math.max(lo, S.shop[d.k] + +d.v)); if (d.k === 'goal') S.customers.forEach(c => { c.stamps = Math.min(c.stamps, S.shop.goal) }) },
   sw: d => { S.shop[d.k] = !S.shop[d.k]; S.bk.staff = 0 },
@@ -962,6 +963,29 @@ function start(old) {
   window.addEventListener('hashchange', () => location.reload())
   S = JOIN ? fromLink() : old?.S?.seeded === dayKey(Date.now()) ? old.S : load() ?? (APP && !CHEF ? null : seed('barber'))
   if (S && !JOIN) runPlan(now())
+  // Aufgabe nach links wischen: dahinter liegt der rote Löschen-Knopf. Senkrecht scrollt die Seite wie immer.
+  const LO = 92, slide = (el, x) => { el.style.transform = x ? `translateX(${x}px)` : ''; el.classList.toggle('auf', x === -LO) }
+  let w = null, stopp = 0
+  document.addEventListener('pointerdown', e => {
+    stopp = 0; w = null
+    const el = e.target.closest?.('#shop .sl'); if (!e.target.closest?.('.lo')) document.querySelectorAll('.sl.auf').forEach(o => { if (o !== el) slide(o, 0) })
+    if (el && e.isPrimary && !e.button) w = { el, x: e.clientX, y: e.clientY, von: el.classList.contains('auf') ? -LO : 0, an: false, jetzt: 0 }
+  })
+  document.addEventListener('pointermove', e => {
+    if (!w || !e.isPrimary) return
+    const dx = e.clientX - w.x, dy = e.clientY - w.y
+    if (!w.an) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { w = null; return } if (Math.abs(dx) < 9) return; w.an = true; w.el.style.transition = 'none' }
+    const x = Math.min(0, w.von + dx); w.jetzt = x < -LO ? -LO + (x + LO) * .25 : x; slide(w.el, w.jetzt)
+  })
+  const los = e => {
+    if (!w) return
+    const { el, an, von, jetzt } = w; w = null; el.style.transition = ''
+    if (an) slide(el, e.type === 'pointerup' && jetzt < (von ? -LO * .75 : -LO * .4) ? -LO : 0); else if (von) slide(el, 0); else return
+    stopp = Date.now()
+  }
+  document.addEventListener('pointerup', los); document.addEventListener('pointercancel', los)
+  // Der Klick direkt nach dem Wischen darf nichts abhaken
+  document.addEventListener('click', e => { if (stopp && Date.now() - stopp < 400) { e.stopPropagation(); e.preventDefault() } stopp = 0 }, true)
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-a]')
     if (!t || t.disabled || (t.hasAttribute('data-self') && e.target !== t)) return

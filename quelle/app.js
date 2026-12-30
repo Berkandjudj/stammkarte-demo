@@ -329,12 +329,12 @@ const nextUp = days => {
   const l = left.length ? left.sort((a, b) => a.t - b.t) : day ? dayBookings(day).filter(real) : []
   const what = b => esc([b.service, S.shop.useStaff && b.staff ? 'bei ' + b.staff : ''].filter(Boolean).join(' ')), f = l[0]
   const mi = b => missed(b.cid) ? `<span class="mi">${missed(b.cid)}× verpasst</span>` : ''
-  const hero = f ? `<button class="t hero" data-a="bopen" data-v="${f.id}"><small>${left.length ? f.t <= minNow() ? `Läuft gerade, seit ${hm(f.t)}` : `Nächster Termin um ${hm(f.t)}` : `Nächster Termin: ${day.name}, ${hm(f.t)}`}</small><b>${esc(f.name)}</b><small>${what(f)}${mi(f)}</small></button>` : '<div class="t hero"><small>Termine</small><b>Noch keine Termine</b><small>Unten kannst du selbst einen eintragen.</small></div>'
+  const hero = f ? `<button class="t hero ter" data-a="bopen" data-v="${f.id}"><b class="uz">${hm(f.t)}</b><span class="g"><small class="st1">${left.length ? f.t <= minNow() ? 'Läuft gerade' : 'Nächster Termin' : `Nächster Termin: ${day.name}`}</small><b>${esc(f.name)}</b><small>${what(f)}${mi(f)}</small></span></button>` : '<div class="t hero ter"><span class="g"><small class="st1">Termine</small><b>Noch keine Termine</b><small>Unten kannst du selbst einen eintragen.</small></span></div>'
   const more = `${l.length > 1 ? `<h3 class="nx">Danach<small>${left.length ? 'noch ' : ''}${l.length === 2 ? '1 Termin' : l.length - 1 + ' Termine'}</small></h3>` : ''}<div class="list${l.length > 1 ? '' : ' solo'}">${l.slice(1, 3).map(b => `<button class="row" data-a="bopen" data-v="${b.id}"><time>${hm(b.t)}</time><span class="g"><b>${esc(b.name)}</b><small>${what(b)}${left.length && b.t <= minNow() ? ', läuft gerade' : ''}</small></span>${mi(b)}</button>`).join('')}<button class="row" data-a="tab" data-v="vorbei"><span class="g">Letzte Termine<small>Wer war nicht da?</small></span><span class="sub">${ic('vor')}</span></button></div>`
   return [hero, more]
 }
 const cameToday = () => { const l = S.customers.filter(c => c.last && dayKey(c.last) === dayKey(now())).sort((a, b) => b.last - a.last)
-  return [l.length ? `<button class="t hero" data-a="open" data-v="${l[0].id}"><small>Heute</small><b>${l.length === 1 ? '1 Kunde war da' : l.length + ' Kunden waren da'}</b><small>Zuletzt ${esc(l[0].name)}</small></button>` : '<div class="t hero"><small>Heute</small><b>Noch kein Kunde da</b><small>Sobald du eine Karte scannst, steht es hier.</small></div>', ''] }
+  return [l.length ? `<button class="t hero ter" data-a="open" data-v="${l[0].id}"><b class="uz">${l.length}</b><span class="g"><small class="st1">Heute</small><b>${l.length === 1 ? 'Kunde war da' : 'Kunden waren da'}</b><small>Zuletzt ${esc(l[0].name)}</small></span></button>` : '<div class="t hero ter"><span class="g"><small class="st1">Heute</small><b>Noch kein Kunde da</b><small>Sobald du eine Karte scannst, steht es hier.</small></span></div>', ''] }
 const vVorbei = () => { const l = S.bookings.filter(b => !b.pause && past(b) && b.d >= addDays(dayKey(now()), -7)).sort((a, b) => b.d.localeCompare(a.d) || b.t - a.t), days = [...new Set(l.map(b => b.d))]
   return `<button class="back" data-a="tab" data-v="heute">Zurück</button><h2>Letzte Termine</h2><p class="sub">War jemand nicht da? Tippe den Termin an.</p>${days.map(d => `<h3>${mkDay(d, S.shop.hours).i === 0 ? 'Heute' : noon(d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</h3><div class="list">${l.filter(b => b.d === d).map(b => `<button class="row" data-a="bopen" data-v="${b.id}"><time>${hm(b.t)}</time><span class="g"><b>${esc(b.name)}</b><small>${esc(b.service)}${S.shop.useStaff && b.staff ? ' bei ' + esc(b.staff) : ''}</small></span>${b.miss ? '<span class="mi">nicht da</span>' : ''}</button>`).join('')}</div>`).join('') || '<p class="note">In den letzten 7 Tagen gab es keine Termine.</p>'}` }
 /* Checkliste: startet leer, jeder Laden trägt nur eigene Aufgaben ein. log merkt sich pro Tag, was wann von wem abgehakt wurde. */
@@ -344,20 +344,37 @@ const ticked = key => S.todo.log[key] ?? {}
 const live = () => S.todo.items.filter(x => !x.gone)
 const who = () => S.shop.useStaff && S.shop.staff.includes(S.todo.who) ? S.todo.who : ''
 const daysT = x => { const l = WD.filter(([d]) => x.days.includes(d)); return !l.length ? 'jeden Tag' : l.length === 1 ? 'jeden ' + l[0][1] : l.map(([, n]) => n.slice(0, 2)).join(', ') }
-const checkTile = () => { const key = dayKey(now()), l = due(key), n = l.filter(x => ticked(key)[x.id]).length, all = l.length > 0 && n === l.length
-  return `<button class="t wide" data-a="tab" data-v="check">${all ? tq('da') : tq('liste')}<span class="g"><b>Checkliste</b><small>${!live().length ? 'Eigene Aufgaben eintragen' : !l.length ? 'Heute steht nichts an' : all ? 'Alles erledigt' : `${n} von ${l.length} erledigt`}</small></span>${l.length ? `<span class="pb tb"><i style="width:${n / l.length * 100}%"></i></span>` : ''}<span class="sub">${ic('vor')}</span></button>` }
+// Bis wann etwas erledigt sein soll. Danach gilt es als überfällig und am Haus erscheint der rote Punkt.
+const limit = (when, key = dayKey(now())) => { const [a, z] = S.shop.hours[noon(key).getDay()] ?? [540, 1080]; return when === 'm' ? Math.min(Math.max(720, a + 60), z) : when === 'z' ? z - 60 : z }
+const minOf = at => new Date(at).getHours() * 60 + new Date(at).getMinutes()
+const over = () => { const key = dayKey(now()), t = minNow(); return due(key).filter(x => !ticked(key)[x.id] && t >= limit(x.when) && !(x.at && dayKey(x.at) === key && minOf(x.at) >= limit(x.when))) }
+const checkTile = () => { const key = dayKey(now()), l = due(key), n = l.filter(x => ticked(key)[x.id]).length, all = l.length > 0 && n === l.length, o = over().length
+  return `<button class="t wide" data-a="tab" data-v="check">${all ? tq('da') : tq('liste')}<span class="g"><b>Checkliste</b><small>${!live().length ? 'Eigene Aufgaben eintragen' : !l.length ? 'Heute steht nichts an' : all ? 'Alles erledigt' : `${n} von ${l.length} erledigt`}${o ? `<span class="rot">, ${o} überfällig</span>` : ''}</small></span>${l.length ? `<span class="pb tb"><i style="width:${n / l.length * 100}%"></i></span>` : ''}<span class="sub">${ic('vor')}</span></button>` }
+const li = p => `<svg class="li" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`
+const LI = { plus: '<path d="M12 5v14M5 12h14"/>', hoch: '<path d="M6 14.500l6-6 6 6"/>', runter: '<path d="M6 9.500l6 6 6-6"/>', druck: '<path d="M7 8.500V4h10v4.500M7 17H5.500a2 2 0 0 1-2-2v-4.500a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2H17M7 14h10v6.500H7z"/>' }
 const vCheck = () => {
-  const key = dayKey(now()), l = due(key), done = ticked(key), n = l.filter(x => done[x.id]).length, rest = live().filter(x => !l.includes(x)), team = S.shop.useStaff ? S.shop.staff : []
-  const back = `<button class="back" data-a="tab" data-v="heute">Zurück</button><h2>Checkliste</h2><p class="sub">${today().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>`
-  const edit = x => `<button class="ted" data-a="tedit" data-v="${x.id}" aria-label="${esc(x.text)} ändern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 19.500l1-4L16 5a2.100 2.100 0 0 1 3 3L8.500 18.500zM14 7l3 3"/></svg></button>`
+  const key = dayKey(now()), l = due(key), done = ticked(key), open = l.filter(x => !done[x.id]), fin = l.filter(x => done[x.id]), rest = live().filter(x => !l.includes(x)), team = S.shop.useStaff ? S.shop.staff : [], late = over(), ed = S.tedit
+  const head = b => `<button class="back" data-a="tab" data-v="heute">Zurück</button><div class="kopf"><h2>Checkliste</h2>${b}</div><p class="sub">${today().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>`
   const old = Array.from({ length: 7 }, (_, i) => addDays(key, -1 - i)).map(k => [k, due(k)]).filter(([, a]) => a.length)
-  const hist = old.length ? `<h3>Letzte 7 Tage</h3><div class="list">${old.map(([k, a]) => { const o = a.filter(x => !ticked(k)[x.id]); return `<div class="row his"><span class="g"><b>${noon(k).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</b>${o.length ? `<small>Offen: ${o.map(x => esc(x.text)).join(', ')}</small>` : ''}</span><span class="${o.length ? 'r late' : 'r good'}">${o.length ? `${o.length} offen` : 'alles erledigt'}</span></div>` }).join('')}</div>` : ''
-  if (!live().length) return `${back}<div class="leer">${tq('liste')}<b>Noch keine Aufgaben</b><small>Trage ein, was in deinem Laden zu tun ist. Jeden Tag beginnt die Liste wieder ohne Haken.</small></div><button class="btn" data-a="tadd">Erste Aufgabe eintragen</button>${hist}`
-  return `${back}${l.length ? `<div class="t hero stand"><b>${n === l.length ? 'Alles erledigt' : `${n} von ${l.length} erledigt`}</b><span class="pb"><i style="width:${n / l.length * 100}%"></i></span></div>` : '<p class="note">Heute steht nichts an.</p>'}
-  ${l.length && team.length ? `<div class="wer"><span>Wer hakt ab?</span><div class="chips">${team.map(x => `<button data-a="twho" data-v="${esc(x)}" aria-pressed="${who() === x}">${esc(x)}</button>`).join('')}</div></div>` : ''}
-  ${WHEN.map(([k, t]) => { const a = l.filter(x => x.when === k); return a.length ? `<h3>${t}</h3><div class="list">${a.map(x => { const d = done[x.id]; return `<div class="td"><button class="tk" data-a="tick" data-v="${x.id}" aria-pressed="${!!d}"><i>${d ? ic('ok') : ''}</i><span class="g"><b>${esc(x.text)}</b>${d ? `<small>${d.by ? esc(d.by) + ', ' : ''}${hm(new Date(d.at).getHours() * 60 + new Date(d.at).getMinutes())} Uhr</small>` : ''}</span></button>${edit(x)}</div>` }).join('')}</div>` : '' }).join('')}
-  <button class="btn soft" data-a="tadd">Aufgabe hinzufügen</button>
-  ${rest.length ? `<h3>Nicht heute</h3><div class="list">${rest.map(x => `<div class="td"><span class="tk"><span class="g"><b>${esc(x.text)}</b><small>${WHEN.find(w => w[0] === x.when)[1]}, ${daysT(x)}</small></span></span>${edit(x)}</div>`).join('')}</div>` : ''}${hist}`
+  const hist = `${old.length ? `<h3>Letzte 7 Tage</h3><div class="list">${old.map(([k, a]) => { const o = a.filter(x => !ticked(k)[x.id]); return `<div class="row his"><span class="g"><b>${noon(k).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</b>${o.length ? `<small>Offen: ${o.map(x => esc(x.text)).join(', ')}</small>` : ''}</span><span class="${o.length ? 'r late' : 'r good'}">${o.length ? `${o.length} offen` : 'alles erledigt'}</span></div>` }).join('')}</div>` : ''}<div class="list zettel"><button class="row" data-a="tprint">${li(LI.druck)}<span class="g"><b>Wochenzettel drucken</b><small>Letzte 7 Tage mit Haken, Uhrzeit und Name</small></span></button></div>`
+  if (!live().length) return `${head('')}<div class="leer">${li(TI.liste[1])}<b>Noch keine Aufgaben</b><small>Trage ein, was in deinem Laden zu tun ist. Jeden Tag beginnt die Liste wieder ohne Haken.</small></div><button class="btn" data-a="tadd">Erste Aufgabe eintragen</button>${old.length ? hist : ''}`
+  const add = `<button class="btn weiss" data-a="tadd">${li(LI.plus)}Aufgabe hinzufügen</button>`
+  // Bearbeiten: alle Aufgaben, antippen zum Ändern, Pfeile für die Reihenfolge
+  if (ed) return `${head('<button class="bea" data-a="tmode">Fertig</button>')}${WHEN.map(([k, t]) => { const a = live().filter(x => x.when === k); return a.length ? `<h3>${t}</h3><div class="list">${a.map((x, i) => `<div class="td"><button class="tk" data-a="tedit" data-v="${x.id}"><span class="g"><b>${esc(x.text)}</b><small>${daysT(x)[0].toUpperCase() + daysT(x).slice(1)}</small></span></button><button class="pf" data-a="tmove" data-k="-1" data-v="${x.id}" aria-label="${esc(x.text)} nach oben" ${i ? '' : 'disabled'}>${li(LI.hoch)}</button><button class="pf" data-a="tmove" data-k="1" data-v="${x.id}" aria-label="${esc(x.text)} nach unten" ${i < a.length - 1 ? '' : 'disabled'}>${li(LI.runter)}</button></div>`).join('')}</div>` : '' }).join('')}<p class="note">Tippe eine Aufgabe an, um sie zu ändern oder zu löschen.</p>${add}`
+  const row = x => { const d = done[x.id]; return `<div class="td"><button class="tk" data-a="tick" data-v="${x.id}" aria-pressed="${!!d}"><i>${d ? ic('ok') : ''}</i><span class="g"><b>${esc(x.text)}</b>${d ? `<small>${d.by ? esc(d.by) + ', ' : ''}${hm(minOf(d.at))} Uhr</small>` : late.includes(x) ? '<small class="rot">überfällig</small>' : ''}</span></button></div>` }
+  return `${head('<button class="bea" data-a="tmode">Bearbeiten</button>')}${l.length ? `<div class="stand"><div><b>${open.length ? `${fin.length} von ${l.length} erledigt` : 'Alles erledigt'}</b>${late.length ? `<span class="rot">${late.length} überfällig</span>` : ''}</div><span class="pb"><i style="width:${fin.length / l.length * 100}%"></i></span></div>` : '<p class="note">Heute steht nichts an.</p>'}
+  ${open.length && team.length ? `<div class="wer"><span>Wer hakt ab?</span><div class="chips">${team.map(x => `<button data-a="twho" data-v="${esc(x)}" aria-pressed="${who() === x}">${esc(x)}</button>`).join('')}</div></div>` : ''}
+  ${WHEN.map(([k, t]) => { const a = open.filter(x => x.when === k); return a.length ? `<h3>${t}<small>bis ${hm(limit(k))} Uhr</small></h3><div class="list">${a.map(row).join('')}</div>` : '' }).join('')}
+  ${fin.length ? `<div class="list fin"><button class="row" data-a="tfold" aria-expanded="${!!S.tfold}"><span class="g"><b>${fin.length} erledigt</b></span>${li(S.tfold ? LI.hoch : LI.runter)}</button>${S.tfold ? fin.map(row).join('') : ''}</div>` : ''}
+  ${add}
+  ${rest.length ? `<h3>Nicht heute</h3><div class="list">${rest.map(x => `<div class="td"><span class="tk"><span class="g"><b>${esc(x.text)}</b><small>${WHEN.find(w => w[0] === x.when)[1]}, ${daysT(x)}</small></span></span></div>`).join('')}</div>` : ''}${hist}`
+}
+// Wochenzettel: die letzten 7 Tage samt heute. Gleiche Aufgaben stehen in einer Zeile, auch wenn ihre Tage geändert wurden.
+const week = () => {
+  const key = dayKey(now()), ks = Array.from({ length: 7 }, (_, i) => addDays(key, i - 6)), rows = [], d = (k, o) => noon(k).toLocaleDateString('de-DE', o)
+  for (const x of S.todo.items) if (ks.some(k => due(k).includes(x))) { const o = rows.find(y => y.text === x.text && y.when === x.when); o ? o.x.push(x) : rows.push({ text: x.text, when: x.when, x: [x] }) }
+  const cell = (y, k) => { const x = due(k).find(x => y.x.includes(x)); if (!x) return '<td class="no"></td>'; const t = ticked(k)[x.id]; return t ? `<td><b>✓</b>${hm(minOf(t.at))}${t.by ? `<br>${esc(t.by)}` : ''}</td>` : '<td><i></i></td>' }
+  return `<div class="wz"><h1>${esc(S.shop.name)}</h1><p>Checkliste, ${d(ks[0], { day: 'numeric', month: 'long' })} bis ${d(key, { day: 'numeric', month: 'long', year: 'numeric' })}</p><table><thead><tr><th>Aufgabe</th>${ks.map(k => `<th>${d(k, { weekday: 'short' })}<br>${d(k, { day: 'numeric', month: 'numeric' })}</th>`).join('')}</tr></thead>${WHEN.map(([w, t]) => { const a = rows.filter(y => y.when === w); return a.length ? `<tbody><tr><th colspan="8" class="gr">${t}</th></tr>${a.map(y => `<tr><td class="au">${esc(y.text)}</td>${ks.map(k => cell(y, k)).join('')}</tr>`).join('')}</tbody>` : '' }).join('')}</table><p class="lg"><b>✓</b> erledigt &nbsp;&nbsp; <i></i> offen &nbsp;&nbsp; <span class="no"></span> an diesem Tag nicht dran</p></div>`
 }
 const taskSheet = s => `<div class="top"><h2>${s.id ? 'Aufgabe ändern' : 'Neue Aufgabe'}</h2><button class="x" data-a="close" aria-label="Schließen">${ic('x')}</button></div>
   <input class="in" id="tn" maxlength="60" placeholder="Was ist zu tun?" aria-label="Was ist zu tun?" autocomplete="off" value="${esc(s.text)}">
@@ -367,18 +384,18 @@ const taskSheet = s => `<div class="top"><h2>${s.id ? 'Aufgabe ändern' : 'Neue 
   <button class="btn" id="tsave" data-a="tsave" ${s.text.trim() ? '' : 'disabled'}>Speichern</button>${s.id ? '<button class="btn plain red" data-a="tdel">Aufgabe löschen</button>' : `<button class="btn plain" id="tnext" data-a="tnext" ${s.text.trim() ? '' : 'disabled'}>Speichern und nächste eintragen</button>`}`
 const taskSave = () => {
   const s = S.sheet, T = S.todo, text = s.text.trim(), key = dayKey(now()), days = [...s.days].sort(), old = T.items.find(x => x.id === s.id); if (!text) return false
-  const neu = { id: 'a' + Date.now() + T.items.length, text, when: s.when, days, from: key }
+  const neu = { id: 'a' + Date.now() + T.items.length, text, when: s.when, days, from: key, at: now() }
   if (!old) T.items.push(neu)
   // Andere Tage gelten erst ab heute, sonst stimmt der Rückblick nicht mehr
   else if (old.from < key && String(old.days) !== String(days)) { old.gone = key; T.items.splice(T.items.indexOf(old) + 1, 0, neu); const d = ticked(key)[old.id]; if (d) { T.log[key][neu.id] = d; delete T.log[key][old.id] } }
-  else Object.assign(old, { text, when: s.when, days })
+  else Object.assign(old, { text, days }, old.when === s.when ? {} : { when: s.when, at: now() })
   return true
 }
 const vHeute = () => {
   const days = openDays(), late = S.customers.filter(isLate).length
   const week = S.customers.filter(c => c.last && daysOff(c) < 7).length
   const er = total(), abos = S.customers.filter(aboOk), [hero, more] = S.shop.booking ? nextUp(days) : cameToday()
-  let h = `<h2>${esc(S.shop.name)}</h2><p class="sub">${today().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p><div class="tiles">${hero}
+  let h = `<h2>${esc(S.shop.name)}</h2><p class="sub">${today().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p><div class="tiles ruhig">${hero}
   ${checkTile()}${tile(tq('karte'), S.customers.length, 'Karten', 'data-a="tab" data-v="kunden" data-late="0"', 'zahl')}${tile(tq('da'), week, 'in 7 Tagen da', 'data-a="tab" data-v="kunden" data-late="0"', 'zahl')}${tile(tq('zeiten', '#f0352b'), late, 'lange nicht da', 'data-a="tab" data-v="kunden" data-late="1"', late ? 'zahl late' : 'zahl')}${tile(tq('leistungen', '#e09600'), euro(er.eur), 'durch Nachrichten', `data-a="tab" data-v="erfolg" aria-label="Erfolg: ${euro(er.eur)}, ${er.n === 1 ? '1 Kunde kam' : er.n + ' Kunden kamen'} nach Nachrichten"`, 'zahl')}
   ${S.shop.abo.on || abos.length ? `<button class="t wide" data-a="tab" data-v="kunden" data-late="abo">${tq('abo')}<span class="g"><b>${abos.length === 1 ? '1 Abo' : abos.length + ' Abos'}</b><small>${esc(S.shop.abo.name)}</small></span><span class="num">${euro(abos.reduce((a, c) => a + c.abo.price, 0))} im Monat</span></button>` : ''}</div>${more}`
   if (S.shop.booking) {
@@ -533,11 +550,12 @@ const TABI = {
 }
 const TABS = [['heute', 'Heute'], ['kunden', 'Kunden'], ['scan', 'Scannen'], ['nachricht', 'Nachricht'], ['laden', 'Laden']]
 const VIEWS = { check: vCheck, vorbei: vVorbei, erfolg: vErfolg, heute: vHeute, kunden: vKunden, scan: vScan, nachricht: vNachricht, laden: vLaden }
-let lastTab, lastDay
+let lastTab, lastDay, lastOver = 0
 const where = () => S.tab + S.sub + (S.tab === 'nachricht' ? S.msgTab : '')
 function shop() {
+  lastOver = over().length
   const v = $('#shop .view'), top = v && lastTab === where() ? v.scrollTop : 0, cs = [...document.querySelectorAll('#shop .chips')].map(x => x.scrollLeft)
-  $('#shop').innerHTML = (APP ? `<div class="abar">${CHEF && !ALLE ? '<button class="zl" data-a="mhome">Meine Läden</button>' : `<b class="tn">${TN}</b>`}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button data-a="tab" data-v="${k}" aria-label="${l}" title="${l}" ${S.tab === k || (k === 'heute' && VIEWS[S.tab] && !TABI[S.tab]) ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABI[k]}</svg></button>`).join('')}</nav>${sheet()}`
+  $('#shop').innerHTML = (APP ? `<div class="abar">${CHEF && !ALLE ? '<button class="zl" data-a="mhome">Meine Läden</button>' : `<b class="tn">${TN}</b>`}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button data-a="tab" data-v="${k}" aria-label="${l}${k === 'heute' && lastOver ? `, ${lastOver} überfällig` : ''}" title="${l}" ${S.tab === k || (k === 'heute' && VIEWS[S.tab] && !TABI[S.tab]) ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABI[k]}</svg>${k === 'heute' && lastOver ? '<i class="pkt"></i>' : ''}</button>`).join('')}</nav>${sheet()}`
   $('#shop .view').scrollTop = top
   if (lastTab === where()) document.querySelectorAll('#shop .chips').forEach((x, i) => { x.scrollLeft = cs[i] ?? 0 })
   lastTab = where(); lastDay = dayKey(now()); clock()
@@ -721,6 +739,7 @@ const shrink = (file, w, h, cover) => new Promise((ok, no) => {
   }
   i.src = u
 })
+const paper = h => { let e = $('#druck'); if (!e) { e = document.createElement('div'); e.id = 'druck'; document.body.append(e) } e.innerHTML = h; setTimeout(() => window.print(), 150) }
 const A = {
   // Beim Wechsel der Branche fängt alles neu an, nur die eigene Checkliste bleibt für jede Branche erhalten
   kind: d => { const all = { ...S.todos, [S.kind]: S.todo }; S = seed(d.v); S.todos = all; lastTab = null
@@ -749,7 +768,7 @@ const A = {
     return copy(accessUrl(mv.open && mv.page === 'shop' ? mShop().name : ''), 'Tornami', 'Link kopiert. Jetzt an den Laden schicken.')
   },
   side: d => { document.body.dataset.side = d.v; if (d.v === 'kunde') { S.unseen = false; if (!APP) $('#dot').hidden = true } sideBtns() },
-  tab: d => { S.tab = d.v; S.sub = ''; S.sheet = null; if (d.late) { S.only = d.late === 'abo' ? 'abo' : d.late === '1'; S.q = '' } },
+  tab: d => { S.tab = d.v; S.tedit = S.tfold = false; S.sub = ''; S.sheet = null; if (d.late) { S.only = d.late === 'abo' ? 'abo' : d.late === '1'; S.q = '' } },
   day: d => { S.day = +d.v },
   only: d => { S.only = d.v === 'abo' ? 'abo' : d.v === '1' },
   open: d => { S.sheet = { type: 'c', id: d.v } },
@@ -846,7 +865,7 @@ const A = {
   cv: d => { S.sheet.v = d.v; S.sheet.all = false },
   logall: () => { S.sheet.all = true },
   updel: d => { S.shop[d.v] = ''; if (d.v === 'logo' && S.shop.symbol === 'logo') S.shop.symbol = B[S.kind].symbol; return d.v === 'logo' ? 'Logo entfernt' : 'Titelbild entfernt' },
-  print: () => { let e = $('#druck'); if (!e) { e = document.createElement('div'); e.id = 'druck'; document.body.append(e) } e.innerHTML = poster(); setTimeout(() => window.print(), 150) },
+  print: () => paper(poster()),
   joinlink: () => copy(joinUrl(), S.shop.name, 'Link kopiert. Jetzt bei Instagram einfügen.'),
   gift: () => { me().opened = true; pop = 1 },
   fillup: () => { const c = me(); c.stamps = S.shop.goal; c.opened = false; S.phone = 'wallet' },
@@ -866,7 +885,11 @@ const A = {
   tick: d => { const T = S.todo, key = dayKey(now()), l = T.log[key] ??= {}
     if (l[d.v]) delete l[d.v]; else l[d.v] = { at: now(), by: who() }
     const from = addDays(key, -8); for (const k of Object.keys(T.log)) if (k < from) delete T.log[k]; T.items = T.items.filter(x => !x.gone || x.gone > from)
-    if (l[d.v] && due(key).every(x => l[x.id])) return 'Super, für heute ist alles erledigt' },
+    if (l[d.v]) return due(key).every(x => l[x.id]) ? 'Super, für heute ist alles erledigt' : 'Erledigt: ' + T.items.find(x => x.id === d.v).text },
+  tfold: () => { S.tfold = !S.tfold },
+  tmode: () => { S.tedit = !S.tedit },
+  tmove: d => { const T = S.todo.items, x = T.find(x => x.id === d.v), a = live().filter(y => y.when === x.when), y = a[a.indexOf(x) + +d.k]; if (y) { const i = T.indexOf(x), j = T.indexOf(y); T[i] = y; T[j] = x } },
+  tprint: () => paper(week()),
   twho: d => { S.todo.who = who() === d.v ? '' : d.v },
   tadd: () => { S.sheet = { type: 'task', id: '', text: '', when: 'm', days: [] } },
   tedit: d => { const x = S.todo.items.find(x => x.id === d.v); S.sheet = { type: 'task', id: x.id, text: x.text, when: x.when, days: [...x.days] } },
@@ -974,7 +997,7 @@ function start(old) {
     save()
   })
   window.claude?.hot?.snapshot?.(() => ({ S }))
-  sideBtns(); all(); setInterval(() => { clock(); if (S && !JOIN && !mv.open && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && (S.plan.some(p => p.at <= now()) || lastDay !== dayKey(now()))) { runPlan(now()); all() } }, 15000)
+  sideBtns(); all(); setInterval(() => { clock(); if (S && !JOIN && !mv.open && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && (S.plan.some(p => p.at <= now()) || lastDay !== dayKey(now()) || lastOver !== over().length)) { runPlan(now()); all() } }, 15000)
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {})
 }

@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="stand" content="1798671210830">
+<meta name="stand" content="1798713759206">
 <title>Tornami</title>
 <link rel="icon" href="logo/tab.png">
 <link rel="apple-touch-icon" href="logo/app-symbol.png">
@@ -418,6 +418,9 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:#ec
 /* Leiste flach halten, damit auf der Seite alle Knöpfe ohne Scrollen zu sehen sind */
 .web button{margin-block:-5px;position:relative;z-index:1}#kunde .web+.wal{padding-top:4px}
 @media(max-width:899px){.web+.wal h2{margin-top:0}.web+.wal .sub{margin-bottom:5px}.web+.wal .go{margin-top:8px}.web+.wal .go .t{min-height:58px;padding-block:8px}}
+/* Probelink mit Ablauf */
+.prb{flex:none;margin:6px 16px 0;padding:6px 12px;border-radius:12px;background:#fff1cf;color:#5c3d00;font-size:14px;line-height:1.3;text-align:center;font-weight:500}
+.st .prh{background:#fff1cf;color:#5c3d00;border-radius:18px;padding:12px 16px;font-size:16px;line-height:1.35;margin:0 0 16px}.st a.btn{text-decoration:none}.st .adr{text-align:center;margin-top:12px;font-size:17px}
 </style>
 <script>
 if (!window.stammkarteGeprueft) {
@@ -898,7 +901,7 @@ globalThis.Sprachen = {
   }, shop2 = function() {
     lastOver = overN();
     const v = $("#shop .view"), top2 = v && lastTab === where() ? v.scrollTop : 0, cs = [...document.querySelectorAll("#shop .chips")].map((x) => x.scrollLeft);
-    $("#shop").innerHTML = (APP ? `<div class="abar">${CHEF && !ALLE ? '<button class="zl" data-a="mhome">Meine Läden</button>' : `<b class="tn">${TN}</b>`}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? "<i></i>" : ""}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button data-a="tab" data-v="${k}" aria-label="${l}${k === "heute" && lastOver ? `, ${lastOver} überfällig` : ""}" title="${l}" ${S.tab === k || k === "heute" && VIEWS[S.tab] && !TABI[S.tab] ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${TABI[k]}</svg>${k === "heute" && lastOver ? '<i class="pkt"></i>' : ""}</button>`).join("")}</nav>${sheet()}`;
+    $("#shop").innerHTML = (APP ? `<div class="abar">${CHEF && !ALLE ? '<button class="zl" data-a="mhome">Meine Läden</button>' : `<b class="tn">${TN}</b>`}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? "<i></i>" : ""}</button></div>${TEST ? `<p class="prb">Test: ${probeRest() > 1 ? `noch ${probeRest()} Tage` : "letzter Tag"}, dann ist alles weg</p>` : ""}` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button data-a="tab" data-v="${k}" aria-label="${l}${k === "heute" && lastOver ? `, ${lastOver} überfällig` : ""}" title="${l}" ${S.tab === k || k === "heute" && VIEWS[S.tab] && !TABI[S.tab] ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${TABI[k]}</svg>${k === "heute" && lastOver ? '<i class="pkt"></i>' : ""}</button>`).join("")}</nav>${sheet()}`;
     $("#shop .view").scrollTop = top2;
     if (lastTab === where()) document.querySelectorAll("#shop .chips").forEach((x, i) => {
       x.scrollLeft = cs[i] ?? 0;
@@ -956,6 +959,7 @@ globalThis.Sprachen = {
     $(mv.open ? "#chef" : document.body.dataset.side === "kunde" && sideOnly() ? "#kunde" : "#shop").append(d);
     toastTimer = setTimeout(() => d.remove(), 2800);
   }, all2 = function() {
+    if (probeUm()) probeEnde();
     document.body.toggleAttribute("data-chef", mv.open);
     $("#chef") && ($("#chef").innerHTML = mv.open ? `<div class="mw">${mPages[mv.page]()}</div>` : "");
     if (mv.open) {
@@ -964,7 +968,7 @@ globalThis.Sprachen = {
     }
     document.body.toggleAttribute("data-start", !S);
     if (!S) {
-      $("#start").innerHTML = vStart();
+      $("#start").innerHTML = probeUm() ? vEnde() : vStart();
       return;
     }
     if ($("#start")) $("#start").innerHTML = "";
@@ -1010,6 +1014,8 @@ globalThis.Sprachen = {
     if (CHEF) M = mLoad();
     window.addEventListener("hashchange", () => location.reload());
     S = JOIN ? fromLink2() : old?.S?.seeded === dayKey(Date.now()) ? old.S : load() ?? (APP && !CHEF ? null : seed2("barber"));
+    if (TEST && S) probeStart();
+    if (probeUm()) probeEnde();
     if (S && !JOIN) runPlan(now());
     let zg = null, roll = 0;
     const bild = (f, z) => {
@@ -1356,6 +1362,7 @@ globalThis.Sprachen = {
     all2();
     setInterval(() => {
       clock();
+      if (S && probeUm()) return all2();
       if (S && !JOIN && !mv.open && !zg && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && (S.plan.some((p) => p.at <= now()) || lastDay !== dayKey(now()) || lastOver !== overN())) {
         runPlan(now());
         all2();
@@ -1368,7 +1375,8 @@ globalThis.Sprachen = {
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const DAY = 864e5, APP = document.body.hasAttribute("data-app"), ALLE = APP && location.hash === "#alle", CHEF = ALLE || APP && location.hash === "#chef";
   const JOIN = APP && /^#karte=(barber|cafe|kosmetik|wasch|imbiss)~/.test(location.hash) ? location.hash.slice(7) : "";
-  const KEY = JOIN ? "stammkarte-karte-1" : CHEF ? "stammkarte-chef-1" : APP ? "stammkarte-laden-1" : "stammkarte-demo-2";
+  const TEST = APP && /^#test(=|$)/.test(location.hash), TKEY = "stammkarte-probe-start-1", TAGE = 7;
+  const KEY = JOIN ? "stammkarte-karte-1" : CHEF ? "stammkarte-chef-1" : TEST ? "stammkarte-probe-1" : APP ? "stammkarte-laden-1" : "stammkarte-demo-2";
   let UL = "de";
   const LOC = { de: "de-DE", en: "en-GB", tr: "tr-TR" }, LANGS = { de: "Deutsch", en: "English", tr: "Türkçe" };
   const L = (t, ...a) => (UL === "de" ? t : Sprachen[UL][t] ?? t).replace(/\{(\d)\}/g, (_, i) => a[i]);
@@ -1580,6 +1588,28 @@ globalThis.Sprachen = {
     }
   };
   let S, toastTimer, fresh = 0;
+  const probeAb = () => {
+    try {
+      return Number(localStorage.getItem(TKEY)) || 0;
+    } catch {
+      return 0;
+    }
+  };
+  const probeRest = () => Math.min(TAGE, Math.ceil((probeAb() + TAGE * DAY - Date.now()) / DAY));
+  const probeUm = () => TEST && !!probeAb() && Date.now() >= probeAb() + TAGE * DAY;
+  const probeStart = () => {
+    if (!probeAb()) try {
+      localStorage.setItem(TKEY, Date.now());
+    } catch {
+    }
+  };
+  const probeEnde = () => {
+    S = null;
+    try {
+      localStorage.removeItem(KEY);
+    } catch {
+    }
+  };
   const save = () => {
     if (S) try {
       localStorage.setItem(KEY, JSON.stringify(S));
@@ -2283,7 +2313,7 @@ globalThis.Sprachen = {
   };
   const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}` : `<h2 style="margin-bottom:14px">Laden</h2><div class="tiles shp">${Object.entries(SUBS).filter(([k]) => k !== "leistungen" || S.shop.booking).map(([k, [t, v]]) => `<button class="t" data-a="sub" data-v="${k}">${tq(k)}<span class="g"><b>${t}</b><small>${esc(v())}</small></span></button>`).join("")}</div>${APP ? `
   ${CHEF ? `<h3>Nur für dich</h3><div class="chips wrap" role="group" aria-label="Branche">${kinds()}</div><button class="btn soft" data-a="share">Zugang für einen Laden kopieren</button><p class="note">Der Laden wählt beim ersten Öffnen seine Branche und sieht danach nur noch diese.</p>` : ""}
-  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 30.12., 23:53 Uhr</p>` : ""}`;
+  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 31.12., 11:42 Uhr</p>` : ""}`;
   const hits = () => {
     const q = S.sheet.name.trim().toLowerCase();
     if (!q) return "";
@@ -2421,7 +2451,7 @@ globalThis.Sprachen = {
   let pick = "";
   const given = (() => {
     try {
-      return decodeURIComponent((/^#laden=([^#]*)/.exec(location.hash) || [])[1] || "").trim().slice(0, 30);
+      return decodeURIComponent((/^#(?:laden|test)=([^#]*)/.exec(location.hash) || [])[1] || "").trim().slice(0, 30);
     } catch {
       return "";
     }
@@ -2467,7 +2497,7 @@ globalThis.Sprachen = {
       return `<p class="tn">${TN}</p><h2>Meine Läden</h2><div class="m3"><div><b>${M.list.length}</b><span>${M.list.length === 1 ? "Laden" : "Läden"}</span></div><div><b>${euro(paid.reduce((a, x) => a + x.price, 0))}</b><span>im Monat</span></div><div><b class="${due2 ? "late" : ""}">${due2}</b><span>nicht bezahlt</span></div></div>
     <div class="list">${M.list.map((x) => `<button class="row" data-a="mopen" data-v="${x.id}">${mTile(x)}<span class="g"><b>${esc(x.name)}</b><small>${mInfo(x)}</small></span><span class="pl ${x.state}">${MS[x.state]}</span></button>`).join("")}</div>
     <button class="btn" data-a="mpage" data-v="new">Neuen Laden anlegen</button><button class="btn plain" data-a="mreset">Beispiel zurücksetzen</button>
-    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 30.12., 23:53 Uhr</p>`;
+    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 31.12., 11:42 Uhr</p>`;
     },
     new: () => `<button class="back" data-a="mhome">Zurück</button><h2>Neuer Laden</h2><div class="list" style="margin-top:14px">
     <div class="f"><label for="mf-name">Name</label><input type="text" id="mf-name" data-mf="name" maxlength="30" placeholder="Name vom Laden" autocomplete="off" value="${esc(mf.name)}"></div>
@@ -2488,7 +2518,8 @@ globalThis.Sprachen = {
     }
   };
   const TN = `<svg viewBox="13 13 75 72" aria-hidden="true"><g fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M34.5 20V60.5a17.5 17.5 0 0 0 35 0V48.5"/><path d="M19.5 37.5H49.5"/><path d="M58 58L69.5 46.5L81 58"/></g></svg>Tornami`;
-  const vStart = () => `<div class="st"><p class="tn">${TN}</p><h1>Willkommen${given ? ",<br>" + esc(given) : ""}</h1><p>Was für einen Laden hast du?</p><div class="list">${Object.entries(B).map(([k, b]) => `<button class="row pick" data-a="choose" data-v="${k}" aria-pressed="${pick === k}"><span class="ti" style="background:${b.color}"><svg viewBox="0 0 24 24">${Stamps.icon(b.symbol, "#fff")}</svg></span><span class="g"><b>${b.label}</b></span><i></i></button>`).join("")}</div><button class="btn" data-a="begin" ${pick ? "" : "disabled"}>${pick ? "Als " + B[pick].label + " starten" : "Branche wählen"}</button></div>`;
+  const vStart = () => `<div class="st"><p class="tn">${TN}</p><h1>Willkommen${given ? ",<br>" + esc(given) : ""}</h1><p>Was für einen Laden hast du?</p>${TEST ? `<p class="prh">Du kannst ${TAGE} Tage testen. Danach wird alles gelöscht, was du eingetragen hast. Trag bitte keine echten Kundendaten ein.</p>` : ""}<div class="list">${Object.entries(B).map(([k, b]) => `<button class="row pick" data-a="choose" data-v="${k}" aria-pressed="${pick === k}"><span class="ti" style="background:${b.color}"><svg viewBox="0 0 24 24">${Stamps.icon(b.symbol, "#fff")}</svg></span><span class="g"><b>${b.label}</b></span><i></i></button>`).join("")}</div><button class="btn" data-a="begin" ${pick ? "" : "disabled"}>${pick ? "Als " + B[pick].label + " starten" : "Branche wählen"}</button></div>`;
+  const vEnde = () => `<div class="st"><p class="tn">${TN}</p><h1>Die ${TAGE} Tage sind um</h1><p>Alles, was du eingetragen hast, ist gelöscht. Hat dir Tornami gefallen? Schreib uns, dann melden wir uns bei dir.</p><a class="btn" href="mailto:kontakt@tornami.de?subject=${encodeURIComponent("Ich habe Tornami getestet" + (given ? ": " + given : ""))}">E-Mail schreiben</a><p class="adr">kontakt@tornami.de</p></div>`;
   const kinds = () => Object.entries(B).map(([k, b]) => `<button data-a="kind" data-v="${k}" aria-pressed="${S.kind === k}">${b.label}</button>`).join("");
   const visit = (c) => {
     const b = S.bookings.find((b2) => b2.cid === c.id && b2.d === dayKey(now()));
@@ -2686,6 +2717,7 @@ globalThis.Sprachen = {
       pick = d.v;
     },
     begin: () => {
+      if (TEST) probeStart();
       S = seed2(pick);
       if (given) S.shop.name = given;
       lastTab = null;

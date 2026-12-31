@@ -6,8 +6,10 @@ const DAY = 864e5, APP = document.body.hasAttribute('data-app'), ALLE = APP && l
 // #alle: wie #chef, startet aber direkt in der App und zeigt die Branchen immer oben, auch auf dem Handy.
 // #karte=branche~name~farbe~stempel~prämie~sticker~termine: Link für Kunden (Plakat, Instagram). Zeigt nur die Karte, nicht die App vom Laden.
 const JOIN = APP && /^#karte=(barber|cafe|kosmetik|wasch|imbiss)~/.test(location.hash) ? location.hash.slice(7) : ''
+// #test oder #test=Name: Probelink. 7 Tage nach dem Start wird alles gelöscht, danach geht es auf diesem Gerät nicht noch einmal. Eigener Speicher.
+const TEST = APP && /^#test(=|$)/.test(location.hash), TKEY = 'stammkarte-probe-start-1', TAGE = 7
 // Der Laden wählt einmal seine Branche und behält sie. #chef zeigt alle Branchen zum Vorführen und hat einen eigenen Speicher, #neu startet die Auswahl noch einmal.
-const KEY = JOIN ? 'stammkarte-karte-1' : CHEF ? 'stammkarte-chef-1' : APP ? 'stammkarte-laden-1' : 'stammkarte-demo-2'
+const KEY = JOIN ? 'stammkarte-karte-1' : CHEF ? 'stammkarte-chef-1' : TEST ? 'stammkarte-probe-1' : APP ? 'stammkarte-laden-1' : 'stammkarte-demo-2'
 // Sprache der Texte, die gerade gezeichnet werden. Die App vom Laden bleibt deutsch, nur das Kundenhandy wechselt.
 let UL = 'de'
 const LOC = { de: 'de-DE', en: 'en-GB', tr: 'tr-TR' }, LANGS = { de: 'Deutsch', en: 'English', tr: 'Türkçe' }
@@ -172,6 +174,12 @@ const load = () => { try {
   if (APP && !CHEF) return upgrade({ ...s, seeded: t, day: 0, sheet: null, tab: 'heute', sub: '', bk: { service: 0, staff: 0, day: 0, t: null } })
 } catch {} }
 let S, toastTimer, fresh = 0
+// Probelink: Start merken, Rest ausrechnen und nach Ablauf aufräumen
+const probeAb = () => { try { return Number(localStorage.getItem(TKEY)) || 0 } catch { return 0 } }
+const probeRest = () => Math.min(TAGE, Math.ceil((probeAb() + TAGE * DAY - Date.now()) / DAY))
+const probeUm = () => TEST && !!probeAb() && Date.now() >= probeAb() + TAGE * DAY
+const probeStart = () => { if (!probeAb()) try { localStorage.setItem(TKEY, Date.now()) } catch {} }
+const probeEnde = () => { S = null; try { localStorage.removeItem(KEY) } catch {} }
 const save = () => { if (S) try { localStorage.setItem(KEY, JSON.stringify(S)) } catch {} }
 
 const me = () => S.customers.find(c => c.id === S.me)
@@ -705,7 +713,7 @@ const where = () => S.tab + S.sub + (S.tab === 'nachricht' ? S.msgTab : '')
 function shop() {
   lastOver = overN()
   const v = $('#shop .view'), top = v && lastTab === where() ? v.scrollTop : 0, cs = [...document.querySelectorAll('#shop .chips')].map(x => x.scrollLeft)
-  $('#shop').innerHTML = (APP ? `<div class="abar">${CHEF && !ALLE ? '<button class="zl" data-a="mhome">Meine Läden</button>' : `<b class="tn">${TN}</b>`}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button data-a="tab" data-v="${k}" aria-label="${l}${k === 'heute' && lastOver ? `, ${lastOver} überfällig` : ''}" title="${l}" ${S.tab === k || (k === 'heute' && VIEWS[S.tab] && !TABI[S.tab]) ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABI[k]}</svg>${k === 'heute' && lastOver ? '<i class="pkt"></i>' : ''}</button>`).join('')}</nav>${sheet()}`
+  $('#shop').innerHTML = (APP ? `<div class="abar">${CHEF && !ALLE ? '<button class="zl" data-a="mhome">Meine Läden</button>' : `<b class="tn">${TN}</b>`}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? '<i></i>' : ''}</button></div>${TEST ? `<p class="prb">Test: ${probeRest() > 1 ? `noch ${probeRest()} Tage` : 'letzter Tag'}, dann ist alles weg</p>` : ''}` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button data-a="tab" data-v="${k}" aria-label="${l}${k === 'heute' && lastOver ? `, ${lastOver} überfällig` : ''}" title="${l}" ${S.tab === k || (k === 'heute' && VIEWS[S.tab] && !TABI[S.tab]) ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABI[k]}</svg>${k === 'heute' && lastOver ? '<i class="pkt"></i>' : ''}</button>`).join('')}</nav>${sheet()}`
   $('#shop .view').scrollTop = top
   if (lastTab === where()) document.querySelectorAll('#shop .chips').forEach((x, i) => { x.scrollLeft = cs[i] ?? 0 })
   document.querySelectorAll('#shop .eb.l .ei').forEach(e => e.classList.toggle('lang', e.scrollHeight > e.clientHeight + 4))
@@ -807,7 +815,7 @@ function toast(t) {
 }
 let pick = ''
 // Der Zugangslink bringt den Ladennamen mit: #laden=Name. Er gilt nur beim ersten Start, danach zählt, was der Laden selbst einträgt.
-const given = (() => { try { return decodeURIComponent((/^#laden=([^#]*)/.exec(location.hash) || [])[1] || '').trim().slice(0, 30) } catch { return '' } })()
+const given = (() => { try { return decodeURIComponent((/^#(?:laden|test)=([^#]*)/.exec(location.hash) || [])[1] || '').trim().slice(0, 30) } catch { return '' } })()
 const accessUrl = name => location.href.split('#')[0] + (name ? '#laden=' + encodeURIComponent(name).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16)) : '')
 /* ---------- Übersicht für den Betreiber (#chef). Beispieldaten, nur in diesem Browser. */
 const MKEY = 'stammkarte-meine-1'
@@ -853,13 +861,15 @@ const mPages = {
 }
 // Logo: das t, das zurückkommt. Vorlagen liegen in logo/
 const TN = `<svg viewBox="13 13 75 72" aria-hidden="true"><g fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M34.5 20V60.5a17.5 17.5 0 0 0 35 0V48.5"/><path d="M19.5 37.5H49.5"/><path d="M58 58L69.5 46.5L81 58"/></g></svg>Tornami`
-const vStart = () => `<div class="st"><p class="tn">${TN}</p><h1>Willkommen${given ? ',<br>' + esc(given) : ''}</h1><p>Was für einen Laden hast du?</p><div class="list">${Object.entries(B).map(([k, b]) => `<button class="row pick" data-a="choose" data-v="${k}" aria-pressed="${pick === k}"><span class="ti" style="background:${b.color}"><svg viewBox="0 0 24 24">${Stamps.icon(b.symbol, '#fff')}</svg></span><span class="g"><b>${b.label}</b></span><i></i></button>`).join('')}</div><button class="btn" data-a="begin" ${pick ? '' : 'disabled'}>${pick ? 'Als ' + B[pick].label + ' starten' : 'Branche wählen'}</button></div>`
+const vStart = () => `<div class="st"><p class="tn">${TN}</p><h1>Willkommen${given ? ',<br>' + esc(given) : ''}</h1><p>Was für einen Laden hast du?</p>${TEST ? `<p class="prh">Du kannst ${TAGE} Tage testen. Danach wird alles gelöscht, was du eingetragen hast. Trag bitte keine echten Kundendaten ein.</p>` : ''}<div class="list">${Object.entries(B).map(([k, b]) => `<button class="row pick" data-a="choose" data-v="${k}" aria-pressed="${pick === k}"><span class="ti" style="background:${b.color}"><svg viewBox="0 0 24 24">${Stamps.icon(b.symbol, '#fff')}</svg></span><span class="g"><b>${b.label}</b></span><i></i></button>`).join('')}</div><button class="btn" data-a="begin" ${pick ? '' : 'disabled'}>${pick ? 'Als ' + B[pick].label + ' starten' : 'Branche wählen'}</button></div>`
+const vEnde = () => `<div class="st"><p class="tn">${TN}</p><h1>Die ${TAGE} Tage sind um</h1><p>Alles, was du eingetragen hast, ist gelöscht. Hat dir Tornami gefallen? Schreib uns, dann melden wir uns bei dir.</p><a class="btn" href="mailto:kontakt@tornami.de?subject=${encodeURIComponent('Ich habe Tornami getestet' + (given ? ': ' + given : ''))}">E-Mail schreiben</a><p class="adr">kontakt@tornami.de</p></div>`
 function all() {
+  if (probeUm()) probeEnde()
   document.body.toggleAttribute('data-chef', mv.open)
   $('#chef') && ($('#chef').innerHTML = mv.open ? `<div class="mw">${mPages[mv.page]()}</div>` : '')
   if (mv.open) { mSave(); return }
   document.body.toggleAttribute('data-start', !S)
-  if (!S) { $('#start').innerHTML = vStart(); return }
+  if (!S) { $('#start').innerHTML = probeUm() ? vEnde() : vStart(); return }
   if ($('#start')) $('#start').innerHTML = ''
   if (ALLE) $('#branche').innerHTML = Object.entries(B).map(([k, b]) => `<button data-a="kind" data-v="${k}" aria-pressed="${S.kind === k}"><svg viewBox="0 0 24 24" aria-hidden="true">${Stamps.icon(b.symbol, 'currentColor')}</svg>${b.label}</button>`).join('')
   else if (CHEF || !APP) $('#branche').innerHTML = (CHEF ? '<button class="zl" data-a="mhome">Meine Läden</button>' : '') + kinds() + (APP ? '<button class="zug" data-a="share">Zugang kopieren</button>' : '')
@@ -932,7 +942,7 @@ const A = {
   },
   mview: () => { const x = mShop(); if (S?.kind !== x.kind || S.shop.name !== x.name) { S = seed(x.kind); S.shop.name = x.name } lastTab = null; S.tab = 'heute'; S.sub = ''; S.sheet = null; mv.open = false; document.body.dataset.side = 'shop'; scrollTo(0, 0) },
   choose: d => { pick = d.v },
-  begin: () => { S = seed(pick); if (given) S.shop.name = given; lastTab = null },
+  begin: () => { if (TEST) probeStart(); S = seed(pick); if (given) S.shop.name = given; lastTab = null },
   share: () => {
     return copy(accessUrl(mv.open && mv.page === 'shop' ? mShop().name : ''), 'Tornami', 'Link kopiert. Jetzt an den Laden schicken.')
   },
@@ -1148,6 +1158,8 @@ function start(old) {
   if (CHEF) M = mLoad()
   window.addEventListener('hashchange', () => location.reload())
   S = JOIN ? fromLink() : old?.S?.seeded === dayKey(Date.now()) ? old.S : load() ?? (APP && !CHEF ? null : seed('barber'))
+  if (TEST && S) probeStart()
+  if (probeUm()) probeEnde()
   if (S && !JOIN) runPlan(now())
   // Bausteine der Startseite verschieben. Kurz halten hebt an, schnelles Wischen scrollt. Das Scrollen übernehmen wir hier selbst, damit sich beides nie in die Quere kommt.
   let zg = null, roll = 0
@@ -1278,7 +1290,7 @@ function start(old) {
     save()
   })
   window.claude?.hot?.snapshot?.(() => ({ S }))
-  sideBtns(); all(); setInterval(() => { clock(); if (S && !JOIN && !mv.open && !zg && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && (S.plan.some(p => p.at <= now()) || lastDay !== dayKey(now()) || lastOver !== overN())) { runPlan(now()); all() } }, 15000)
+  sideBtns(); all(); setInterval(() => { clock(); if (S && probeUm()) return all(); if (S && !JOIN && !mv.open && !zg && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && (S.plan.some(p => p.at <= now()) || lastDay !== dayKey(now()) || lastOver !== overN())) { runPlan(now()); all() } }, 15000)
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {})
 }

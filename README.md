@@ -18,6 +18,7 @@ Dieser Link zeigt immer den Stand von `main`. Jede Änderung soll dort ankommen:
 - `#chef` am Ende: Übersicht „Meine Läden“ für den Betreiber und alle Branchen zum Vorführen, mit eigenem Speicher. Zahlung, Erinnerung und Sperre sind nachgespielt.
 - `#alle` am Ende: direkt in die App, alle Branchen stehen immer oben zum Antippen, auch auf dem Handy. Nur zum Vorführen.
 - `#laden=Name` am Ende: wie oben, der Ladenname steht beim ersten Start schon drin.
+- `#anmelden` am Ende: So meldet sich ein Laden später selbst an (Laden, Person, Code per E-Mail, 7 Tage testen). Nur zum Vorführen: Es wird nichts verschickt, der Code steht auf der Seite. Die Anmeldung erscheint in „Meine Läden“ (`#chef`) auf dem gleichen Gerät.
 - `#test` oder `#test=Name` am Ende: Probelink für Läden mit eigenem Speicher. Die 7 Tage zählen ab „starten“. Danach löscht die App beim nächsten Öffnen alles und zeigt nur noch eine Schlussseite. Die Grenze liegt nur im Browser und ist kein echter Schutz.
 - `#neu` am Ende: löscht die Einträge auf diesem Gerät und zeigt die Auswahl noch einmal.
 

@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="stand" content="1798713759206">
+<meta name="stand" content="1798841714186">
 <title>Tornami</title>
 <link rel="icon" href="logo/tab.png">
 <link rel="apple-touch-icon" href="logo/app-symbol.png">
@@ -421,6 +421,17 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:#ec
 /* Probelink mit Ablauf */
 .prb{flex:none;margin:6px 16px 0;padding:6px 12px;border-radius:12px;background:#fff1cf;color:#5c3d00;font-size:14px;line-height:1.3;text-align:center;font-weight:500}
 .st .prh{background:#fff1cf;color:#5c3d00;border-radius:18px;padding:12px 16px;font-size:16px;line-height:1.35;margin:0 0 16px}.st a.btn{text-decoration:none}.st .adr{text-align:center;margin-top:12px;font-size:17px}
+/* Anmeldung für Läden (#anmelden) */
+.anm .btn{margin-top:12px}.anm h1{font-size:34px;margin-bottom:6px}.anm>.tn{margin-bottom:10px}.anm .note{font-size:14px;margin:12px 0 0;text-align:center}
+.atop{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.atop span{font-size:15px;color:var(--sub)}
+.af{margin-top:16px}.af label,.af .lb{display:block;font-size:15px;font-weight:600;margin:0 0 6px 4px}.af small{font-size:14px;font-weight:400;color:var(--sub)}
+.af .in{min-height:54px;font-size:17px;border-radius:15px}.af select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2385858d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center/20px no-repeat;padding-right:42px;text-align:left;text-align-last:left}
+.af.bad .in,.aok.bad{box-shadow:0 0 0 2px var(--red)}.af.bad .akind{box-shadow:0 0 0 2px var(--red);border-radius:17px}
+.akind{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.akind button{grid-column:span 2;background:#fff;border-radius:17px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:14px;font-weight:500;min-width:0}.akind button:nth-child(n+4){grid-column:span 3}.akind button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--blue)}
+.aok{background:#fff;border-radius:15px;margin-top:18px}.st .aerr{color:var(--red);font-size:16px;font-weight:500;margin:14px 4px 0}
+.st .akd{font-size:15px;line-height:1.4;text-align:center;margin:26px 8px 0}.st .amail{color:#111114;overflow-wrap:anywhere}.anm .prh{margin-top:16px}#an-code{font-size:26px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
+.ada{text-align:center}.aok2{display:grid;place-items:center;width:84px;height:84px;border-radius:84px;background:#2fb457;color:#fff;margin:0 auto 20px;animation:adap .45s cubic-bezier(.2,1.4,.4,1) both}.aok2 svg{width:46px;height:46px;stroke-width:2.6}@keyframes adap{from{transform:scale(.4);opacity:0}}@media (prefers-reduced-motion:reduce){.aok2{animation:none}}
+.mneu{background:#e6eeff;color:#0650cf;font-weight:600;border-radius:14px;padding:12px 16px;margin:0 0 12px}.pl.neu1{background:var(--blue);color:#fff}.mw .f a{color:#0650cf;text-decoration:none;overflow-wrap:anywhere}
 </style>
 <script>
 if (!window.stammkarteGeprueft) {
@@ -901,7 +912,7 @@ globalThis.Sprachen = {
   }, shop2 = function() {
     lastOver = overN();
     const v = $("#shop .view"), top2 = v && lastTab === where() ? v.scrollTop : 0, cs = [...document.querySelectorAll("#shop .chips")].map((x) => x.scrollLeft);
-    $("#shop").innerHTML = (APP ? `<div class="abar">${CHEF && !ALLE ? '<button class="zl" data-a="mhome">Meine Läden</button>' : `<b class="tn">${TN}</b>`}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? "<i></i>" : ""}</button></div>${TEST ? `<p class="prb">Test: ${probeRest() > 1 ? `noch ${probeRest()} Tage` : "letzter Tag"}, dann ist alles weg</p>` : ""}` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button data-a="tab" data-v="${k}" aria-label="${l}${k === "heute" && lastOver ? `, ${lastOver} überfällig` : ""}" title="${l}" ${S.tab === k || k === "heute" && VIEWS[S.tab] && !TABI[S.tab] ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${TABI[k]}</svg>${k === "heute" && lastOver ? '<i class="pkt"></i>' : ""}</button>`).join("")}</nav>${sheet()}`;
+    $("#shop").innerHTML = (APP ? `<div class="abar">${CHEF && !ALLE ? '<button class="zl" data-a="mhome">Meine Läden</button>' : `<b class="tn">${TN}</b>`}<button data-a="side" data-v="kunde">Kundenhandy${S.unseen ? "<i></i>" : ""}</button></div>${TEST ? `<p class="prb">Test: ${probeRest() > 1 ? `noch ${probeRest()} Tage` : "letzter Tag"}, dann ist alles weg</p>` : ANM ? `<p class="prb">Noch ${TAGE} Tage kostenlos testen</p>` : ""}` : status) + `<div class="view">${VIEWS[S.tab]()}</div><nav class="tabs">${TABS.map(([k, l]) => `<button data-a="tab" data-v="${k}" aria-label="${l}${k === "heute" && lastOver ? `, ${lastOver} überfällig` : ""}" title="${l}" ${S.tab === k || k === "heute" && VIEWS[S.tab] && !TABI[S.tab] ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${TABI[k]}</svg>${k === "heute" && lastOver ? '<i class="pkt"></i>' : ""}</button>`).join("")}</nav>${sheet()}`;
     $("#shop .view").scrollTop = top2;
     if (lastTab === where()) document.querySelectorAll("#shop .chips").forEach((x, i) => {
       x.scrollLeft = cs[i] ?? 0;
@@ -968,7 +979,7 @@ globalThis.Sprachen = {
     }
     document.body.toggleAttribute("data-start", !S);
     if (!S) {
-      $("#start").innerHTML = probeUm() ? vEnde() : vStart();
+      $("#start").innerHTML = probeUm() ? vEnde() : ANM ? vAnm() : vStart();
       return;
     }
     if ($("#start")) $("#start").innerHTML = "";
@@ -1009,6 +1020,10 @@ globalThis.Sprachen = {
       } catch {
       }
       history.replaceState(null, "", accessUrl(given));
+    }
+    if (ANM) try {
+      localStorage.removeItem(KEY);
+    } catch {
     }
     if (ALLE) document.body.setAttribute("data-alle", "");
     if (CHEF) M = mLoad();
@@ -1195,10 +1210,10 @@ globalThis.Sprachen = {
     });
     const los = (e) => {
       if (!w) return;
-      const { el, an, von, jetzt } = w;
+      const { el, an: an2, von, jetzt } = w;
       w = null;
       el.style.transition = "";
-      if (an) slide(el, e.type === "pointerup" && jetzt < (von ? -LO * 0.75 : -LO * 0.4) ? -LO : 0);
+      if (an2) slide(el, e.type === "pointerup" && jetzt < (von ? -LO * 0.75 : -LO * 0.4) ? -LO : 0);
       else if (von) slide(el, 0);
       else return;
       stopp = Date.now();
@@ -1224,6 +1239,10 @@ globalThis.Sprachen = {
       if (msg && !JOIN) toast2(msg);
     });
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target.dataset.an && e.target.tagName === "INPUT") {
+        e.preventDefault();
+        $("#start [data-a=annext]").click();
+      }
       if (e.key === "Enter" && e.target.id === "bn") $("#bsave").click();
       if (e.key === "Enter" && e.target.id === "tn") ($("#tnext") ?? $("#tsave")).click();
       if (e.key === "Escape" && S?.sheet) {
@@ -1253,6 +1272,16 @@ globalThis.Sprachen = {
         if (c.later && c.until && c.until < c.d) c.until = c.d;
         all2();
         $("#" + t.id)?.focus();
+        return;
+      }
+      if (t.dataset.an) {
+        an[t.dataset.an] = t.type === "checkbox" ? t.checked : t.value;
+        if (an.bad === t.dataset.an) {
+          an.err = an.bad = "";
+          t.closest(".bad")?.classList.remove("bad");
+          t.removeAttribute("aria-invalid");
+          $("#an-err")?.remove();
+        }
         return;
       }
       if (t.dataset.mf) {
@@ -1376,7 +1405,8 @@ globalThis.Sprachen = {
   const DAY = 864e5, APP = document.body.hasAttribute("data-app"), ALLE = APP && location.hash === "#alle", CHEF = ALLE || APP && location.hash === "#chef";
   const JOIN = APP && /^#karte=(barber|cafe|kosmetik|wasch|imbiss)~/.test(location.hash) ? location.hash.slice(7) : "";
   const TEST = APP && /^#test(=|$)/.test(location.hash), TKEY = "stammkarte-probe-start-1", TAGE = 7;
-  const KEY = JOIN ? "stammkarte-karte-1" : CHEF ? "stammkarte-chef-1" : TEST ? "stammkarte-probe-1" : APP ? "stammkarte-laden-1" : "stammkarte-demo-2";
+  const ANM = APP && location.hash === "#anmelden";
+  const KEY = JOIN ? "stammkarte-karte-1" : CHEF ? "stammkarte-chef-1" : TEST ? "stammkarte-probe-1" : ANM ? "stammkarte-anmelden-1" : APP ? "stammkarte-laden-1" : "stammkarte-demo-2";
   let UL = "de";
   const LOC = { de: "de-DE", en: "en-GB", tr: "tr-TR" }, LANGS = { de: "Deutsch", en: "English", tr: "Türkçe" };
   const L = (t, ...a) => (UL === "de" ? t : Sprachen[UL][t] ?? t).replace(/\{(\d)\}/g, (_, i) => a[i]);
@@ -2313,7 +2343,7 @@ globalThis.Sprachen = {
   };
   const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}` : `<h2 style="margin-bottom:14px">Laden</h2><div class="tiles shp">${Object.entries(SUBS).filter(([k]) => k !== "leistungen" || S.shop.booking).map(([k, [t, v]]) => `<button class="t" data-a="sub" data-v="${k}">${tq(k)}<span class="g"><b>${t}</b><small>${esc(v())}</small></span></button>`).join("")}</div>${APP ? `
   ${CHEF ? `<h3>Nur für dich</h3><div class="chips wrap" role="group" aria-label="Branche">${kinds()}</div><button class="btn soft" data-a="share">Zugang für einen Laden kopieren</button><p class="note">Der Laden wählt beim ersten Öffnen seine Branche und sieht danach nur noch diese.</p>` : ""}
-  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 31.12., 11:42 Uhr</p>` : ""}`;
+  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 1.1., 23:15 Uhr</p>` : ""}`;
   const hits = () => {
     const q = S.sheet.name.trim().toLowerCase();
     if (!q) return "";
@@ -2459,22 +2489,40 @@ globalThis.Sprachen = {
   const accessUrl = (name) => location.href.split("#")[0] + (name ? "#laden=" + encodeURIComponent(name).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16)) : "");
   const MKEY = "stammkarte-meine-1";
   const mSeed = () => ({ list: [
-    { id: "m1", kind: "barber", name: B.barber.name, mail: "kante@beispiel.de", price: 49, state: "aktiv", n: 212, st: 318, seen: "heute" },
-    { id: "m2", kind: "wasch", name: B.wasch.name, mail: "blinkwerk@beispiel.de", price: 49, state: "aktiv", n: 340, st: 405, seen: "heute" },
-    { id: "m3", kind: "imbiss", name: B.imbiss.name, mail: "grillecke@beispiel.de", price: 49, state: "aktiv", n: 96, st: 187, seen: "gestern" },
-    { id: "m4", kind: "cafe", name: B.cafe.name, mail: "morgenrot@beispiel.de", price: 49, state: "test", days: 9, n: 31, st: 58, seen: "heute" },
-    { id: "m5", kind: "kosmetik", name: B.kosmetik.name, mail: "samt@beispiel.de", price: 49, state: "offen", n: 128, st: 74, seen: "heute" }
+    { id: "m1", kind: "barber", name: B.barber.name, mail: "kante@beispiel.de", price: 19, state: "aktiv", n: 212, st: 318, seen: "heute" },
+    { id: "m2", kind: "wasch", name: B.wasch.name, mail: "blinkwerk@beispiel.de", price: 29, state: "aktiv", n: 340, st: 405, seen: "heute" },
+    { id: "m3", kind: "imbiss", name: B.imbiss.name, mail: "grillecke@beispiel.de", price: 29, state: "aktiv", n: 96, st: 187, seen: "gestern" },
+    { id: "m4", kind: "cafe", name: B.cafe.name, mail: "morgenrot@beispiel.de", price: 29, state: "test", days: 5, n: 31, st: 58, seen: "heute" },
+    { id: "m5", kind: "kosmetik", name: B.kosmetik.name, mail: "samt@beispiel.de", price: 29, state: "offen", n: 128, st: 74, seen: "heute" }
   ] });
   let M = null, mv = { open: CHEF && !ALLE, page: "list", id: "" };
-  const mNew = () => ({ name: "", mail: "", price: "49", days: "14" });
+  const mNew = () => ({ name: "", mail: "", price: "29", days: "7" });
   let mf = mNew();
   const mLoad = () => {
     try {
       const m = JSON.parse(localStorage.getItem(MKEY));
-      if (Array.isArray(m?.list)) return m;
+      if (Array.isArray(m?.list)) {
+        const neu = mSeed().list;
+        m.list.forEach((x) => {
+          const y = neu.find((y2) => y2.id === x.id);
+          if (y && x.price === 49) x.price = y.price;
+          mRest(x);
+        });
+        return m;
+      }
     } catch {
     }
     return mSeed();
+  };
+  const mRest = (x) => {
+    if (x.at && x.state === "test") {
+      x.days = Math.min(TAGE, Math.ceil((x.at + TAGE * DAY - Date.now()) / DAY));
+      if (x.days < 1) {
+        x.days = 0;
+        x.before = "offen";
+        x.state = "zu";
+      }
+    }
   };
   const mSave = () => {
     try {
@@ -2495,9 +2543,10 @@ globalThis.Sprachen = {
     list: () => {
       const paid = M.list.filter((x) => x.state === "aktiv"), due2 = M.list.filter((x) => x.state === "offen").length;
       return `<p class="tn">${TN}</p><h2>Meine Läden</h2><div class="m3"><div><b>${M.list.length}</b><span>${M.list.length === 1 ? "Laden" : "Läden"}</span></div><div><b>${euro(paid.reduce((a, x) => a + x.price, 0))}</b><span>im Monat</span></div><div><b class="${due2 ? "late" : ""}">${due2}</b><span>nicht bezahlt</span></div></div>
-    <div class="list">${M.list.map((x) => `<button class="row" data-a="mopen" data-v="${x.id}">${mTile(x)}<span class="g"><b>${esc(x.name)}</b><small>${mInfo(x)}</small></span><span class="pl ${x.state}">${MS[x.state]}</span></button>`).join("")}</div>
-    <button class="btn" data-a="mpage" data-v="new">Neuen Laden anlegen</button><button class="btn plain" data-a="mreset">Beispiel zurücksetzen</button>
-    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 31.12., 11:42 Uhr</p>`;
+    ${M.list.some((x) => x.neu) ? `<p class="mneu">${((n) => n === 1 ? "1 neue Anmeldung" : n + " neue Anmeldungen")(M.list.filter((x) => x.neu).length)}</p>` : ""}
+    <div class="list">${M.list.map((x) => `<button class="row" data-a="mopen" data-v="${x.id}">${mTile(x)}<span class="g"><b>${esc(x.name)}</b><small>${mInfo(x)}</small></span><span class="pl ${x.neu ? "neu1" : x.state}">${x.neu ? "Neu" : MS[x.state]}</span></button>`).join("")}</div>
+    <button class="btn" data-a="mpage" data-v="new">Neuen Laden anlegen</button><button class="btn soft" data-a="mform">Anmeldung ansehen</button><button class="btn plain" data-a="mreset">Beispiel zurücksetzen</button>
+    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 1.1., 23:15 Uhr</p>`;
     },
     new: () => `<button class="back" data-a="mhome">Zurück</button><h2>Neuer Laden</h2><div class="list" style="margin-top:14px">
     <div class="f"><label for="mf-name">Name</label><input type="text" id="mf-name" data-mf="name" maxlength="30" placeholder="Name vom Laden" autocomplete="off" value="${esc(mf.name)}"></div>
@@ -2508,7 +2557,7 @@ globalThis.Sprachen = {
     shop: () => {
       const x = mShop(), f = (a, b) => `<div class="f">${a}<span class="r sub">${b}</span></div>`;
       return `<button class="back" data-a="mhome">Zurück</button><div class="mh">${mTile(x)}<h2>${esc(x.name)}</h2></div><span class="pl ${x.state}">${MS[x.state]}</span>
-    <div class="list" style="margin-top:14px">${f("Branche", x.kind ? B[x.kind].label : "wählt er noch")}${f("E-Mail", esc(x.mail))}${f("Kunden mit Karte", x.n)}${f("Stempel diesen Monat", x.st)}${f("Zuletzt angemeldet", x.seen)}
+    <div class="list" style="margin-top:14px">${f("Branche", x.kind ? B[x.kind].label : "wählt er noch")}${x.who ? f("Name", esc(x.who)) : ""}<div class="f">E-Mail<span class="r sub">${x.who ? `<a href="mailto:${esc(x.mail)}">${esc(x.mail)}</a>` : esc(x.mail)}</span></div>${x.tel ? `<div class="f">Telefon<span class="r"><a href="tel:${esc(x.tel.replace(/[^\d+]/g, ""))}">${esc(x.tel)}</a></span></div>` : ""}${x.city ? f("Stadt", esc(x.city)) : ""}${x.emp ? f("Mitarbeiter", esc(x.emp)) : ""}${x.via ? f("Gefunden über", esc(x.via)) : ""}${f("Kunden mit Karte", x.n)}${f("Stempel diesen Monat", x.st)}${f("Zuletzt angemeldet", x.seen)}
     <div class="f"><label for="m-price">Preis im Monat in €</label><input type="text" inputmode="decimal" id="m-price" data-mp maxlength="7" value="${(x.price % 1 ? x.price.toFixed(2) : String(x.price)).replace(".", ",")}"></div>
     ${x.state === "offen" ? `<div class="f">Dieser Monat<span class="r late">${euro(x.price)} offen</span></div>` : ""}${x.state === "test" ? f("Kostenlos", x.days === 1 ? "noch 1 Tag" : `noch ${x.days} Tage`) : ""}</div>
     ${x.state === "offen" ? `<button class="btn" data-a="mremind" ${x.reminded ? "disabled" : ""}>${x.reminded ? "Heute schon erinnert" : "An Zahlung erinnern"}</button><button class="btn soft" data-a="mpaid">Als bezahlt eintragen</button>` : ""}
@@ -2519,6 +2568,41 @@ globalThis.Sprachen = {
   };
   const TN = `<svg viewBox="13 13 75 72" aria-hidden="true"><g fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M34.5 20V60.5a17.5 17.5 0 0 0 35 0V48.5"/><path d="M19.5 37.5H49.5"/><path d="M58 58L69.5 46.5L81 58"/></g></svg>Tornami`;
   const vStart = () => `<div class="st"><p class="tn">${TN}</p><h1>Willkommen${given ? ",<br>" + esc(given) : ""}</h1><p>Was für einen Laden hast du?</p>${TEST ? `<p class="prh">Du kannst ${TAGE} Tage testen. Danach wird alles gelöscht, was du eingetragen hast. Trag bitte keine echten Kundendaten ein.</p>` : ""}<div class="list">${Object.entries(B).map(([k, b]) => `<button class="row pick" data-a="choose" data-v="${k}" aria-pressed="${pick === k}"><span class="ti" style="background:${b.color}"><svg viewBox="0 0 24 24">${Stamps.icon(b.symbol, "#fff")}</svg></span><span class="g"><b>${b.label}</b></span><i></i></button>`).join("")}</div><button class="btn" data-a="begin" ${pick ? "" : "disabled"}>${pick ? "Als " + B[pick].label + " starten" : "Branche wählen"}</button></div>`;
+  const CODE = "482915", EMP = ["Nur ich", "2 bis 3", "4 bis 10", "Mehr als 10"], VIA = ["Persönlich", "Empfehlung", "Instagram", "TikTok", "App Store", "Google", "Anders"];
+  let an = { page: "hi", name: "", kind: "", city: "", emp: "", who: "", mail: "", tel: "", via: "", ok: false, code: "", err: "", bad: "", login: false };
+  const anIn = (k, label, ph, x = "") => `<div class="af ${an.bad === k ? "bad" : ""}"><label for="an-${k}">${label}</label><input class="in" id="an-${k}" data-an="${k}" placeholder="${ph}" value="${esc(an[k])}" ${x} ${an.bad === k ? 'aria-invalid="true" aria-describedby="an-err"' : ""}></div>`;
+  const anSel = (k, label, list) => `<div class="af"><label for="an-${k}">${label} <small>freiwillig</small></label><select class="in" id="an-${k}" data-an="${k}">${opt(["", ...list], an[k], (x) => x || "Auswählen")}</select></div>`;
+  const anErr = () => an.err ? `<p class="aerr" id="an-err" role="alert">${an.err}</p>` : "";
+  const anTop = (back, n) => `<div class="atop"><button class="back" data-a="anpage" data-v="${back}">Zurück</button>${n ? `<span>Schritt ${n} von 3</span>` : ""}</div>`;
+  const anBis = () => noon(addDays(dayKey(Date.now()), TAGE)).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  const anMiss = {
+    laden: () => !an.name.trim() ? ["name", "Wie heißt dein Laden?"] : !an.kind ? ["kind", "Was für einen Laden hast du?"] : !an.city.trim() ? ["city", "In welcher Stadt ist dein Laden?"] : null,
+    du: () => !/\S\s+\S/.test(an.who.trim()) ? ["who", "Bitte trag deinen Vor- und Nachnamen ein."] : !/^\S+@\S+\.\S{2,}$/.test(an.mail.trim()) ? ["mail", "Diese E-Mail stimmt noch nicht ganz."] : an.tel.replace(/\D/g, "").length < 6 ? ["tel", "Diese Telefonnummer ist zu kurz."] : !an.ok ? ["ok", "Bitte stimme noch den AGB zu."] : null,
+    login: () => !/^\S+@\S+\.\S{2,}$/.test(an.mail.trim()) ? ["mail", "Diese E-Mail stimmt noch nicht ganz."] : !mLoad().list.some((x) => x.mail.toLowerCase() === an.mail.trim().toLowerCase()) ? ["mail", "Zu dieser E-Mail gibt es noch keinen Laden. Melde dich zuerst an."] : null,
+    code: () => an.code.replace(/\D/g, "") !== CODE ? ["code", "Der Code stimmt nicht. Schau noch einmal nach."] : null
+  };
+  const anPages = {
+    hi: () => `<p class="tn">${TN}</p><h1>Die Stempelkarte fürs Handy</h1><p>Stempel, Termine und Nachrichten für deinen Laden. ${TAGE} Tage kostenlos testen.</p><button class="btn" data-a="anpage" data-v="laden">Laden anmelden</button><button class="btn soft" data-a="anpage" data-v="login">Ich habe schon ein Konto</button><p class="akd"><b>Du bist Kunde?</b> Du brauchst keine App. Scanne einfach den Code in deinem Laden.</p>`,
+    laden: () => `${anTop("hi", 1)}<h1>Dein Laden</h1>${anIn("name", "Name vom Laden", "So sehen ihn deine Kunden", 'type="text" maxlength="30" autocomplete="organization"')}
+    <div class="af ${an.bad === "kind" ? "bad" : ""}"><span class="lb" id="an-kl">Branche</span><div class="akind" role="group" aria-labelledby="an-kl">${Object.entries(B).map(([k, b]) => `<button data-a="ankind" data-v="${k}" aria-pressed="${an.kind === k}"><span class="ti" style="background:${b.color}"><svg viewBox="0 0 24 24" aria-hidden="true">${Stamps.icon(b.symbol, "#fff")}</svg></span>${b.label}</button>`).join("")}</div></div>
+    ${anIn("city", "Stadt", "Zum Beispiel Berlin", 'type="text" maxlength="40" autocomplete="address-level2"')}${anSel("emp", "Wie viele arbeiten bei dir?", EMP)}${anErr()}<button class="btn" data-a="annext">Weiter</button>`,
+    du: () => `${anTop("laden", 2)}<h1>Und du?</h1>${anIn("who", "Vor- und Nachname", "Dein Name", 'type="text" maxlength="50" autocomplete="name"')}${anIn("mail", "E-Mail", "name@laden.de", 'type="email" maxlength="60" autocomplete="email" autocapitalize="none" spellcheck="false"')}${anIn("tel", "Telefon", "Falls wir Fragen haben", 'type="tel" maxlength="24" autocomplete="tel"')}${anSel("via", "Wie hast du uns gefunden?", VIA)}
+    <label class="ck aok ${an.bad === "ok" ? "bad" : ""}"><input type="checkbox" id="an-ok" data-an="ok" ${an.ok ? "checked" : ""}><span>Ich stimme den AGB zu. Wie wir mit meinen Daten umgehen, steht in der Datenschutzerklärung.</span></label>
+    ${anErr()}<button class="btn" data-a="annext">Code schicken</button><p class="note">Vorführung: Deine Angaben bleiben auf diesem Gerät und werden nicht verschickt.</p>`,
+    login: () => `${anTop("hi")}<h1>Willkommen zurück</h1><p>Wir schicken dir einen Code. Ein Passwort brauchst du nicht.</p>${anIn("mail", "E-Mail", "name@laden.de", 'type="email" maxlength="60" autocomplete="email" autocapitalize="none" spellcheck="false"')}${anErr()}<button class="btn" data-a="annext">Code schicken</button>`,
+    code: () => `${anTop(an.login ? "login" : "du", an.login ? 0 : 3)}<h1>Schau in deine E&#8209;Mails</h1><p>Der Code ist unterwegs an <b class="amail">${esc(an.mail.trim())}</b></p>${anIn("code", "Code mit 6 Zahlen", "000000", 'type="text" inputmode="numeric" maxlength="7" autocomplete="one-time-code"')}${anErr()}<button class="btn" data-a="annext">Bestätigen</button><p class="prh">Vorführung: Es kommt keine echte E-Mail. Dein Code ist <b>${CODE}</b>.</p>`,
+    da: () => `<div class="ada"><span class="aok2">${ic("ok")}</span><h1>Willkommen,<br>${esc(an.name.trim())}!</h1><p>Du kannst jetzt alles kostenlos testen, bis ${anBis()}. Danach entscheidest du, ob du weitermachst.</p><button class="btn" data-a="anlos">Los geht’s</button></div>`
+  };
+  const vAnm = () => `<div class="st anm">${anPages[an.page]()}</div>`;
+  const anDone = () => {
+    const m = mLoad(), mail = an.mail.trim(), alt = m.list.find((x2) => x2.who && x2.mail.toLowerCase() === mail.toLowerCase());
+    const x = { id: alt?.id ?? "m" + Date.now(), kind: an.kind, name: an.name.trim(), mail, price: 29, state: "test", days: TAGE, n: 0, st: 0, seen: "heute", at: Date.now(), neu: true, who: an.who.trim(), tel: an.tel.trim(), city: an.city.trim(), emp: an.emp, via: an.via };
+    m.list = [x, ...m.list.filter((y) => y !== alt)];
+    try {
+      localStorage.setItem(MKEY, JSON.stringify(m));
+    } catch {
+    }
+  };
   const vEnde = () => `<div class="st"><p class="tn">${TN}</p><h1>Die ${TAGE} Tage sind um</h1><p>Alles, was du eingetragen hast, ist gelöscht. Hat dir Tornami gefallen? Schreib uns, dann melden wir uns bei dir.</p><a class="btn" href="mailto:kontakt@tornami.de?subject=${encodeURIComponent("Ich habe Tornami getestet" + (given ? ": " + given : ""))}">E-Mail schreiben</a><p class="adr">kontakt@tornami.de</p></div>`;
   const kinds = () => Object.entries(B).map(([k, b]) => `<button data-a="kind" data-v="${k}" aria-pressed="${S.kind === k}">${b.label}</button>`).join("");
   const visit = (c) => {
@@ -2664,7 +2748,11 @@ globalThis.Sprachen = {
     },
     mopen: (d) => {
       mv = { open: true, page: "shop", id: d.v };
+      delete mShop().neu;
       scrollTo(0, 0);
+    },
+    mform: () => {
+      location.hash = "#anmelden";
     },
     mreset: () => {
       if (!confirm("Übersicht zurück auf Anfang? Selbst angelegte Läden werden gelöscht.")) return;
@@ -2711,6 +2799,51 @@ globalThis.Sprachen = {
       S.sheet = null;
       mv.open = false;
       document.body.dataset.side = "shop";
+      scrollTo(0, 0);
+    },
+    anpage: (d) => {
+      an.page = d.v;
+      an.login = d.v === "login";
+      an.err = an.bad = an.code = "";
+      scrollTo(0, 0);
+    },
+    ankind: (d) => {
+      an.kind = d.v;
+      if (an.bad === "kind") an.err = an.bad = "";
+    },
+    annext: () => {
+      const f = anMiss[an.page]();
+      if (f) {
+        [an.bad, an.err] = f;
+        setTimeout(() => {
+          const e = $("#an-" + f[0]) ?? $(".akind button");
+          e?.focus({ preventScroll: true });
+          e?.closest(".af,.ck")?.scrollIntoView({ block: "center" });
+        });
+        return;
+      }
+      an.err = an.bad = "";
+      scrollTo(0, 0);
+      if (an.page === "laden") an.page = "du";
+      else if (an.page === "code") {
+        if (an.login) {
+          const x = mLoad().list.find((x2) => x2.mail.toLowerCase() === an.mail.trim().toLowerCase());
+          an.kind = x.kind || "barber";
+          an.name = x.name;
+          A.anlos();
+        } else {
+          anDone();
+          an.page = "da";
+        }
+      } else {
+        an.page = "code";
+        an.code = "";
+      }
+    },
+    anlos: () => {
+      S = seed2(an.kind);
+      S.shop.name = an.name.trim();
+      lastTab = null;
       scrollTo(0, 0);
     },
     choose: (d) => {

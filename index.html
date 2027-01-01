@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="stand" content="1798841714186">
+<meta name="stand" content="1798842040463">
 <title>Tornami</title>
 <link rel="icon" href="logo/tab.png">
 <link rel="apple-touch-icon" href="logo/app-symbol.png">
@@ -428,7 +428,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:#ec
 .af .in{min-height:54px;font-size:17px;border-radius:15px}.af select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2385858d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center/20px no-repeat;padding-right:42px;text-align:left;text-align-last:left}
 .af.bad .in,.aok.bad{box-shadow:0 0 0 2px var(--red)}.af.bad .akind{box-shadow:0 0 0 2px var(--red);border-radius:17px}
 .akind{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.akind button{grid-column:span 2;background:#fff;border-radius:17px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:14px;font-weight:500;min-width:0}.akind button:nth-child(n+4){grid-column:span 3}.akind button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--blue)}
-.aok{background:#fff;border-radius:15px;margin-top:18px}.st .aerr{color:var(--red);font-size:16px;font-weight:500;margin:14px 4px 0}
+.aok a{color:#0650cf}.aok{background:#fff;border-radius:15px;margin-top:18px}.st .aerr{color:var(--red);font-size:16px;font-weight:500;margin:14px 4px 0}
 .st .akd{font-size:15px;line-height:1.4;text-align:center;margin:26px 8px 0}.st .amail{color:#111114;overflow-wrap:anywhere}.anm .prh{margin-top:16px}#an-code{font-size:26px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
 .ada{text-align:center}.aok2{display:grid;place-items:center;width:84px;height:84px;border-radius:84px;background:#2fb457;color:#fff;margin:0 auto 20px;animation:adap .45s cubic-bezier(.2,1.4,.4,1) both}.aok2 svg{width:46px;height:46px;stroke-width:2.6}@keyframes adap{from{transform:scale(.4);opacity:0}}@media (prefers-reduced-motion:reduce){.aok2{animation:none}}
 .mneu{background:#e6eeff;color:#0650cf;font-weight:600;border-radius:14px;padding:12px 16px;margin:0 0 12px}.pl.neu1{background:var(--blue);color:#fff}.mw .f a{color:#0650cf;text-decoration:none;overflow-wrap:anywhere}
@@ -2343,7 +2343,7 @@ globalThis.Sprachen = {
   };
   const vLaden = () => S.sub ? `<button class="back" data-a="sub" data-v="">Zurück</button><h2 style="margin-bottom:14px">${SUBS[S.sub][0]}</h2>${SUBS[S.sub][2]()}` : `<h2 style="margin-bottom:14px">Laden</h2><div class="tiles shp">${Object.entries(SUBS).filter(([k]) => k !== "leistungen" || S.shop.booking).map(([k, [t, v]]) => `<button class="t" data-a="sub" data-v="${k}">${tq(k)}<span class="g"><b>${t}</b><small>${esc(v())}</small></span></button>`).join("")}</div>${APP ? `
   ${CHEF ? `<h3>Nur für dich</h3><div class="chips wrap" role="group" aria-label="Branche">${kinds()}</div><button class="btn soft" data-a="share">Zugang für einen Laden kopieren</button><p class="note">Der Laden wählt beim ersten Öffnen seine Branche und sieht danach nur noch diese.</p>` : ""}
-  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 1.1., 23:15 Uhr</p>` : ""}`;
+  <button class="btn plain" data-a="reset">Beispiel zurücksetzen</button><p class="note">Alle Kunden, Termine und Zahlen sind Beispiele.<br>Stand: 1.1., 23:20 Uhr</p>` : ""}`;
   const hits = () => {
     const q = S.sheet.name.trim().toLowerCase();
     if (!q) return "";
@@ -2546,7 +2546,7 @@ globalThis.Sprachen = {
     ${M.list.some((x) => x.neu) ? `<p class="mneu">${((n) => n === 1 ? "1 neue Anmeldung" : n + " neue Anmeldungen")(M.list.filter((x) => x.neu).length)}</p>` : ""}
     <div class="list">${M.list.map((x) => `<button class="row" data-a="mopen" data-v="${x.id}">${mTile(x)}<span class="g"><b>${esc(x.name)}</b><small>${mInfo(x)}</small></span><span class="pl ${x.neu ? "neu1" : x.state}">${x.neu ? "Neu" : MS[x.state]}</span></button>`).join("")}</div>
     <button class="btn" data-a="mpage" data-v="new">Neuen Laden anlegen</button><button class="btn soft" data-a="mform">Anmeldung ansehen</button><button class="btn plain" data-a="mreset">Beispiel zurücksetzen</button>
-    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 1.1., 23:15 Uhr</p>`;
+    <p class="note">Vorführung: Alle Läden und Zahlen sind Beispiele.<br>Stand: 1.1., 23:20 Uhr</p>`;
     },
     new: () => `<button class="back" data-a="mhome">Zurück</button><h2>Neuer Laden</h2><div class="list" style="margin-top:14px">
     <div class="f"><label for="mf-name">Name</label><input type="text" id="mf-name" data-mf="name" maxlength="30" placeholder="Name vom Laden" autocomplete="off" value="${esc(mf.name)}"></div>
@@ -2587,7 +2587,7 @@ globalThis.Sprachen = {
     <div class="af ${an.bad === "kind" ? "bad" : ""}"><span class="lb" id="an-kl">Branche</span><div class="akind" role="group" aria-labelledby="an-kl">${Object.entries(B).map(([k, b]) => `<button data-a="ankind" data-v="${k}" aria-pressed="${an.kind === k}"><span class="ti" style="background:${b.color}"><svg viewBox="0 0 24 24" aria-hidden="true">${Stamps.icon(b.symbol, "#fff")}</svg></span>${b.label}</button>`).join("")}</div></div>
     ${anIn("city", "Stadt", "Zum Beispiel Berlin", 'type="text" maxlength="40" autocomplete="address-level2"')}${anSel("emp", "Wie viele arbeiten bei dir?", EMP)}${anErr()}<button class="btn" data-a="annext">Weiter</button>`,
     du: () => `${anTop("laden", 2)}<h1>Und du?</h1>${anIn("who", "Vor- und Nachname", "Dein Name", 'type="text" maxlength="50" autocomplete="name"')}${anIn("mail", "E-Mail", "name@laden.de", 'type="email" maxlength="60" autocomplete="email" autocapitalize="none" spellcheck="false"')}${anIn("tel", "Telefon", "Falls wir Fragen haben", 'type="tel" maxlength="24" autocomplete="tel"')}${anSel("via", "Wie hast du uns gefunden?", VIA)}
-    <label class="ck aok ${an.bad === "ok" ? "bad" : ""}"><input type="checkbox" id="an-ok" data-an="ok" ${an.ok ? "checked" : ""}><span>Ich stimme den AGB zu. Wie wir mit meinen Daten umgehen, steht in der Datenschutzerklärung.</span></label>
+    <label class="ck aok ${an.bad === "ok" ? "bad" : ""}"><input type="checkbox" id="an-ok" data-an="ok" ${an.ok ? "checked" : ""}><span>Ich stimme den <a href="seite/agb.html" target="_blank" rel="noopener">AGB</a> und dem <a href="seite/vertrag-kundendaten.html" target="_blank" rel="noopener">Vertrag zu Kundendaten</a> zu. Wie ihr mit meinen Daten umgeht, steht in der <a href="seite/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label>
     ${anErr()}<button class="btn" data-a="annext">Code schicken</button><p class="note">Vorführung: Deine Angaben bleiben auf diesem Gerät und werden nicht verschickt.</p>`,
     login: () => `${anTop("hi")}<h1>Willkommen zurück</h1><p>Wir schicken dir einen Code. Ein Passwort brauchst du nicht.</p>${anIn("mail", "E-Mail", "name@laden.de", 'type="email" maxlength="60" autocomplete="email" autocapitalize="none" spellcheck="false"')}${anErr()}<button class="btn" data-a="annext">Code schicken</button>`,
     code: () => `${anTop(an.login ? "login" : "du", an.login ? 0 : 3)}<h1>Schau in deine E&#8209;Mails</h1><p>Der Code ist unterwegs an <b class="amail">${esc(an.mail.trim())}</b></p>${anIn("code", "Code mit 6 Zahlen", "000000", 'type="text" inputmode="numeric" maxlength="7" autocomplete="one-time-code"')}${anErr()}<button class="btn" data-a="annext">Bestätigen</button><p class="prh">Vorführung: Es kommt keine echte E-Mail. Dein Code ist <b>${CODE}</b>.</p>`,

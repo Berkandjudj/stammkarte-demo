@@ -38,3 +38,4 @@ footer{padding-top:28px;padding-bottom:36px;font-size:15px;color:var(--sub)}foot
 @media(max-width:640px){.b{padding-left:18px;padding-right:18px}.h{border-radius:32px;padding:6px}.h img{border-radius:26px}.wort .k{flex:1 1 100%}.reihe{grid-template-columns:repeat(5,1fr);gap:12px}.drei{grid-template-columns:minmax(0,1fr);gap:22px}.drei div:last-child{text-align:left}.kl{gap:12px}.kl article{padding:18px 16px}.kl h3{font-size:17px}.kl p{font-size:15px}}
 @media(max-width:350px){.kl{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.text p+p{margin-top:12px}.text ul{margin:10px 0 0;padding-left:22px}.text li{margin:6px 0}.text ul+p{margin-top:12px}footer .in{flex-wrap:wrap}
